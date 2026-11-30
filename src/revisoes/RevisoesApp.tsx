@@ -86,6 +86,8 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   const [notaAberta, setNotaAberta] = useState<string | null>(null);
   const [rascunhoNota, setRascunhoNota] = useState('');
   const [notaCopiada, setNotaCopiada] = useState<string | null>(null);
+  // Chassi copiado (feedback discreto no próprio ícone, sem toast novo).
+  const [chassiCopiado, setChassiCopiado] = useState<string | null>(null);
 
   useEffect(() => {
     salvarRascunhoRevisoes(texto);
@@ -260,6 +262,15 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
     navigator.clipboard.writeText(textoListaParaExcel(listaVisivel));
     setCopiadoLista(true);
     window.setTimeout(() => setCopiadoLista(false), 2000);
+  };
+
+  // Copia só o chassi (ícone ao lado do chassi; feedback no próprio ícone,
+  // mesmo padrão do copiar da lista/nota — sem toast novo).
+  const copiarChassi = (id: string, chassi: string) => {
+    if (!chassi) return;
+    navigator.clipboard.writeText(chassi);
+    setChassiCopiado(id);
+    window.setTimeout(() => setChassiCopiado((c) => (c === id ? null : c)), 1500);
   };
 
   // Apaga da lista os marcados como "já chamei" (segundo contato já tentado).
@@ -571,30 +582,36 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             </div>
           }
         >
-          {/* Sub-abas: Próximas (sem check) e Contatados (com check). */}
-          <div className="flex items-center gap-2 mb-3" role="tablist" aria-label="Filtrar por contato">
-            {([
-              ['proximas', `Próximas (${lista.length - nChamados})`],
-              ['contatados', `Contatados (${nChamados})`],
-            ] as const).map(([id, rotulo]) => {
-              const ativa = abaLista === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={ativa}
-                  onClick={() => setAbaLista(id)}
-                  className={`px-4 py-1.5 rounded-xl text-base font-black uppercase tracking-wide transition-all cursor-pointer active:scale-95 ${
-                    ativa
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-blue-500/10 text-blue-300 hover:bg-blue-500/20'
-                  }`}
-                >
-                  {rotulo}
-                </button>
-              );
-            })}
+          {/* Sub-abas: Próximas (sem check) e Contatados (com check), numa caixa
+              escura; ativa em dourado (só nesta lista, classe local). */}
+          <div className="flex items-center justify-between gap-2 mb-3 bg-slate-950/60 border border-slate-800 rounded-2xl px-2 py-1.5">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Filtrar por contato">
+              {([
+                ['proximas', `Próximas (${lista.length - nChamados})`],
+                ['contatados', `Contatados (${nChamados})`],
+              ] as const).map(([id, rotulo]) => {
+                const ativa = abaLista === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={ativa}
+                    onClick={() => setAbaLista(id)}
+                    className={`px-4 py-1.5 rounded-xl text-sm font-black uppercase tracking-wide transition-all cursor-pointer active:scale-95 border ${
+                      ativa
+                        ? 'bg-amber-400 border-amber-400 text-slate-950'
+                        : 'bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {rotulo}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="text-sm font-bold text-slate-500 whitespace-nowrap pr-1">
+              Exibindo {listaVisivel.length} de {totalContador} registros
+            </span>
           </div>
           {buscaAberta && (
             <div className="flex items-center gap-2 mb-3">
@@ -621,9 +638,6 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   </button>
                 )}
               </div>
-              <span className="text-sm font-bold text-slate-500 whitespace-nowrap">
-                {listaVisivel.length} de {totalContador}
-              </span>
             </div>
           )}
           {listaOrdenada.length === 0 ? (
@@ -641,42 +655,119 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                     : 'Nenhuma previsão aqui — desmarque a caixinha para trazê-la.'}
             </p>
           ) : (
-            <div className="space-y-3">
+            <div className="overflow-x-auto rounded-2xl border border-slate-800">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-800 bg-slate-950/60">
+                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 w-10">Ok</th>
+                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Cliente &amp; Telefone</th>
+                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Veículo &amp; Chassi</th>
+                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Revisão &amp; Ritmo</th>
+                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Data Previsão</th>
+                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
               {listaVisivel.map((item) => {
                 const destacado = destaqueId === item.id;
                 const lembreteTxt = formatarLembrete(item.lembreteEm);
                 return (
-                  <div
-                    key={item.id}
+                  <React.Fragment key={item.id}>
+                  <tr
                     data-revisao={item.id}
                     data-destaque={destacado ? '1' : undefined}
-                    className={`bg-slate-950/60 border rounded-2xl p-3 space-y-2 transition-colors ${
-                      destacado ? 'border-amber-400 ring-2 ring-amber-400/60' : 'border-slate-800'
+                    className={`border-b border-slate-800/50 transition-colors hover:bg-amber-500/5 ${
+                      destacado ? 'outline outline-2 outline-amber-400 bg-amber-500/5' : ''
                     } ${item.chamado ? 'opacity-50 saturate-50' : ''}`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-base font-black text-slate-100 tracking-wide break-words">
-                          {item.chassi}
-                          {item.veiculo && (
-                            <span className="font-bold text-slate-400"> · {item.veiculo}</span>
-                          )}
-                        </p>
-                        <p className="text-[11px] text-slate-500 font-bold">
-                          Última {item.ultimaAbertura} · {formatarKmPtBr(item.ultimoKm)} km →{' '}
-                          {item.revisaoProxima !== null ? `rev. ${String(item.revisaoProxima).padStart(2, '0')} · ` : ''}
-                          {formatarKmPtBr(item.kmAlvo)} km
-                          {item.ritmoKmPorDia != null
-                            ? ` · ritmo ${formatarKmPorDia(item.ritmoKmPorDia)} km/dia`
-                            : ''}
-                          {item.motivoPrevisao ? ` (${item.motivoPrevisao === 'ritmo' ? 'pelo ritmo' : 'pelo limite'})` : ''}
-                        </p>
+                    <td className="px-3 py-2 align-middle w-10">
+                        <input
+                          type="checkbox"
+                          checked={!!item.chamado}
+                          onChange={(e) => setLista(atualizarChamadoRevisao(item.id, e.target.checked))}
+                          aria-label="Marcar como chamado"
+                          title="Já chamei (segundo contato): acinzenta o item"
+                          className="w-5 h-5 accent-amber-500 cursor-pointer"
+                        />
+                    </td>
+                    <td className="px-3 py-2 align-middle min-w-[170px]">
+                      <div className="space-y-1">
+                        <input
+                          type="text"
+                          value={item.nome}
+                          onChange={(e) => setLista(atualizarContatoRevisao(item.id, e.target.value, item.telefone))}
+                          placeholder="Nome do cliente"
+                          maxLength={60}
+                          aria-label={`Nome do cliente ${item.chassi}`}
+                          className="w-full bg-transparent border border-transparent rounded-lg px-2 py-1 text-sm font-black text-white uppercase tracking-wide hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
+                        />
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          value={item.telefone}
+                          onChange={(e) => setLista(atualizarContatoRevisao(item.id, item.nome, e.target.value))}
+                          placeholder="WhatsApp (DDD + número)"
+                          maxLength={20}
+                          aria-label={`WhatsApp do cliente ${item.chassi}`}
+                          className="w-full bg-transparent border border-transparent rounded-lg px-2 py-0.5 font-mono text-xs font-bold text-slate-400 hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
+                        />
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                    </td>
+                    <td className="px-3 py-2 align-middle min-w-[180px]">
+                      {item.veiculo && (
+                        <div className="text-sm font-black uppercase tracking-wide text-amber-400 whitespace-nowrap">
+                          {item.veiculo}
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="font-mono text-xs font-bold text-slate-400 whitespace-nowrap">
+                          {item.chassi}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copiarChassi(item.id, item.chassi)}
+                          aria-label={chassiCopiado === item.id ? 'Chassi copiado' : 'Copiar chassi'}
+                          title={chassiCopiado === item.id ? 'Chassi copiado' : 'Copiar chassi'}
+                          className="p-1 rounded-md text-slate-500 hover:text-amber-400 transition-colors cursor-pointer active:scale-95 shrink-0"
+                        >
+                          {chassiCopiado === item.id ? <Check size={12} strokeWidth={3} /> : <Copy size={12} />}
+                        </button>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 align-middle whitespace-nowrap">
+                      <div className="text-sm font-black text-slate-100">
+                        {item.revisaoProxima !== null
+                          ? `Rev. ${String(item.revisaoProxima).padStart(2, '0')} · `
+                          : ''}
+                        {formatarKmPtBr(item.kmAlvo)} km
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-bold">
+                        Últ. {item.ultimaAbertura} ({formatarKmPtBr(item.ultimoKm)} km)
+                        {item.ritmoKmPorDia != null
+                          ? ` · ${formatarKmPorDia(item.ritmoKmPorDia)} km/dia`
+                          : ''}
+                        {item.motivoPrevisao ? ` (${item.motivoPrevisao === 'ritmo' ? 'pelo ritmo' : 'pelo limite'})` : ''}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 align-middle">
+                        <input
+                          type="date"
+                          value={dataPtBrParaInput(item.dataPrevista)}
+                          onChange={(e) => {
+                            const pt = inputParaDataPtBr(e.target.value);
+                            if (pt) setLista(atualizarDataPrevista(item.id, pt));
+                          }}
+                          aria-label={`Data prevista ${item.chassi}`}
+                          title="Editar a data prevista (move o lembrete junto)"
+                          className="campo-tema border border-slate-800 rounded-lg px-2 py-1.5 text-base font-bold text-slate-100 focus:border-amber-500 outline-none [color-scheme:dark]"
+                        />
+                    </td>
+                    <td className="px-3 py-2 align-middle">
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => {
-                            setNotaAberta((a) => (a === item.id ? null : item.id));
+                            setNotaAberta(notaAberta === item.id ? null : item.id);
                             setRascunhoNota(item.nota ?? '');
                           }}
                           aria-label={`Nota da revisão ${item.chassi}`}
@@ -690,14 +781,16 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                         >
                           <StickyNote size={18} />
                         </button>
-                        <input
-                          type="checkbox"
-                          checked={!!item.chamado}
-                          onChange={(e) => setLista(atualizarChamadoRevisao(item.id, e.target.checked))}
-                          aria-label="Marcar como chamado"
-                          title="Já chamei (segundo contato): acinzenta o item"
-                          className="w-5 h-5 accent-amber-500 cursor-pointer"
-                        />
+                        <BotaoWhats telefone={item.telefone} />
+                      <BotaoRelogio
+                        lembreteEm={item.lembreteEm}
+                        onAbrir={() => setLembreteAberto(lembreteAberto === item.id ? null : item.id)}
+                      />
+                        {lembreteTxt && (
+                          <span className="text-[11px] font-bold text-amber-300">
+                            {lembreteTxt.split(' ')[1]}
+                          </span>
+                        )}
                         <button
                           type="button"
                           onClick={() => excluirItem(item.id, item.chassi)}
@@ -708,145 +801,107 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           <Trash2 size={16} />
                         </button>
                       </div>
-                    </div>
-
-                    {/* Nome + WhatsApp + previsão (editável) + WhatsApp + lembrete, numa linha só. */}
-                    {notaAberta === item.id && (
-                      <div className="rounded-xl border border-slate-800 bg-slate-900 p-2 space-y-2">
-                        <textarea
-                          value={rascunhoNota}
-                          onChange={(e) => setRascunhoNota(e.target.value)}
-                          placeholder="Nota sobre a revisão…"
-                          aria-label="Texto da nota da revisão"
-                          rows={2}
-                          maxLength={500}
-                          className="w-full bg-transparent text-sm font-bold text-slate-100 outline-none resize-y placeholder:text-slate-600 min-h-[3rem]"
-                        />
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`text-[10px] font-black uppercase tracking-widest mr-auto ${rascunhoNota !== (item.nota ?? '') ? 'text-amber-400' : 'text-slate-600'}`}
-                          >
-                            {rascunhoNota !== (item.nota ?? '') ? '● não salva' : 'Salva'}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setLista(atualizarNotaRevisao(item.id, rascunhoNota))}
-                            aria-label="Salvar nota"
-                            title="Salvar nota"
-                            className="p-1.5 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-all cursor-pointer active:scale-95"
-                          >
-                            <Check size={14} strokeWidth={3} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!rascunhoNota.trim()) return;
-                              navigator.clipboard.writeText(rascunhoNota);
-                              setNotaCopiada(item.id);
-                              window.setTimeout(() => setNotaCopiada((c) => (c === item.id ? null : c)), 2000);
-                            }}
-                            aria-label={notaCopiada === item.id ? 'Nota copiada' : 'Copiar nota'}
-                            title={notaCopiada === item.id ? 'Nota copiada' : 'Copiar nota'}
-                            className={`p-1.5 rounded-lg transition-all cursor-pointer active:scale-95 ${
-                              notaCopiada === item.id
-                                ? 'bg-green-600 text-white'
-                                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
-                            }`}
-                          >
-                            {notaCopiada === item.id ? <Check size={14} strokeWidth={3} /> : <Copy size={14} />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setRascunhoNota('')}
-                            aria-label="Limpar nota"
-                            title="Limpar nota"
-                            className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <Eraser size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!window.confirm('Apagar a nota desta revisão?')) return;
-                              setLista(atualizarNotaRevisao(item.id, ''));
-                              setRascunhoNota('');
-                              setNotaAberta(null);
-                            }}
-                            aria-label="Excluir nota"
-                            title="Excluir nota"
-                            className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                    </td>
+                  </tr>
+                  {notaAberta === item.id && (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-2 border-b border-slate-800/50 bg-slate-900/60">
+                        <div className="rounded-xl border border-slate-800 bg-slate-900 p-2 space-y-2">
+                          <textarea
+                            value={rascunhoNota}
+                            onChange={(e) => setRascunhoNota(e.target.value)}
+                            placeholder="Nota sobre a revisão…"
+                            aria-label="Texto da nota da revisão"
+                            rows={2}
+                            maxLength={500}
+                            className="w-full bg-transparent text-sm font-bold text-slate-100 outline-none resize-y placeholder:text-slate-600 min-h-[3rem]"
+                          />
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`text-[10px] font-black uppercase tracking-widest mr-auto ${rascunhoNota !== (item.nota ?? '') ? 'text-amber-400' : 'text-slate-600'}`}
+                            >
+                              {rascunhoNota !== (item.nota ?? '') ? '● não salva' : 'Salva'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setLista(atualizarNotaRevisao(item.id, rascunhoNota))}
+                              aria-label="Salvar nota"
+                              title="Salvar nota"
+                              className="p-1.5 bg-green-600 hover:bg-green-500 text-white rounded-lg transition-all cursor-pointer active:scale-95"
+                            >
+                              <Check size={14} strokeWidth={3} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!rascunhoNota.trim()) return;
+                                navigator.clipboard.writeText(rascunhoNota);
+                                setNotaCopiada(item.id);
+                                window.setTimeout(() => setNotaCopiada((c) => (c === item.id ? null : c)), 2000);
+                              }}
+                              aria-label={notaCopiada === item.id ? 'Nota copiada' : 'Copiar nota'}
+                              title={notaCopiada === item.id ? 'Nota copiada' : 'Copiar nota'}
+                              className={`p-1.5 rounded-lg transition-all cursor-pointer active:scale-95 ${
+                                notaCopiada === item.id
+                                  ? 'bg-green-600 text-white'
+                                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
+                              }`}
+                            >
+                              {notaCopiada === item.id ? <Check size={14} strokeWidth={3} /> : <Copy size={14} />}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRascunhoNota('')}
+                              aria-label="Limpar nota"
+                              title="Limpar nota"
+                              className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                            >
+                              <Eraser size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!window.confirm('Apagar a nota desta revisão?')) return;
+                                setLista(atualizarNotaRevisao(item.id, ''));
+                                setRascunhoNota('');
+                                setNotaAberta(null);
+                              }}
+                              aria-label="Excluir nota"
+                              title="Excluir nota"
+                              className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="text"
-                        value={item.nome}
-                        onChange={(e) => setLista(atualizarContatoRevisao(item.id, e.target.value, item.telefone))}
-                        placeholder="Nome do cliente"
-                        maxLength={60}
-                        aria-label={`Nome do cliente ${item.chassi}`}
-                        className="flex-1 min-w-[140px] campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white uppercase tracking-wide focus:border-blue-500 outline-none"
-                      />
-                      <input
-                        type="tel"
-                        inputMode="numeric"
-                        value={item.telefone}
-                        onChange={(e) => setLista(atualizarContatoRevisao(item.id, item.nome, e.target.value))}
-                        placeholder="WhatsApp (DDD + número)"
-                        maxLength={20}
-                        aria-label={`WhatsApp do cliente ${item.chassi}`}
-                        className="w-40 campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white tracking-wide focus:border-blue-500 outline-none"
-                      />
-                      <label className="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                          Previsão
-                        </span>
-                        <input
-                          type="date"
-                          value={dataPtBrParaInput(item.dataPrevista)}
-                          onChange={(e) => {
-                            const pt = inputParaDataPtBr(e.target.value);
-                            if (pt) setLista(atualizarDataPrevista(item.id, pt));
+                      </td>
+                    </tr>
+                  )}
+                  {lembreteAberto === item.id && (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-2 border-b border-slate-800/50 bg-slate-900/60">
+                        <EditorLembrete
+                          inicial={item.lembreteEm}
+                          obsInicial={item.observacao ?? ''}
+                          temAtual={!!lembreteTxt}
+                          onConfirmar={(iso, obs) => {
+                            setLista(atualizarLembreteRevisao(item.id, iso, obs));
+                            setLembreteAberto(null);
                           }}
-                          aria-label={`Data prevista ${item.chassi}`}
-                          title="Editar a data prevista (move o lembrete junto)"
-                          className="campo-tema border border-slate-800 rounded-lg px-2 py-1.5 text-base font-bold text-slate-100 focus:border-amber-500 outline-none [color-scheme:dark]"
+                          onLimpar={() => {
+                            setLista(atualizarLembreteRevisao(item.id, null));
+                            setLembreteAberto(null);
+                          }}
+                          onFechar={() => setLembreteAberto(null)}
                         />
-                      </label>
-                      <BotaoWhats telefone={item.telefone} />
-                      <BotaoRelogio
-                        lembreteEm={item.lembreteEm}
-                        onAbrir={() => setLembreteAberto((a) => (a === item.id ? null : item.id))}
-                      />
-                      {lembreteTxt && (
-                        <span className="text-[11px] font-bold text-amber-300">
-                          {lembreteTxt.split(' ')[1]}
-                        </span>
-                      )}
-                    </div>
-                    {lembreteAberto === item.id && (
-                      <EditorLembrete
-                        inicial={item.lembreteEm}
-                        obsInicial={item.observacao ?? ''}
-                        temAtual={!!lembreteTxt}
-                        onConfirmar={(iso, obs) => {
-                          setLista(atualizarLembreteRevisao(item.id, iso, obs));
-                          setLembreteAberto(null);
-                        }}
-                        onLimpar={() => {
-                          setLista(atualizarLembreteRevisao(item.id, null));
-                          setLembreteAberto(null);
-                        }}
-                        onFechar={() => setLembreteAberto(null)}
-                      />
-                    )}
-                  </div>
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                 );
               })}
+                </tbody>
+              </table>
             </div>
           )}
         </NeonCard>

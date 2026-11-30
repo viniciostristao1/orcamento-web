@@ -12,6 +12,8 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 - [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
 
+- [v0.228.0](#v22800) — 2026-11-30 — Lista de Previsões em tabela densa (Ok | Cliente | Veículo | Revisão | Data | Ações) (v0.228.0)
+
 - [v0.227.0](#v22700) — 2026-11-30 — SISTEMA minimizável (sem reset do salvo) + Imprimir no Tire Flyer (v0.227.0)
 
 - [v0.226.0](#v22600) — 2026-11-27 — Resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready) (v0.226.0)
@@ -403,6 +405,37 @@ da v0.223.0 aqui no diário removido.
 Código do app e `dist` não mudaram (sem versão nova, sem Release).
 **Gotcha:** commits antigos podem continuar abrindo por SHA no GitHub até a limpeza interna
 deles (ver PENDENCIAS). Clone/fork antigo teria os dados — havia 0 forks.
+
+<a id="v22800"></a>
+## 2026-11-30 — Lista de Previsões em tabela densa (v0.228.0)
+
+**Causa:** lista era cards empilhados (~150px por item); referência "Planilha /
+CRM densa" da Gemini adaptada à estrutura e à paleta do app (não copiada).
+**Feito (só `src/revisoes/RevisoesApp.tsx` + testes):** tabela com thead em
+maiúsculas pequenas e 6 colunas (Ok | Cliente & Telefone | Veículo & Chassi |
+Revisão & Ritmo | Data Previsão | Ações à direita), linhas ~58px com hover
+âmbar sutil e `overflow-x-auto` contido no card; nome/telefone seguem `<input>`
+editáveis, sem borda e sem fundo (borda/realce só no hover/foco), cortados na
+largura da coluna; botão copiar-chassi (novo, pedido: ícone discreto + feedback
+"Chassi copiado" no próprio botão); critério (pelo ritmo/limite) na linha de
+telemetria entre parênteses; selo `Rev. 04 · 41.163 km` + sub-linha
+(Últ./km/ritmo); data só o campo; ações = nota (azul se preenchida) + WA +
+relógio + hora + excluir; sub-abas em caixa escura com ativa dourada
+(`bg-amber-400`, só nesta lista) + "Exibindo N de M registros" à direita;
+nota/lembrete em `<tr colSpan={6}>`; destaque do sino em outline + fundo âmbar
+(`outline` em `tr` validado no headless); chamado acinzenta; `data-revisao`,
+`data-destaque` e todos os `aria-label` intactos. Modelo continua o texto
+cheio do portal (sem abreviação inventada — difere do print, que mostra curto).
+**Achado:** `setState` com updater (`(a) => ...`) nos toggles de nota/lembrete
+não aplicava dentro das novas `<tr>` no Chromium de validação (mesmo código
+funcionava nos cards + jsdom); trocado por forma direta com mesma semântica
+de alternar — verificado que os editores abrem/fecham. **Validação:**
+`tests/revisoes_lista.test.tsx` novo (6 colunas, `tr[data-revisao]` por item,
+`aria-label`s, copiar-chassi, abas douradas, contador, Ok→Contatados;
+FALHAVA antes — sem tabela) + ajustes em `revisoes_destaque`/`app_smoke`
+(helpers afirmavam cards/`1 de 1`); suíte 473/473, `typecheck`/`lint` limpos;
+prints antes/depois desktop + estreita com a mesma massa fictícia. Chaves do
+localStorage inalteradas.
 
 <a id="v22700"></a>
 ## 2026-11-30 — SISTEMA minimizável (sem reset do salvo) + Imprimir no Tire Flyer (v0.227.0)

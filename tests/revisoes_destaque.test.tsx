@@ -44,7 +44,10 @@ const semear = (busca: string | null) => {
 
 const cartoes = (container: HTMLElement) =>
   Array.from(container.querySelectorAll('[data-revisao]')).map(
-    (d) => d.querySelector('p')?.textContent?.slice(0, 17),
+    (d) =>
+      [...d.querySelectorAll('.font-mono')]
+        .find((e) => e.tagName === 'SPAN')
+        ?.textContent?.slice(0, 17),
   );
 
 beforeEach(() => {
@@ -70,7 +73,7 @@ describe('destaque sem apagar a data (aba Revisões)', () => {
     expect(container.querySelector('[data-destaque="1"]')).not.toBeNull();
     // contador reflete o pin: 1 visível de 1 (0 no período + 1 pinado)
     fireEvent.click(screen.getByRole('button', { name: 'Buscar na lista' }));
-    expect(screen.getByText('1 de 1')).toBeTruthy();
+    expect(screen.getByText('Exibindo 1 de 1 registros')).toBeTruthy();
   });
 
   it('o pin solta quando a data muda (volta a filtrar normal)', () => {

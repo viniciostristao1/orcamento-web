@@ -2994,10 +2994,11 @@ describe('App — smoke test (render + processar)', () => {
     try {
       render(<App />);
       fireEvent.click(screen.getByText('Revisões'));
-      // caixinha na mesma linha do excluir (cabeçalho do item)
+      // caixinha na coluna Ok e excluir na coluna Ações (mesma linha da tabela)
       const check = screen.getByRole('checkbox', { name: 'Marcar como chamado' });
       const excluir = screen.getByRole('button', { name: 'Excluir previsão ABC123' });
-      expect(excluir.parentElement).toBe(check.parentElement);
+      expect(excluir.closest('tr')).toBe(check.closest('tr'));
+      expect(excluir.closest('td')).not.toBe(check.closest('td'));
       // marcar move o item para a sub-aba Contatados e salva
       fireEvent.click(check);
       expect(JSON.parse(localStorage.getItem('revisoes_historico_v1') ?? '[]')[0].chamado).toBe(true);
@@ -3037,7 +3038,7 @@ describe('App — smoke test (render + processar)', () => {
       const campoBusca = screen.getByLabelText('Buscar por nome ou chassi') as HTMLInputElement;
       fireEvent.change(campoBusca, { target: { value: 'ABC123' } });
       expect(document.querySelector('[data-revisao="r1"]')).toBeTruthy();
-      expect(screen.getByText('1 de 1')).toBeTruthy();
+      expect(screen.getByText('Exibindo 1 de 1 registros')).toBeTruthy();
       fireEvent.change(campoBusca, { target: { value: 'ZZZ' } });
       expect(document.querySelector('[data-revisao="r1"]')).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Limpar busca' }));
