@@ -105,4 +105,29 @@ describe('lista de previsões em tabela densa', () => {
     expect(linhas).toHaveLength(1);
     expect((linhas[0] as HTMLElement).className).toContain('opacity-50');
   });
+
+  it('layout denso: grade estreita à esquerda e revisão sem corte', () => {
+    semear();
+    irParaLista();
+    // Coluna esquerda fixa em 340px (a lista usa o resto).
+    const tabela = screen.getByRole('table');
+    let grade: HTMLElement | null = null;
+    for (let el = tabela.parentElement; el; el = el.parentElement) {
+      if (el.tagName === 'DIV' && el.className.includes('lg:grid-cols-[')) {
+        grade = el as HTMLElement;
+        break;
+      }
+    }
+    expect(grade).not.toBeNull();
+    expect(grade!.className).toContain('lg:grid-cols-[340px_minmax(0,1fr)]');
+    // Revisão & Ritmo nunca truncadas (sem reticências), em 3 linhas curtas.
+    const revisoes = [...document.querySelectorAll('tbody tr[data-revisao] td:nth-child(4)')];
+    expect(revisoes.length).toBeGreaterThan(0);
+    for (const cel of revisoes) {
+      expect((cel as HTMLElement).className).toContain('whitespace-nowrap');
+      expect(cel.textContent).not.toContain('…');
+    }
+    // Ações alinhada à direita.
+    expect(screen.getByRole('columnheader', { name: 'Ações' }).className).toContain('text-right');
+  });
 });

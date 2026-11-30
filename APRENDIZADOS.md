@@ -12,6 +12,8 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 - [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
 
+- [v0.229.0](#v22900) — 2026-11-30 — Lista de Previsões cabe sem rolar (grade 340px + tabela enxuta) (v0.229.0)
+
 - [v0.228.0](#v22800) — 2026-11-30 — Lista de Previsões em tabela densa (Ok | Cliente | Veículo | Revisão | Data | Ações) (v0.228.0)
 
 - [v0.227.0](#v22700) — 2026-11-30 — SISTEMA minimizável (sem reset do salvo) + Imprimir no Tire Flyer (v0.227.0)
@@ -405,6 +407,30 @@ da v0.223.0 aqui no diário removido.
 Código do app e `dist` não mudaram (sem versão nova, sem Release).
 **Gotcha:** commits antigos podem continuar abrindo por SHA no GitHub até a limpeza interna
 deles (ver PENDENCIAS). Clone/fork antigo teria os dados — havia 0 forks.
+
+<a id="v22900"></a>
+## 2026-11-30 — Lista de Previsões cabe sem rolar (grade 340px + tabela enxuta) (v0.229.0)
+
+**Causa:** com a grade 1fr/1fr a tabela (mín. ~1130px) estourava a coluna e as
+colunas Revisão/Data/Ações ficavam fora da vista. Medição real no headless:
+mínimo da tabela ~810px; disponível em 1280px = 816px (só com a coluna
+esquerda em 340px).
+**Feito (só `src/revisoes/RevisoesApp.tsx`):** grade
+`lg:grid-cols-[340px_minmax(0,1fr)]` (KPI boxes com `px-2` para a data caber;
+legíveis, conferido em print); células `px-2`, coluna Ok `w-9`, Cliente `w-[110px]`
+(nome/telefone `w-full min-w-0`, cortados no campo), Veículo `w-[170px]` com
+modelo com `truncate` + `title` (só revisão/ritmo são protegidos de reticências,
+conforme pedido) e chassi em 2ª linha, Revisão em 3 linhas curtas sem quebra,
+Data `w-[132px]`, Ações `justify-end gap-1`; thead com AÇÕES à direita e caixa
+escura da sub-aba com contador "Exibindo N de M registros" (dourada só aqui).
+**Não coube:** fallback não foi preciso — 1280/1366/1920 sem rolagem e 390 com
+rolagem só dentro da tabela (a rolagem de página no mobile é pré-existente, do
+header). **Gotcha:** `setState` com updater (`(a) => ...`) nos toggles da lista
+não aplicava neste headless (mesmo código funcionava nos cards + jsdom);
+trocado por forma direta com a mesma semântica de alternar — verificado que
+nota/lembrete abrem/fecham. **Validação:** suíte cheia + `typecheck`/`lint` limpos; capturas
+1280/1366/1920/390 com a mesma massa fictícia, antes/depois; prints conferidos
+(linhas ~62px, sem corte, PRÓXIMA legível). Chaves do localStorage inalteradas.
 
 <a id="v22800"></a>
 ## 2026-11-30 — Lista de Previsões em tabela densa (v0.228.0)

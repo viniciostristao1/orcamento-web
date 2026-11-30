@@ -284,7 +284,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   return (
     <div className="ui-compacta pt-1 pb-16 text-slate-200">
       <div className="mx-auto space-y-6">
-        <div className="grid gap-6 lg:grid-cols-2 items-start">
+        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] items-start">
         <div className="min-w-0 space-y-6">
         <NeonCard
           title="COLAR PASSAGENS"
@@ -373,17 +373,17 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                 compact
               >
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                  <div className="px-2 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">KM alvo</span>
                     <span className="titulo-tema text-xl font-black text-slate-100">
                       {formatarKmPtBr(projecao.kmAlvo)} km
                     </span>
                   </div>
-                  <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                  <div className="px-2 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Data limite</span>
                     <span className="titulo-tema text-xl font-black text-slate-100">{projecao.dataLimite}</span>
                   </div>
-                  <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                  <div className="px-2 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Ritmo médio</span>
                     <span className="titulo-tema text-xl font-black text-slate-100">
                       {projecao.kmPorDia !== null ? `${formatarKmPorDia(projecao.kmPorDia)} km/dia` : '—'}
@@ -395,7 +395,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                       </span>
                     )}
                   </div>
-                  <div className="px-3 py-2 bg-emerald-600/10 rounded-2xl border border-emerald-500/30 text-center">
+                  <div className="px-2 py-2 bg-emerald-600/10 rounded-2xl border border-emerald-500/30 text-center">
                     <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Previsão</span>
                     <span className="titulo-tema text-xl font-black text-emerald-400">{projecao.dataPrevista}</span>
                     <span className="block text-[10px] font-bold text-emerald-500">
@@ -659,12 +659,12 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-800 bg-slate-950/60">
-                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 w-10">Ok</th>
-                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Cliente &amp; Telefone</th>
-                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Veículo &amp; Chassi</th>
-                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Revisão &amp; Ritmo</th>
-                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Data Previsão</th>
-                    <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right">Ações</th>
+                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 w-9">Ok</th>
+                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Cliente &amp; Telefone</th>
+                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Veículo &amp; Chassi</th>
+                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Revisão &amp; Ritmo</th>
+                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Data Previsão</th>
+                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -680,7 +680,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                       destacado ? 'outline outline-2 outline-amber-400 bg-amber-500/5' : ''
                     } ${item.chamado ? 'opacity-50 saturate-50' : ''}`}
                   >
-                    <td className="px-3 py-2 align-middle w-10">
+                    <td className="px-2 py-1 align-middle w-9">
                         <input
                           type="checkbox"
                           checked={!!item.chamado}
@@ -690,8 +690,8 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           className="w-5 h-5 accent-amber-500 cursor-pointer"
                         />
                     </td>
-                    <td className="px-3 py-2 align-middle min-w-[170px]">
-                      <div className="space-y-1">
+                    <td className="px-2 py-1 align-middle w-[110px]">
+                      <div className="space-y-0.5">
                         <input
                           type="text"
                           value={item.nome}
@@ -699,7 +699,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           placeholder="Nome do cliente"
                           maxLength={60}
                           aria-label={`Nome do cliente ${item.chassi}`}
-                          className="w-full bg-transparent border border-transparent rounded-lg px-2 py-1 text-sm font-black text-white uppercase tracking-wide hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
+                          className="w-full min-w-0 bg-transparent border border-transparent rounded-lg px-2 py-0.5 text-sm font-black text-white uppercase tracking-wide hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
                         />
                         <input
                           type="tel"
@@ -709,17 +709,17 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           placeholder="WhatsApp (DDD + número)"
                           maxLength={20}
                           aria-label={`WhatsApp do cliente ${item.chassi}`}
-                          className="w-full bg-transparent border border-transparent rounded-lg px-2 py-0.5 font-mono text-xs font-bold text-slate-400 hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
+                          className="w-full min-w-0 bg-transparent border border-transparent rounded-lg px-2 py-0.5 font-mono text-xs font-bold text-slate-400 hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
                         />
                       </div>
                     </td>
-                    <td className="px-3 py-2 align-middle min-w-[180px]">
+                    <td className="px-2 py-1 align-middle w-[170px]">
                       {item.veiculo && (
-                        <div className="text-sm font-black uppercase tracking-wide text-amber-400 whitespace-nowrap">
+                        <div className="text-sm font-black uppercase tracking-wide text-amber-400 truncate min-w-0 max-w-[140px]" title={item.veiculo}>
                           {item.veiculo}
                         </div>
                       )}
-                      <div className="flex items-center gap-1.5 mt-0.5">
+                      <div className="flex items-center gap-1 mt-0.5">
                         <span className="font-mono text-xs font-bold text-slate-400 whitespace-nowrap">
                           {item.chassi}
                         </span>
@@ -728,13 +728,13 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           onClick={() => copiarChassi(item.id, item.chassi)}
                           aria-label={chassiCopiado === item.id ? 'Chassi copiado' : 'Copiar chassi'}
                           title={chassiCopiado === item.id ? 'Chassi copiado' : 'Copiar chassi'}
-                          className="p-1 rounded-md text-slate-500 hover:text-amber-400 transition-colors cursor-pointer active:scale-95 shrink-0"
+                          className="p-0.5 rounded-md text-slate-500 hover:text-amber-400 transition-colors cursor-pointer active:scale-95 shrink-0"
                         >
                           {chassiCopiado === item.id ? <Check size={12} strokeWidth={3} /> : <Copy size={12} />}
                         </button>
                       </div>
                     </td>
-                    <td className="px-3 py-2 align-middle whitespace-nowrap">
+                    <td className="px-2 py-1 align-middle whitespace-nowrap">
                       <div className="text-sm font-black text-slate-100">
                         {item.revisaoProxima !== null
                           ? `Rev. ${String(item.revisaoProxima).padStart(2, '0')} · `
@@ -743,13 +743,13 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                       </div>
                       <div className="text-[11px] text-slate-500 font-bold">
                         Últ. {item.ultimaAbertura} ({formatarKmPtBr(item.ultimoKm)} km)
-                        {item.ritmoKmPorDia != null
-                          ? ` · ${formatarKmPorDia(item.ritmoKmPorDia)} km/dia`
-                          : ''}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-bold">
+                        {item.ritmoKmPorDia != null ? `${formatarKmPorDia(item.ritmoKmPorDia)} km/dia` : ''}
                         {item.motivoPrevisao ? ` (${item.motivoPrevisao === 'ritmo' ? 'pelo ritmo' : 'pelo limite'})` : ''}
                       </div>
                     </td>
-                    <td className="px-3 py-2 align-middle">
+                    <td className="px-2 py-1 align-middle">
                         <input
                           type="date"
                           value={dataPtBrParaInput(item.dataPrevista)}
@@ -759,11 +759,11 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           }}
                           aria-label={`Data prevista ${item.chassi}`}
                           title="Editar a data prevista (move o lembrete junto)"
-                          className="campo-tema border border-slate-800 rounded-lg px-2 py-1.5 text-base font-bold text-slate-100 focus:border-amber-500 outline-none [color-scheme:dark]"
+                          className="campo-tema border border-slate-800 rounded-lg px-2 py-1 text-base font-bold text-slate-100 focus:border-amber-500 outline-none [color-scheme:dark] w-[132px]"
                         />
                     </td>
-                    <td className="px-3 py-2 align-middle">
-                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                    <td className="px-2 py-1 align-middle">
+                      <div className="flex items-center justify-end gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => {
