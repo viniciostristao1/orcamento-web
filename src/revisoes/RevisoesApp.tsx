@@ -284,7 +284,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   return (
     <div className="ui-compacta pt-1 pb-16 text-slate-200">
       <div className="mx-auto space-y-6">
-        <div className="grid gap-4 lg:grid-cols-[350px_minmax(0,1fr)] items-start">
+        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(350px,1fr)_minmax(0,840px)] items-start">
         <div className="min-w-0 space-y-6">
         <NeonCard
           title="COLAR PASSAGENS"
