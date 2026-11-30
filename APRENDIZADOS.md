@@ -12,6 +12,8 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 - [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
 
+- [v0.230.0](#v23000) — 2026-11-30 — Revisões: título em 1 linha e data completa (v0.230.0)
+
 - [v0.229.0](#v22900) — 2026-11-30 — Lista de Previsões cabe sem rolar (grade 340px + tabela enxuta) (v0.229.0)
 
 - [v0.228.0](#v22800) — 2026-11-30 — Lista de Previsões em tabela densa (Ok | Cliente | Veículo | Revisão | Data | Ações) (v0.228.0)
@@ -407,6 +409,21 @@ da v0.223.0 aqui no diário removido.
 Código do app e `dist` não mudaram (sem versão nova, sem Release).
 **Gotcha:** commits antigos podem continuar abrindo por SHA no GitHub até a limpeza interna
 deles (ver PENDENCIAS). Clone/fork antigo teria os dados — havia 0 forks.
+
+<a id="v23000"></a>
+## 2026-11-30 — Revisões: título em 1 linha e data completa (v0.230.0)
+
+**Causa:** na v0.229.0 (grade 340px) o título "COLAR PASSAGENS" quebrava em 2
+linhas (precisa de 229px, a coluna entregava ~226px) e o campo de data cortava
+o último dígito (`w-[132px]` insuficiente para o controle nativo).
+**Feito (só `src/revisoes/RevisoesApp.tsx` + ajuste no teste):** grade
+`lg:grid-cols-[350px_minmax(0,1fr)]` (mínimo que comporta o título sem tocar em
+componente compartilhado; PRÓXIMA continua legível) e campo Data Previsão com
+`w-[150px]`; teto da tabela medido em 781px (pior caso) contra 806px úteis em
+1280px. **Validação:** suíte cheia + `typecheck`/`lint` limpos; capturas
+1280/1366/1920/390 com massa fictícia (worst-case incluído); sem rolagem
+horizontal em 1280+, sem reticências na revisão, data completa. Chaves do
+localStorage inalteradas.
 
 <a id="v22900"></a>
 ## 2026-11-30 — "+" limpa peças, trava do PNG bruto e lista sem rolagem (v0.229.0)
