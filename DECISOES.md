@@ -1,0 +1,45 @@
+# DECISÕES do usuário que continuam valendo
+
+> Uma linha por decisão, com a versão de origem. Detalhes e motivo: buscar a versão no
+> [`APRENDIZADOS.md`](APRENDIZADOS.md) (ou em `docs/AGENTS-legado-v0.204.md`, §7).
+> Quando uma decisão for revertida, **riscar** (`~~texto~~`) e anotar a versão que a revogou —
+> não apagar.
+
+## Produto
+- Lógica **pura e determinística** — sem IA, sem servidor, sem login, sem nuvem (v0.1).
+- Uso **local**: um `.html` único aberto no Chrome do PC, funcionando offline (v0.1).
+- Saída para o cliente = **PNG** (é o que vai no WhatsApp); PDF/Excel não são necessários (v0.2).
+- **Layout de saída do AI Studio é contrato** — tabela/resumo não mudam sem pedido (v0.2).
+- Entrega pelo **Release do GitHub** com link fixo `latest/download/Orcamento.html` (v0.2).
+
+## Orçamento
+- Dados do cliente (placa, nome, chassi, telefone) ficam **só no histórico**, nunca no PNG (v0.2.3 → v0.223 tirou a última linha "Cliente:").
+- Item desmarcado **aparece riscado** no PNG e entra em "Itens Não Aprovados" (v0.3.0).
+- Desconto padrão **5%** em peças e **6x** de parcelas; a borracha restaura o padrão (v0.88).
+- Botão WhatsApp abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78).
+- Cor do cliente: verde = quer fazer; vermelho = só pesquisou; marcada depois, no histórico (v0.79).
+- V / P / X de aprovação salvam no histórico sem mudar a data do registro (v0.105–v0.111).
+- PDF/print do sistema sempre passa por **revisão** antes de virar orçamento (v0.84).
+- Nº do orçamento é chave única no histórico (v0.207).
+- OXI fica **literal** nos registros novos (v0.223).
+- Card "APROVADO E DESCONTO" removido; desconto/parcelas/peças moram no card CLAUDE (v0.224).
+- Documento interno travado em 896px; prévia na tela em escala 0,43 (v0.220, v0.224).
+
+## Interface
+- Interface a **75%** (`zoom .75` por seção) — o usuário usava o Chrome a 75% (v0.3.0).
+- Botões **ícone-only** com `aria-label` + `title` (v0.8.0).
+- Tema vale **só para a interface**; PNG e flyer não mudam com tema (v0.5).
+- Abas em **sublinhado** (só texto, traço na ativa) (v0.102).
+- Header só com logo + selo de versão (v0.119).
+- MENU DADOS lateral esquerda, 170px (v0.98, v0.225).
+- Aba **Whats** removida (lembretes dos históricos cobrem o uso) (v0.117).
+- Mudança grande de layout: mockups em imagem para escolher **antes** de implementar.
+
+## Tire Flyer
+- Layout clássico (`atual`) é o padrão e **nunca é substituído**; os outros são opção (v0.20).
+- Vitrine: faixa fixa das 6 marcas no topo da foto, na ordem pedida (v0.145).
+- Preço "10x" mostra o valor **integral** a prazo, rótulo "Em até 10x" (v0.148).
+
+## Processo
+- Toda entrega de mudança no app = **commit + push + Release + link**, sem perguntar (permanente; reconfirmado em 30/11/2026).
+- Repo continua **público**; dados reais de clientes nunca entram no git (30/11/2026).

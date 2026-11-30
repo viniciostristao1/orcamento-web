@@ -10,6 +10,8 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
+
 - [v0.226.0](#v22600) — 2026-11-27 — Resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready) (v0.226.0)
 
 - [v0.225.0](#v22500) — 2026-11-27 — WhatsApp no Tire Flyer (telefone do CONTATO) + MENU DADOS de 170px (v0.225.0)
@@ -377,6 +379,29 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 <!-- INDICE-VERSOES-FIM -->
 
+<a id="auditoria-2026-11-30"></a>
+## 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
+
+**Causa:** pedido de auditoria de estrutura/documentação. Achados: repo PÚBLICO com 6 PDFs
+de orçamento reais (2 com CPF + e-mail de pessoa física) e 4 PNGs na raiz, enviados pelo
+"Add files via upload" do GitHub; `tests/sistema_extracao.test.ts`/`sistema_card.test.tsx`
+com 5 nomes reais de clientes + 1 CPF; `AGENTS.md` parado na v0.204 (caminho errado,
+link para `ideias/prospeccao-propria.md` que nunca existiu no repo, 9/5 temas vs 10 reais,
+aba Calendário ausente); README citando a aba Whats; rollback não documentado.
+**Feito:** backup `git bundle` em `/root/backups/` → `git filter-repo` removendo os 10
+arquivos de TODO o histórico + `--replace-text` trocando nomes/CPF/e-mail mascarado por
+fictícios → force push de `main` e das 243 tags (Releases e assets intactos; link fixo 200).
+Amostras movidas para `amostras/` (no `.gitignore`). `AGENTS.md` reescrito (~200 linhas:
+mapa, glossário — "CLAUDE" é card —, regras, fluxo); antigo em `docs/AGENTS-legado-v0.204.md`.
+Novos: `OPERACAO.md` (publicar, rollback por `gh release edit --latest`, tabela de erros),
+`DECISOES.md`, `PENDENCIAS.md`, skill `.claude/skills/publicar-orcamento/`. Título duplicado
+da v0.223.0 aqui no diário removido.
+**Validação:** `sistema_extracao` + `sistema_card` 45/45 com os dados fictícios;
+`git log --all -G` sem nenhum dos nomes/CPF; nenhum `.pdf` no histórico; link fixo 200.
+Código do app e `dist` não mudaram (sem versão nova, sem Release).
+**Gotcha:** commits antigos podem continuar abrindo por SHA no GitHub até a limpeza interna
+deles (ver PENDENCIAS). Clone/fork antigo teria os dados — havia 0 forks.
+
 <a id="v22600"></a>
 ## 2026-11-27 — Resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready) (v0.226.0)
 
@@ -437,7 +462,6 @@ autocontido; prints desktop das duas abas. Chaves do localStorage inalteradas.
 **Validação:** typecheck + lint limpos; suíte 454/454; `getComputedStyle` 896px; PNG baixado 2688×2394 idêntico ao de antes; fileira de 7 em 1 linha (desktop, zoom .75); prints antes/depois desktop+mobile.
 
 <a id="v22300"></a>
-## 2026-11-26 — Cliente fora do PNG, OXI literal e borracha "+" no CLAUDE (v0.223.0)
 ## 2026-11-26 — Cliente fora do PNG, OXI literal e borracha "+" no CLAUDE (v0.223.0)
 
 **Causa:** linha "Cliente:" era a única com dado do cliente no PNG; OXI expandia

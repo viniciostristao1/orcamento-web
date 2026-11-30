@@ -1,0 +1,121 @@
+# OPERAÇÃO — publicar, voltar versão e resolver erro
+
+> Manual prático. Regras e contexto estão no [`AGENTS.md`](AGENTS.md). A skill
+> `.claude/skills/publicar-orcamento/` executa a seção 1 com todas as checagens.
+
+**Onde fica o quê**
+- Código: `/root/orcamento-web` → GitHub `viniciostristao1/orcamento-web` (**público**).
+- Entrega ao usuário: **Releases** do GitHub. Cada uma tem `Orcamento-vX.Y.Z.html` + a cópia
+  de nome estável `Orcamento.html`.
+- **Link fixo do usuário** (sempre a Release marcada como *latest*):
+  `https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html`
+- Não há CI: o build é feito à mão (`npm run build`).
+- Os dados do usuário moram **só no Chrome dele** (localStorage do arquivo). Nada no servidor.
+  O usuário precisa **substituir o arquivo na mesma pasta** para manter os dados.
+
+---
+
+## 1. Publicar uma versão
+
+Pré-requisito: mudança pronta, `git status` só com o que vai entrar.
+
+```bash
+cd /root/orcamento-web
+V=0.227.0                                   # versão nova (maior que a última tag)
+
+# 1) checagens — um de cada vez (VPS compartilhada)
+npm run typecheck
+npm run lint                                 # só ERROS bloqueiam
+npm test                                     # ~100 s; se cair 1 teste de tela, rodar de novo 1 vez
+                                             # (ver §3). Se falhar de novo, NÃO publicar.
+
+# 2) versão nos dois lugares
+#    package.json  -> "version": "$V"
+#    src/utils/versao.ts -> export const VERSAO = '$V';
+
+# 3) build + conferir que é autocontido (as duas contagens devem dar 0)
+npm run build
+grep -c '<script[^>]*src=' dist/index.html
+grep -c '<link[^>]*rel="stylesheet"' dist/index.html
+
+# 4) registro: entrada nova no APRENDIZADOS.md (+ linha no índice do topo)
+
+# 5) commit + push
+git add -A && git commit -m "v$V: <resumo>" && git push
+
+# 6) Release (sempre os DOIS arquivos)
+cp dist/index.html /tmp/Orcamento-v$V.html
+cp dist/index.html /tmp/Orcamento.html
+gh release create v$V /tmp/Orcamento-v$V.html /tmp/Orcamento.html \
+  -t "Orçamentos v$V" -n "<o que mudou, em linguagem do usuário>"
+
+# 7) conferir o link fixo (espera 200)
+curl -sIL -o /dev/null -w '%{http_code}\n' \
+  https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html
+```
+
+8) Mandar ao usuário o **link fixo** + "baixe e substitua o arquivo na mesma pasta".
+
+Mudança **só de documentação**: commit + push, sem versão nova e sem Release.
+
+---
+
+## 2. Voltar para uma versão anterior (rollback)
+
+Todas as Releases antigas continuam no GitHub com o seu `Orcamento.html`.
+
+### 2a. Rápido — o usuário volta sozinho
+Baixar a versão boa direto pelo número e usar no lugar do arquivo atual (mesmo nome, mesma pasta):
+`https://github.com/viniciostristao1/orcamento-web/releases/download/vX.Y.Z/Orcamento.html`
+
+### 2b. Fazer o link fixo apontar para a versão boa
+```bash
+gh release edit vX.Y.Z --latest              # a versão boa vira a "latest"
+curl -sIL -o /dev/null -w '%{http_code}\n' \
+  https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html
+```
+A versão ruim continua existindo (não apagar). A próxima Release criada vira *latest* sozinha.
+
+### 2c. Corrigir de verdade
+`git revert <commit ruim>` (nunca `reset --hard` em commit já publicado) → nova versão
+**maior** (ex.: v0.227.1) → publicar pela seção 1.
+
+⚠️ **Antes de qualquer rollback, o usuário faz um backup** (engrenagem → BACKUP DOS DADOS).
+A versão antiga lê as mesmas chaves do localStorage, mas ignora campos criados depois dela; se
+ela regravar um registro, esses campos novos podem se perder.
+
+---
+
+## 3. O que fazer em erro
+
+| Sintoma | O que fazer |
+|---|---|
+| `npm test` falha em **1** teste de tela (timeout/flaky) | Rodar de novo **uma** vez. Passou = ok (registrar no APRENDIZADOS). Falhou de novo = bug, não publicar. |
+| `tests/versao.test.ts` falha | `package.json` e `src/utils/versao.ts` com versões diferentes. |
+| Build com `<script src=` ou `<link rel="stylesheet">` | Algo externo entrou (CDN/fonte). Proibido — trocar por `@fontsource`/import local. |
+| `gh release create` diz que a tag já existe | Versão repetida: subir o número. Se a Release ficou pela metade: `gh release upload vX.Y.Z <arquivo> --clobber`. |
+| Link fixo baixa versão velha | Conferir se a Release nova tem `Orcamento.html` e está como *latest* (`gh release list -L 3`). |
+| Usuário "perdeu os dados" | Abriu o arquivo de **outra pasta/nome** (o localStorage é por caminho) ou limpou o navegador → pedir para abrir do caminho antigo ou restaurar o backup JSON. **Nunca** mexer nos dados por ele. |
+| `npm install` muda o `package-lock.json` sem querer | Não commitar mudança de lock que não foi pedida. |
+
+---
+
+## 4. Limites do ambiente (VPS)
+
+- A VPS é compartilhada com outros projetos (incluindo o auto-trader): checagens **uma de cada
+  vez**, sem sub-agentes, sem builds em paralelo.
+- Ver o app de verdade: existe Chromium headless do Playwright em
+  `/root/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell`
+  (usado para screenshots/CDP de validação). As fontes do Linux (DejaVu) diferem das do PC do
+  usuário — diferença de fonte no headless não é bug.
+- Não existe Python Playwright instalado; validações antigas usaram o binário direto ou CDP.
+
+## 5. Amostras de clientes
+
+PDFs/prints reais usados para desenvolver a extração ficam em `amostras/` (**fora do git**).
+Para usar um caso real num teste: copiar só o trecho necessário e **trocar nome, CPF, e-mail e
+telefone por dados fictícios**. O repo é público.
+
+Histórico: em 30/11/2026 os PDFs/PNGs de clientes e os nomes reais nos testes foram removidos
+de **todo** o histórico do git (`git filter-repo`). Backup do repo anterior à limpeza (contém
+os dados — não compartilhar): `/root/backups/orcamento-web-pre-limpeza-2026-11-30.bundle`.
