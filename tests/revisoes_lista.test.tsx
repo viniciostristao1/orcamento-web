@@ -119,7 +119,7 @@ describe('lista de previsões em tabela densa', () => {
       }
     }
     expect(grade).not.toBeNull();
-    expect(grade!.className).toContain('lg:grid-cols-[340px_minmax(0,1fr)]');
+    expect(grade!.className).toContain('lg:grid-cols-[350px_minmax(0,1fr)]');
     // Revisão & Ritmo nunca truncadas (sem reticências), em 3 linhas curtas.
     const revisoes = [...document.querySelectorAll('tbody tr[data-revisao] td:nth-child(4)')];
     expect(revisoes.length).toBeGreaterThan(0);
