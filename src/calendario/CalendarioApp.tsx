@@ -61,7 +61,9 @@ const CalendarioApp: React.FC = () => {
     'flex items-center justify-center p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95';
 
   return (
-    <div data-calendario className="w-[80%] mx-auto">
+    // Grade do mês mais estreita no desktop (60% em telas grandes; no celular
+    // mantém a largura de antes para continuar legível).
+    <div data-calendario className="w-[92%] sm:w-[80%] lg:w-[60%] mx-auto">
       <div className="flex items-center justify-center gap-2 mb-2">
         <button
           type="button"
@@ -111,11 +113,11 @@ const CalendarioApp: React.FC = () => {
         ))}
         {semanas.flat().map((celula, i) =>
           celula === null ? (
-            <div key={`vazio-${i}`} className="min-h-[58px]" />
+            <div key={`vazio-${i}`} className="min-h-[44px]" />
           ) : (
             <div
               key={`${referencia.ano}-${referencia.mes}-${celula.dia}`}
-              className="min-h-[58px] border border-slate-800 rounded-lg p-1 bg-slate-900/40"
+              className="min-h-[44px] border border-slate-800 rounded-lg p-1 bg-slate-900/40"
             >
               <div
                 className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${

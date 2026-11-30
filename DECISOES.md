@@ -42,6 +42,7 @@
 
 ## Tire Flyer
 - Botão **Imprimir** (imagem gerada pelo pipeline do PNG, A4 retrato 1 página, margem 10 mm; tamanhos reais variam com o nº de linhas) (v0.227).
+- **Calendário estreito no desktop** (container 60% da largura, quadrados compactos; só na aba Calendário) (v0.230.0).
 - Layout clássico (`atual`) é o padrão e **nunca é substituído**; os outros são opção (v0.20).
 - Vitrine: faixa fixa das 6 marcas no topo da foto, na ordem pedida (v0.145).
 - Preço "10x" mostra o valor **integral** a prazo, rótulo "Em até 10x" (v0.148).

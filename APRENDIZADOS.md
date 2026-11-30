@@ -425,6 +425,20 @@ componente compartilhado; PRÓXIMA continua legível) e campo Data Previsão com
 horizontal em 1280+, sem reticências na revisão, data completa. Chaves do
 localStorage inalteradas.
 
+<a id="v23000"></a>
+## 2026-11-30 — Calendário mais estreito (v0.230.0)
+
+**Causa:** calendário ocupava 80% da tela; pedido: ~60% com quadrados menores.
+**Feito (só `src/calendario/CalendarioApp.tsx`):** container `w-[92%] sm:w-[80%]
+lg:w-[60%]` (60% no desktop; no celular mantém a largura de antes para não
+piorar a leitura) e dias de `min-h-[58px]` para `min-h-[44px]` (piso: dias
+cheios crescem sozinhos; `index.css` com regra `cal-orcamento` por tema não foi
+tocado — as classes novas valem só nesta aba via `data-calendario`).
+**Validação:** teste novo `tests/calendario_largura.test.tsx` (falhava antes,
+passa depois); capturas 1280/1920 antes/depois com a mesma massa fictícia
+(números, pílulas e "+N" legíveis; sem rolagem horizontal). Chaves do
+localStorage inalteradas (aba só leitura).
+
 <a id="v22900"></a>
 ## 2026-11-30 — "+" limpa peças, trava do PNG bruto e lista sem rolagem (v0.229.0)
 
