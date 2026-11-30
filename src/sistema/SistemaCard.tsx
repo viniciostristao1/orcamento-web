@@ -51,6 +51,9 @@ interface SistemaCardProps {
   dadosRecolhido?: boolean;
   onAlternarDesc?: () => void;
   onAlternarDados?: () => void;
+  /** Card inteiro recolhido = só o cabeçalho (título + botões + setinha). */
+  sistemaRecolhido?: boolean;
+  onAlternarSistema?: () => void;
 }
 
 const ehPdf = (f: File) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
@@ -91,6 +94,8 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
   dadosRecolhido = false,
   onAlternarDesc,
   onAlternarDados,
+  sistemaRecolhido = false,
+  onAlternarSistema,
 }: SistemaCardProps) => {
   const [estado, setEstado] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -215,6 +220,9 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
       title="ORÇAMENTO DO SISTEMA"
       borderColor="blue-500"
       compact
+      collapsible
+      aberto={!sistemaRecolhido}
+      onAlternar={onAlternarSistema}
       actions={
         <div className="flex items-center gap-2">
           <button

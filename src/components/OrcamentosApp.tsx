@@ -868,6 +868,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
               dadosRecolhido={colapsados.dados}
               onAlternarDesc={() => setColapsados((c) => ({ ...c, descricao: !c.descricao }))}
               onAlternarDados={() => setColapsados((c) => ({ ...c, dados: !c.dados }))}
+              sistemaRecolhido={colapsados.sistema}
+              onAlternarSistema={() => setColapsados((c) => ({ ...c, sistema: !c.sistema }))}
             />
 
           </div>

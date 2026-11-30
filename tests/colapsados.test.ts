@@ -11,9 +11,10 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-describe('colapsados das 4 áreas do orçamento', () => {
+describe('colapsados das 5 áreas do orçamento', () => {
   it('começa tudo aberto', () => {
     expect(lerColapsados()).toEqual({
+      sistema: false,
       descricao: false,
       dados: false,
       ajuste: false,
@@ -22,14 +23,30 @@ describe('colapsados das 4 áreas do orçamento', () => {
   });
 
   it('salva e restaura (lembra ao recarregar)', () => {
-    salvarColapsados({ descricao: true, dados: false, ajuste: true, resumo: false });
+    salvarColapsados({ sistema: true, descricao: true, dados: false, ajuste: true, resumo: false });
     expect(JSON.parse(localStorage.getItem(COLAPSADOS_KEY)!)).toEqual({
+      sistema: true,
       descricao: true,
       dados: false,
       ajuste: true,
       resumo: false,
     });
     expect(lerColapsados()).toEqual({
+      sistema: true,
+      descricao: true,
+      dados: false,
+      ajuste: true,
+      resumo: false,
+    });
+  });
+
+  it('formato antigo (4 chaves) vale: mantém o que tinha + sistema aberto', () => {
+    localStorage.setItem(
+      COLAPSADOS_KEY,
+      JSON.stringify({ descricao: true, dados: false, ajuste: true, resumo: false }),
+    );
+    expect(lerColapsados()).toEqual({
+      sistema: false,
       descricao: true,
       dados: false,
       ajuste: true,
@@ -42,6 +59,7 @@ describe('colapsados das 4 áreas do orçamento', () => {
     expect(lerColapsados().descricao).toBe(false);
     localStorage.setItem(COLAPSADOS_KEY, JSON.stringify({ descricao: true }));
     expect(lerColapsados()).toEqual({
+      sistema: false,
       descricao: false,
       dados: false,
       ajuste: false,
