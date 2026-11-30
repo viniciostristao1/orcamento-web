@@ -12,6 +12,8 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 - [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
 
+- [v0.227.0](#v22700) — 2026-11-30 — SISTEMA minimizável (sem reset do salvo) + Imprimir no Tire Flyer (v0.227.0)
+
 - [v0.226.0](#v22600) — 2026-11-27 — Resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready) (v0.226.0)
 
 - [v0.225.0](#v22500) — 2026-11-27 — WhatsApp no Tire Flyer (telefone do CONTATO) + MENU DADOS de 170px (v0.225.0)
@@ -401,6 +403,44 @@ da v0.223.0 aqui no diário removido.
 Código do app e `dist` não mudaram (sem versão nova, sem Release).
 **Gotcha:** commits antigos podem continuar abrindo por SHA no GitHub até a limpeza interna
 deles (ver PENDENCIAS). Clone/fork antigo teria os dados — havia 0 forks.
+
+<a id="v22700"></a>
+## 2026-11-30 — SISTEMA minimizável (sem reset do salvo) + Imprimir no Tire Flyer (v0.227.0)
+
+**ITEM 1 — SISTEMA minimizável:** `NeonCard` já tinha o modo controlado
+(`collapsible` + `aberto` + `onAlternar`, mesma setinha/animação de AJUSTE e
+RESUMO) — o `SistemaCard` só não usava. Novas props `sistemaRecolhido` /
+`onAlternarSistema`, ligadas ao `colapsados.sistema` (padrão aberto).
+`colapsados.ts` ganhou a 5ª chave SEM resetar o salvo: `ehValido` aceita o
+formato antigo (4 chaves, `sistema` ausente → abre) e só o inválido de verdade
+volta ao padrão. Minimizar desmonta só o conteúdo (cabeçalho + botões +
+setinha ficam; file inputs do header continuam montados); estado/rascunho
+preservam tudo; gerar/play lê estado, imune à visibilidade.
+**Validação:** `tests/sistema_colapsavel.test.tsx` novo (5 testes: alternar,
+campos somem/botões ficam, digitado sobrevive, persistência, migração 4 chaves
+com ajuste fechado + sistema aberto, inválido volta ao padrão) + suíte cheia.
+
+**ITEM 2 — Imprimir no Tire Flyer:** botão `Printer` (lucide) ao lado do
+WhatsApp (`p-4 rounded-xl`, azul como o imprimir dos orçamentos,
+`aria-label="Imprimir"`); clique gera o PNG do `flyerRef` pelo `exportarPng`
+atual e imprime a IMAGEM (padrão `area-impressao` dos orçamentos: `decode`
+→ `print`, limpeza no `afterprint`, `alert` com flyer vazio). Sem CONTATO
+(fora do `flyerRef`). CSS em `index.css` 100% escopado em
+`[data-impressao-flyer='imagem']` (nada global muda; `@page` intacto):
+esconde `.tela-flyer`, mostra `.area-impressao-flyer` com `max-width: 190mm` /
+`max-height: 277mm` (área útil A4 10mm), `break-inside: avoid` e
+`print-color-adjust: exact`. Proporção medida no PNG real (layout clássico):
+6 linhas = 1500×4122 (L/A 0,364) → **100,8×277mm**; 12 linhas = 1500×7364
+(L/A 0,204) → **56,4×277mm** — contain em 1 página (não dá para encher os
+190mm de largura sem cortar/distorcer; o flyer é alto e estreito). Cores saem
+como raster (independem de "gráficos de fundo"); cabeçalho/rodapé do Chrome
+só se tiram na caixa de diálogo; impressora física não testada (só PDF).
+**Validação:** `tests/flyer_imprimir.test.tsx` novo (3 testes: posição/attrs,
+clique → `window.print` no fallback, vazio avisa) + suíte cheia + PDF A4 de
+1 página conferido (só o flyer, centralizado).
+
+**Versão `0.227.0`.** Chaves do localStorage inalteradas (só ganhou a 5ª chave
+do colapsado, com migração sem reset).
 
 <a id="v22600"></a>
 ## 2026-11-27 — Resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready) (v0.226.0)

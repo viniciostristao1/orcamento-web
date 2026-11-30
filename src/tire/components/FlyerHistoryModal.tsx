@@ -277,7 +277,7 @@ const FlyerHistoryModal: React.FC<FlyerHistoryModalProps> = ({ aberto, onFechar,
     {/* Janelinha com os detalhes do flyer (marcas e preços, sem reabrir) */}
     {detalhesDe && (
       <div
-        className="fixed inset-0 z-[210] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+        className="fixed inset-0 z-[210] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 print:hidden"
         onClick={() => setDetalhesDe(null)}
       >
         <div

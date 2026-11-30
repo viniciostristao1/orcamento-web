@@ -5,7 +5,7 @@ import { Flyer } from './components/Flyer';
 import { exportarPng } from '../utils/exportImage';
 import NeonCard from '../components/NeonCard';
 import ClearButton from '../components/ClearButton';
-import { Play, Image as ImageIcon, History, Eraser, Copy, Check } from 'lucide-react';
+import { Play, Image as ImageIcon, History, Eraser, Copy, Check, Printer } from 'lucide-react';
 import { montarDescricaoWhats } from './utils/descricaoWhats';
 import { abrirWhats, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from '../components/BotaoWhats';
@@ -40,6 +40,10 @@ const TireFlyerApp: React.FC<{
   const [alturaFlyer, setAlturaFlyer] = useState(0);
   const [copiadoDescricao, setCopiadoDescricao] = useState(false);
   const flyerRef = useRef<HTMLDivElement>(null);
+  // Impressão: gera a MESMA imagem do PNG (pixelRatio 2, 1500px) e imprime
+  // ela a 100% da área útil — proporções e cores idênticas às do cliente.
+  const [imagemImpressao, setImagemImpressao] = useState<string | null>(null);
+  const printImgRef = useRef<HTMLImageElement>(null);
 
   // O layout escolhido vale para o PNG exportado e fica salvo no navegador.
   useEffect(() => {
@@ -116,6 +120,46 @@ const TireFlyerApp: React.FC<{
     }
   };
 
+  // Só chama a impressão depois que a imagem está pronta para renderizar.
+  useEffect(() => {
+    if (!imagemImpressao) return;
+    const img = printImgRef.current;
+    const imprimir = () => window.print();
+    if (img && typeof img.decode === 'function') {
+      img.decode().then(imprimir).catch(imprimir);
+    } else {
+      window.setTimeout(imprimir, 150);
+    }
+  }, [imagemImpressao]);
+
+  // Depois de fechar a janela de impressão, descarta a imagem.
+  useEffect(() => {
+    const limpar = () => setImagemImpressao(null);
+    window.addEventListener('afterprint', limpar);
+    return () => window.removeEventListener('afterprint', limpar);
+  }, []);
+
+  const handlePrint = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!flyerRef.current) return;
+    // Sem pneus o flyer é só o "Aguardando dados": avisa em vez de imprimir.
+    if (promoData.tires.length === 0) {
+      alert('O flyer está vazio: cole a tabela de pneus e clique em processar antes de imprimir.');
+      return;
+    }
+    try {
+      const dataUrl = await exportarPng(flyerRef.current, {
+        quality: 1,
+        pixelRatio: 2,
+        backgroundColor: '#ffffff'
+      });
+      setImagemImpressao(dataUrl);
+    } catch (error) {
+      console.error('Erro ao preparar impressão:', error);
+      window.print(); // fallback: imprime a tela (o CSS esconde o resto)
+    }
+  };
+
   // Descrição pronta para o WhatsApp (medida + uma linha por marca), montada a
   // partir do flyer em preview — com botão de copiar.
   const descricaoWhats = montarDescricaoWhats(promoData);
@@ -129,10 +173,10 @@ const TireFlyerApp: React.FC<{
   // `ui-compacta` — dentro ficaria com zoom duplo (fonte menor).
   return (
     <>
-    <div className="ui-compacta pt-1 pb-12 text-slate-200">
+    <div className="ui-compacta pt-1 pb-12 text-slate-200" data-impressao-flyer={imagemImpressao ? 'imagem' : undefined}>
       {/* Conteúdo mais estreito e centralizado: margens laterais no painel
           "DADOS DA TABELA" e no flyer (a largura útil cai ~pela metade). */}
-      <div className="max-w-[1150px] mx-auto">
+      <div className="max-w-[1150px] mx-auto tela-flyer">
 
       <div className="grid lg:grid-cols-[1fr_auto] gap-10 items-start">
         {/* Seção de Entrada */}
@@ -258,7 +302,21 @@ const TireFlyerApp: React.FC<{
             {/* WhatsApp do cliente: abre só a conversa (sem texto), com o
                 telefone do CONTATO — mesmo estilo e comportamento do botão da
                 aba ORÇAMENTOS. Fora do nó do flyer: não sai no PNG. */}
-            <div className="mb-4 print:hidden">
+            {/* Imprimir + WhatsApp acima do flyer: mesma fileira, mesmo
+                tamanho. A impressão usa a MESMA imagem do PNG (só o flyer,
+                sem CONTATO) — fora do nó, não sai no PNG. */}
+            <div className="mb-4 print:hidden flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handlePrint}
+                aria-label="Imprimir"
+                title="Imprimir o flyer em A4"
+                className="flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
+              >
+                <span className="group-hover:scale-110 transition-transform inline-flex">
+                  <Printer size={24} />
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => abrirWhats(telefone)}
@@ -311,6 +369,14 @@ const TireFlyerApp: React.FC<{
         AutoCenter Cloud System &bull; {new Date().getFullYear()}
       </footer>
       </div>
+
+      {/* Área só da impressão: a imagem do PNG (mesmas proporções e cores),
+          ocupando a área útil da folha A4. Na tela fica escondida. */}
+      {imagemImpressao && (
+        <div className="area-impressao-flyer">
+          <img ref={printImgRef} src={imagemImpressao} alt="Flyer de pneus" />
+        </div>
+      )}
 
     </div>
 

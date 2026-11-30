@@ -771,6 +771,32 @@ body {
   max-width: 100%;
   height: auto;
 }
+
+/* Impressão do Tire Flyer: imprime a IMAGEM gerada (igual ao PNG do cliente).
+   Escopo estrito no atributo do flyer — não atinge orçamentos nem as outras
+   abas. A folha usa a margem de 10mm do `@page` global (área útil 190x277mm);
+   o flyer (alto e estreito) preenche pela altura, centralizado, em 1 página. */
+.area-impressao-flyer {
+  display: none;
+}
+@media print {
+  [data-impressao-flyer='imagem'] .tela-flyer {
+    display: none !important;
+  }
+  [data-impressao-flyer='imagem'] .area-impressao-flyer {
+    display: block !important;
+  }
+  [data-impressao-flyer='imagem'] .area-impressao-flyer img {
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    max-width: 190mm;
+    max-height: 277mm;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
 @page {
   margin: 10mm;
 }
