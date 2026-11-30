@@ -10,7 +10,12 @@
 > | [`PENDENCIAS.md`](PENDENCIAS.md) | O que está em aberto |
 > | [`APRENDIZADOS.md`](APRENDIZADOS.md) | Diário técnico de **cada versão** (anexar a cada entrega) |
 > | [`docs/AGENTS-legado-v0.204.md`](docs/AGENTS-legado-v0.204.md) | AGENTS antigo (changelog detalhado até a v0.204) — só consulta |
-> | `.claude/skills/publicar-orcamento/` | Skill que executa o fluxo de entrega com as checagens |
+> | `.claude/skills/publicar-orcamento/` | Skill **só do Claude Code** que executa o `OPERACAO.md` §1 com as checagens |
+>
+> **Mais de uma IA trabalha neste projeto.** O procedimento oficial de entrega é o
+> **`OPERACAO.md`** — vale para qualquer agente. A skill é um atalho do Claude Code e espelha o
+> `OPERACAO.md`: quem mudar o procedimento atualiza **os dois** no mesmo commit. Antes de começar,
+> rodar `git pull` e ler as últimas entradas do `APRENDIZADOS.md` (outro agente pode ter publicado).
 
 Versão atual: ver `package.json` (`version`) = `src/utils/versao.ts` (`VERSAO`).
 Este arquivo foi revisado na **v0.226.0** (auditoria de estrutura, 30/11/2026).

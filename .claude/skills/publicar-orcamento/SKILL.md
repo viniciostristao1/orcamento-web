@@ -6,6 +6,8 @@ description: Publica uma versão nova do Gerador de Orçamentos (/root/orcamento
 # Publicar versão — Gerador de Orçamentos
 
 Fonte da verdade: `AGENTS.md` §5 e `OPERACAO.md` §1. Este roteiro executa os dois.
+**Outra IA também trabalha no projeto** e não lê esta skill: se mudar algum passo aqui,
+mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git pull`.
 Regra do usuário: **toda entrega de mudança no app termina em commit + push + Release + link,
 sem perguntar** (só segurar se ele pediu para esperar). Nunca publicar com checagem vermelha.
 
