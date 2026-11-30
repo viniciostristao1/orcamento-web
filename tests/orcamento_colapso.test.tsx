@@ -56,12 +56,13 @@ describe('Recolher DESCRIÇÃO, DADOS, AJUSTE e RESUMO', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
     expect(screen.getByText('RESUMO LÍQUIDO')).toBeTruthy();
-    const liquidoAntes = screen.getAllByText('1.746,23')[0].textContent;
+    // A1 campo único: revisão 1766,23 (100% serviço) + 30 adicional = 1796,23 líquido (sem desconto na revisão).
+    const liquidoAntes = screen.getAllByText('1.796,23')[0].textContent;
     // recolhe o resumo e o ajuste, processa de novo: o cálculo segue valendo
     fireEvent.click(screen.getByRole('button', { name: 'Ocultar RESUMO LÍQUIDO' }));
     expect(screen.queryByText('Valor Líquido')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar RESUMO LÍQUIDO' }));
-    expect(screen.getAllByText('1.746,23')[0].textContent).toBe(liquidoAntes);
+    expect(screen.getAllByText('1.796,23')[0].textContent).toBe(liquidoAntes);
   });
 
   it('seta de DESCRIÇÃO/DADOS tem a mesma cor do rótulo e fica à direita', () => {

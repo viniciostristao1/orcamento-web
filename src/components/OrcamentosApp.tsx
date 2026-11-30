@@ -108,8 +108,16 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   }, []);
 
   // Estados locais para os inputs de texto para permitir digitação livre (como vírgulas e pontos)
-  const [revAprovadaInput, setRevAprovadaInput] = useState<string>(() => rascunho?.revAprovadaInput ?? "1766,23");
-  const [revPecasInput, setRevPecasInput] = useState<string>(() => rascunho?.revPecasInput ?? "1000,00");
+  // A1 (campo único): só REVISÃO APROVADA na UI; revPecasInput fica oculto,
+  // sempre '0,00' no novo (sem desconto na revisão). Mantido no tipo para
+  // recalcular registros antigos byte a byte (PNG idêntico).
+  const [revAprovadaInput, setRevAprovadaInput] = useState<string>(() => {
+    const a = rascunho?.revAprovadaInput ?? '1766,23';
+    if (parseBrazilianNumber(a) !== 0) return a;
+    const p = rascunho?.revPecasInput ?? '';
+    return parseBrazilianNumber(p) !== 0 ? p : a;
+  });
+  const [revPecasInput, setRevPecasInput] = useState<string>(() => '0,00');
   // Recolhimento das 4 áreas (DESCRIÇÃO, DADOS, AJUSTE, RESUMO): só o cabeçalho
   // aparece; o conteúdo continua no estado (recolher nunca apaga o digitado).
   const [colapsados, setColapsados] = useState(lerColapsados);
@@ -192,7 +200,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // Normaliza o Total Revisão exibido igual ao salvo (anti-duplicado do Nº).
     const revAprovTexto = formatCurrency(revAprovNum);
     if (revAprovTexto !== revAprovadaInput) setRevAprovadaInput(revAprovTexto);
-    const finalRevPecas = parseBrazilianNumber(revPecasInput);
+    // A1: campo único — peças da revisão sempre 0 (sem desconto na revisão).
+    // Registros antigos recalculam com os valores salvos (PNG idêntico).
+    const finalRevPecas = 0;
 
     const result = processQuote(desc, dados, revAprovNum, finalRevPecas, desconto, parcelas, ajustesManuais, { manterVerbos: true, oxiLiteral: true });
 
@@ -205,7 +215,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       oxiLiteral: true,
       ajustesManuais,
       revAprovadaInput: formatCurrency(revAprovNum),
-      revPecasInput,
+      revPecasInput: '0,00',
       desconto,
       parcelas,
       placa: placa.trim(),
@@ -290,8 +300,14 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // continuar editável no formato novo.
     setListaAdicional(r.listaAdicional ?? itensParaLista(aberta.itens.filter((i) => !i.excluido)));
     setAjustesManuais(r.ajustesManuais);
-    setRevAprovadaInput(r.revAprovadaInput);
-    setRevPecasInput(r.revPecasInput);
+    // A1 migração: se revisão zerada mas peças tinha valor (rascunho/registro
+    // antigo), usa peças como revisão; peças internas preservadas para o
+    // recálculo antigo não mudar o PNG.
+    const revMigrada = parseBrazilianNumber(r.revAprovadaInput ?? '') !== 0
+      ? (r.revAprovadaInput ?? '0,00')
+      : (parseBrazilianNumber(r.revPecasInput ?? '') !== 0 ? (r.revPecasInput ?? '0,00') : (r.revAprovadaInput ?? '0,00'));
+    setRevAprovadaInput(revMigrada);
+    setRevPecasInput(r.revPecasInput ?? '0,00');
     setDesconto(r.desconto);
     setParcelas(r.parcelas);
     setPlaca(r.placa ?? '');
@@ -655,12 +671,12 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   <button
                     type="button"
                     onClick={() => {
-                      // Limpa a lista, a revisão (aprovada + peças) e o WhatsApp
+                      // Limpa a lista, a revisão e o WhatsApp
                       // (mesmo estado do Telefone do sistema, que limpa junto).
                       // Nome, placa e o resto ficam.
                       setListaAdicional('');
                       setRevAprovadaInput('');
-                      setRevPecasInput('');
+                      setRevPecasInput('0,00');
                       setTelefone('');
                     }}
                     aria-label="Limpar lista, revisão e WhatsApp"
@@ -680,14 +696,14 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   </button>
                   <ClearButton
                     onClick={() => {
-                      // Zera revisão, peças e ajuste; desconto, parcelas, placa,
+                      // Zera revisão e ajuste; desconto, parcelas, placa,
                       // telefone e nome ficam (mesmo comportamento da borracha
                       // do antigo card APROVADO E DESCONTO).
                       setRevAprovadaInput('');
-                      setRevPecasInput('');
+                      setRevPecasInput('0,00');
                       setAjustesManuais('');
                     }}
-                    label="Limpar revisão, peças e ajuste"
+                    label="Limpar revisão e ajuste"
                   />
                 </div>
               }
@@ -746,41 +762,11 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     </div>
                   </div>
                 </div>
-                {/* Peças na Revisão + Desconto em Peças + Parcelas (3 colunas
-                    no desktop, empilha no celular; mesmo rótulo pequeno).
-                    Mudou do card APROVADO E DESCONTO para cá sem mudar estado,
-                    validação, máscara nem efeito no cálculo/PNG. */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
-                        value={revPecasInput}
-                        aria-label="Peças na Revisão (R$)"
-                        onChange={(e) => setRevPecasInput(e.target.value)}
-                        onPaste={(e) => {
-                          const colado = e.clipboardData.getData('text');
-                          if (colado) {
-                            e.preventDefault();
-                            setRevPecasInput(formatarValorInput(colado));
-                          }
-                        }}
-                        onBlur={(e) => setRevPecasInput(formatarValorInput(e.target.value))}
-                        placeholder="0,00"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setRevPecasInput('')}
-                        aria-label="Limpar Peças na Revisão"
-                        title="Limpar Peças na Revisão"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <Eraser size={16} />
-                      </button>
-                    </div>
-                  </div>
+                {/* Desconto em Peças + Parcelas (2 colunas no desktop,
+                    empilha no celular; mesmo rótulo pequeno).
+                    A1: campo único — Peças na Revisão saiu da UI (sempre 0);
+                    revisão virou 100% serviço, sem desconto na revisão. */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div className="space-y-1">
                     <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
                     <div className="relative">
@@ -847,7 +833,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
               }}
               onLimparValores={() => {
                 setRevAprovadaInput('');
-                setRevPecasInput('');
+                setRevPecasInput('0,00');
                 setAjustesManuais('');
                 setListaAdicional('');
               }}

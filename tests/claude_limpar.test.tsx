@@ -17,17 +17,15 @@ afterEach(() => {
 
 const campo = (nome: string) => screen.getByLabelText(nome) as HTMLInputElement;
 
-describe('botão + do CLAUDE limpa a revisão inteira (inclui peças)', () => {
-  it('limpa lista, revisão aprovada, peças e WhatsApp; mantém desconto e parcelas', () => {
+describe('botão + do CLAUDE limpa a revisão (campo único)', () => {
+  it('limpa lista, revisão aprovada e WhatsApp; mantém desconto e parcelas', () => {
     render(<App />);
     fireEvent.change(campo('Itens do adicional'), { target: { value: 'Filtro\tR$ 10,00' } });
     fireEvent.change(campo('Revisão aprovada (R$)'), { target: { value: '1838,52' } });
-    fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '950,00' } });
     fireEvent.change(campo('Telefone do cliente (WhatsApp)'), { target: { value: '(51) 99999-9999' } });
     fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));
     expect(campo('Itens do adicional').value).toBe('');
     expect(campo('Revisão aprovada (R$)').value).toBe('');
-    expect(campo('Peças na Revisão (R$)').value).toBe('');
     expect(campo('Telefone do cliente (WhatsApp)').value).toBe('');
     // Desconto e parcelas ficam (padrão 5 e 6x só voltam no manual).
     expect(campo('Desconto em Peças (%)').value).toBe('5');
