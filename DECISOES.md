@@ -15,7 +15,7 @@
 ## Orçamento
 - Dados do cliente (placa, nome, chassi, telefone) ficam **só no histórico**, nunca no PNG (v0.2.3 → v0.223 tirou a última linha "Cliente:").
 - Item desmarcado **aparece riscado** no PNG e entra em "Itens Não Aprovados" (v0.3.0).
-- Desconto padrão **5%** em peças e **6x** de parcelas; a borracha restaura o padrão (v0.88).
+- Desconto padrão **5%** em peças e **6x** de parcelas; só o botão "Novo orçamento manual" restaura o padrão (v0.88; as borrachas e o "+" do CLAUDE limpam campos e mantêm desconto/parcelas, v0.228).
 - Botão WhatsApp abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78).
 - Cor do cliente: verde = quer fazer; vermelho = só pesquisou; marcada depois, no histórico (v0.79).
 - V / P / X de aprovação salvam no histórico sem mudar a data do registro (v0.105–v0.111).

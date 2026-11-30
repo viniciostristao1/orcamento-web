@@ -655,11 +655,12 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   <button
                     type="button"
                     onClick={() => {
-                      // Limpa a lista, a revisão e o WhatsApp (mesmo estado do
-                      // Telefone do sistema, que limpa junto). Nome, placa e o
-                      // resto ficam.
+                      // Limpa a lista, a revisão (aprovada + peças) e o WhatsApp
+                      // (mesmo estado do Telefone do sistema, que limpa junto).
+                      // Nome, placa e o resto ficam.
                       setListaAdicional('');
                       setRevAprovadaInput('');
+                      setRevPecasInput('');
                       setTelefone('');
                     }}
                     aria-label="Limpar lista, revisão e WhatsApp"
@@ -757,6 +758,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                         type="text"
                         className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
                         value={revPecasInput}
+                        aria-label="Peças na Revisão (R$)"
                         onChange={(e) => setRevPecasInput(e.target.value)}
                         onPaste={(e) => {
                           const colado = e.clipboardData.getData('text');
@@ -784,6 +786,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     <div className="relative">
                       <input
                         type="number"
+                        aria-label="Desconto em Peças (%)"
                         className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 pr-10 text-xl font-black text-amber-500 focus:border-amber-500 outline-none"
                         value={desconto}
                         onChange={(e) => setDesconto(parseFloat(e.target.value))}

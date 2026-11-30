@@ -6,8 +6,7 @@
 ## Abertas
 
 ### Funcionalidade
-- _Nenhuma registrada._ (Na auditoria de 30/11/2026 nenhum documento listava pendência real;
-  confirmar com o usuário e registrar aqui.)
+- **"Novo orçamento manual" não limpa `ajustesManuais`, `revDesc`/`revDados`** — o registro novo sai com ajustes zerados, mas os campos em tela mantêm o valor anterior (só vale o digitado seguinte ao gerar). Observado em 30/11/2026 (v0.228); sem mexer por enquanto, a pedido do usuário.
 
 ### Manutenção (podem esperar)
 - **Atualizar dependências menores** — `npm outdated` em 30/11/2026: lucide-react 1.48→1.84,
