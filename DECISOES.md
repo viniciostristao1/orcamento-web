@@ -23,6 +23,7 @@
 - Nº do orçamento é chave única no histórico (v0.207).
 - OXI fica **literal** nos registros novos (v0.223).
 - Card "APROVADO E DESCONTO" removido; desconto/parcelas/peças moram no card CLAUDE (v0.224).
+- Peças na Revisão é parte da Revisão Aprovada (margem interna: alimenta Total Peças/Desconto/Valor Líquido da tela); o PNG mostra o bruto (revisão + adicional), sem linha de peças nem desconto. Essa combinação (peças maior que a revisão) é incoerente. (v0.228)
 - Documento interno travado em 896px; prévia na tela em escala 0,43 (v0.220, v0.224).
 
 ## Interface
