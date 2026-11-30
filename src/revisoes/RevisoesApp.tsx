@@ -759,7 +759,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           }}
                           aria-label={`Data prevista ${item.chassi}`}
                           title="Editar a data prevista (move o lembrete junto)"
-                          className="campo-tema border border-slate-800 rounded-lg px-2 py-1 text-base font-bold text-slate-100 focus:border-amber-500 outline-none [color-scheme:dark] w-[132px]"
+                          className="campo-tema border border-slate-800 rounded-lg px-2 py-1 text-base font-bold text-slate-100 focus:border-amber-500 outline-none [color-scheme:dark] w-[150px]"
                         />
                     </td>
                     <td className="px-2 py-1 align-middle">
