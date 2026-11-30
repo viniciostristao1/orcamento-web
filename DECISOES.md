@@ -34,6 +34,8 @@
 - Header só com logo + selo de versão (v0.119).
 - MENU DADOS lateral esquerda, 170px (v0.98, v0.225).
 - ORÇAMENTO DO SISTEMA **minimizável** (setinha no header; estado persistido com migração do formato antigo sem reset) (v0.227).
+- Botão "+" do CLAUDE limpa lista, revisão (aprovada + peças) e WhatsApp; desconto/parcelas ficam (só o manual restaura 5/6x) (v0.229).
+- Grade da aba Revisões: coluna esquerda fixa de 340px; tabela sem rolagem horizontal em telas de 1280px ou mais (v0.229).
 - Lista de Previsões em **tabela densa** (Ok | Cliente & Telefone | Veículo & Chassi | Revisão & Ritmo | Data Previsão | Ações; copiar chassi; sub-abas douradas só nesta lista) (v0.228).
 - Aba **Whats** removida (lembretes dos históricos cobrem o uso) (v0.117).
 - Mudança grande de layout: mockups em imagem para escolher **antes** de implementar.

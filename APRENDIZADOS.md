@@ -409,7 +409,23 @@ Código do app e `dist` não mudaram (sem versão nova, sem Release).
 deles (ver PENDENCIAS). Clone/fork antigo teria os dados — havia 0 forks.
 
 <a id="v22900"></a>
-## 2026-11-30 — Lista de Previsões cabe sem rolar (grade 340px + tabela enxuta) (v0.229.0)
+## 2026-11-30 — "+" limpa peças, trava do PNG bruto e lista sem rolagem (v0.229.0)
+
+**ITEM 1 — + do CLAUDE limpa Peças na Revisão:** o botão (`OrcamentosApp.tsx:657`)
+limpava lista/revisão/telefone mas esquecia `revPecasInput` (idêntico desde a
+v0.223.0; peças mudou para o card CLAUDE na v0.224.0 sem atualizarem o botão —
+não é regressão). Adicionado `setRevPecasInput('')` (+ `aria-label` nos inputs
+de peças/desconto, que não tinham). Teste `claude_limpar.test.tsx` novo:
+falhava antes, passa depois. DECISOES corrigido (borrachas/ borracha do CLAUDE
+não restauram padrão — só o manual) e pendência registrada (manual vaza
+`ajustesManuais`/`revDesc`/`revDados`, sem mexer).
+**ITEM 2 — trava do PNG bruto:** `revPecasInput` alimenta só a margem interna
+(`totalPecasGeral`/desconto/líquido, `quoteLogic.ts:307-312`); o PNG mostra o
+bruto (revisão + adicional) e nunca teve linha de peças/desconto — por desenho.
+Teste `resumo_bruto.test.tsx` novo trava isso (TOTAL = revisão + adicional;
+RESUMO LÍQUIDO mostra a margem). DECISOES: peças é parte da revisão; essa
+combinação (peças maior que a revisão) é incoerente.
+**ITEM 3 — grade/lista (detalhes abaixo).
 
 **Causa:** com a grade 1fr/1fr a tabela (mín. ~1130px) estourava a coluna e as
 colunas Revisão/Data/Ações ficavam fora da vista. Medição real no headless:
