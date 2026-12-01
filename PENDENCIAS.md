@@ -6,6 +6,8 @@
 ## Abertas
 
 ### Funcionalidade
+- **v0.231.0 pronta e NÃO publicada** (01/12/2026): campo único + tabela fixa. Falta o "pode executar" do usuário e o OK sobre o RESUMO LÍQUIDO (sem peças, o desconto não incide mais na revisão).
+- **Voto V/P/X no modo CLAUDE cria cópia** em vez de marcar o original quando algo muda depois de gerar (ex.: digitar o WhatsApp) ou ao votar num registro antigo aberto do histórico (reproduzido em 01/12/2026; ver APRENDIZADOS v0.231 preparo). Correção proposta: o voto grava no registro da tela com o conteúdo congelado da geração. Aguardando OK do usuário.
 - **"Novo orçamento manual" não limpa `ajustesManuais`, `revDesc`/`revDados`** — o registro novo sai com ajustes zerados, mas os campos em tela mantêm o valor anterior (só vale o digitado seguinte ao gerar). Observado em 30/11/2026 (v0.228); sem mexer por enquanto, a pedido do usuário.
 
 ### Manutenção (podem esperar)

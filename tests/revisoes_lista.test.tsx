@@ -119,7 +119,17 @@ describe('lista de previsões em tabela densa', () => {
       }
     }
     expect(grade).not.toBeNull();
-    expect(grade!.className).toContain('xl:grid-cols-[minmax(350px,1fr)_minmax(0,840px)]');
+    // v0.231: coluna direita 908px = tabela FIXA de 854px (medida no Chrome
+    // em 1280/1366/1920 sem rolagem) + bordas do card.
+    expect(grade!.className).toContain('xl:grid-cols-[minmax(350px,1fr)_908px]');
+    expect(tabela.className).toContain('table-fixed');
+    expect(tabela.className).toContain('xl:w-[854px]');
+    const larguras = [...tabela.querySelectorAll('col')].map((c) => Number(/w-\[(\d+)px\]/.exec(c.className)?.[1]));
+    expect(larguras.reduce((a, b) => a + b, 0)).toBe(854);
+    // Nome e modelo podem abreviar (reticências) com o texto inteiro no title.
+    const nome = screen.getByLabelText('Nome do cliente 9BRBD48E8R2345678') as HTMLInputElement;
+    expect(nome.className).toContain('text-ellipsis');
+    expect(nome.title).toBe('CLIENTE TESTE 1');
     // Revisão & Ritmo nunca truncadas (sem reticências), em 3 linhas curtas.
     const revisoes = [...document.querySelectorAll('tbody tr[data-revisao] td:nth-child(4)')];
     expect(revisoes.length).toBeGreaterThan(0);

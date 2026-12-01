@@ -111,12 +111,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   // A1 (campo único): só REVISÃO APROVADA na UI; revPecasInput fica oculto,
   // sempre '0,00' no novo (sem desconto na revisão). Mantido no tipo para
   // recalcular registros antigos byte a byte (PNG idêntico).
-  const [revAprovadaInput, setRevAprovadaInput] = useState<string>(() => {
-    const a = rascunho?.revAprovadaInput ?? '1766,23';
-    if (parseBrazilianNumber(a) !== 0) return a;
-    const p = rascunho?.revPecasInput ?? '';
-    return parseBrazilianNumber(p) !== 0 ? p : a;
-  });
+  // Migração: o valor de peças antigo NUNCA vira revisão (mudaria o PNG);
+  // só é ignorado nas gerações novas.
+  const [revAprovadaInput, setRevAprovadaInput] = useState<string>(() => rascunho?.revAprovadaInput ?? '1766,23');
   const [revPecasInput, setRevPecasInput] = useState<string>(() => '0,00');
   // Recolhimento das 4 áreas (DESCRIÇÃO, DADOS, AJUSTE, RESUMO): só o cabeçalho
   // aparece; o conteúdo continua no estado (recolher nunca apaga o digitado).
@@ -300,13 +297,10 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // continuar editável no formato novo.
     setListaAdicional(r.listaAdicional ?? itensParaLista(aberta.itens.filter((i) => !i.excluido)));
     setAjustesManuais(r.ajustesManuais);
-    // A1 migração: se revisão zerada mas peças tinha valor (rascunho/registro
-    // antigo), usa peças como revisão; peças internas preservadas para o
-    // recálculo antigo não mudar o PNG.
-    const revMigrada = parseBrazilianNumber(r.revAprovadaInput ?? '') !== 0
-      ? (r.revAprovadaInput ?? '0,00')
-      : (parseBrazilianNumber(r.revPecasInput ?? '') !== 0 ? (r.revPecasInput ?? '0,00') : (r.revAprovadaInput ?? '0,00'));
-    setRevAprovadaInput(revMigrada);
+    // A1: registro antigo abre com a revisão que tinha (PNG idêntico); as
+    // peças antigas ficam só no estado oculto (votar re-salva igual). Gerar
+    // de novo usa peças 0 (campo único).
+    setRevAprovadaInput(r.revAprovadaInput ?? '0,00');
     setRevPecasInput(r.revPecasInput ?? '0,00');
     setDesconto(r.desconto);
     setParcelas(r.parcelas);

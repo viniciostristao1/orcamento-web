@@ -66,7 +66,9 @@ Todas as Releases antigas continuam no GitHub com o seu `Orcamento.html`.
 Cópias locais (para voltar sem internet, em `/root/backups/`):
 - `Orcamento-v0.226.0.html` (baixada da Release v0.226.0 em 30/11/2026);
 - `Orcamento-v0.227.0.html` (baixada da Release v0.227.0 em 30/11/2026);
-- `Orcamento-v0.228.0.html` (baixada da Release v0.228.0 em 30/11/2026).
+- `Orcamento-v0.228.0.html` (baixada da Release v0.228.0 em 30/11/2026);
+- `Orcamento-v0.229.0.html` (baixada da Release v0.229.0 em 30/11/2026);
+- `Orcamento-v0.230.0.html` (baixada da Release v0.230.0 em 01/12/2026).
 Atualizar a cada Release: baixar o `Orcamento.html` da versão que sai de cena.
 
 ### 2a. Rápido — o usuário volta sozinho
@@ -114,6 +116,9 @@ ela regravar um registro, esses campos novos podem se perder.
   (usado para screenshots/CDP de validação). As fontes do Linux (DejaVu) diferem das do PC do
   usuário — diferença de fonte no headless não é bug.
 - Não existe Python Playwright instalado; validações antigas usaram o binário direto ou CDP.
+  CDP sem biblioteca: `node --experimental-websocket` (Node 20) + `vite --port 5199`; semear o
+  localStorage com `Runtime.evaluate` e recarregar. **jsdom não mede largura** — layout de
+  tabela só se valida no Chrome.
 
 ## 5. Amostras de clientes
 

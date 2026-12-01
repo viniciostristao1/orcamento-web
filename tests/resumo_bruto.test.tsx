@@ -39,3 +39,24 @@ describe('PNG mostra o bruto (campo único, sem desconto na revisão)', () => {
     expect(screen.getByText('Valor Líquido')).toBeTruthy();
   });
 });
+
+// Migração A1: registro antigo (revisão 0, peças 1000) abre SEM puxar peças
+// para a revisão — o campo e o PNG ficam como eram.
+describe('registro antigo com peças abre igual (campo único)', () => {
+  it('revisão 0,00 + peças 1000,00: campo fica 0,00 e TOTAL do PNG não ganha os 1000', () => {
+    localStorage.setItem('orcamentos_historico_v1', JSON.stringify([{
+      id: 'r1', criadoEm: '01/08/2026 09:00:00', descReparo: '01 FILTRO', orcamentoRaw: '01 Servico 1 50,00',
+      ajustesManuais: '', revAprovadaInput: '0,00', revPecasInput: '1000,00', desconto: 5, parcelas: 2,
+      placa: 'TST0A00', numItens: 1, totalPecasGeral: 1000, totalServicosGeral: -950,
+      valorDescontoTotal: 50, valorLiquidoFinal: 0, totalGeral: 50,
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir orçamento' }));
+    expect(campo('Revisão aprovada (R$)').value).toBe('0,00');
+    const rotuloTotal = screen.getByText('Total:');
+    const total = rotuloTotal.closest('div')?.parentElement?.textContent ?? '';
+    expect(total).toContain('50,00');
+    expect(total).not.toContain('1.050,00');
+  });
+});

@@ -10,6 +10,8 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.231.0-preparo](#v0231-preparo) — 2026-12-01 — Campo único REVISÃO APROVADA + tabela de Revisões em largura fixa (em preparo, NÃO publicada)
+
 - [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
 
 - [v0.230.0](#v23000) — 2026-11-30 — Revisões: título em 1 linha e data completa (v0.230.0)
@@ -386,6 +388,34 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v0231-preparo"></a>
+## 2026-12-01 — Campo único REVISÃO APROVADA + tabela de Revisões fixa (v0.231.0 em preparo, NÃO publicada)
+
+**Contexto:** retomada depois que a sessão anterior (OpenCode) caiu por falta de memória.
+Estado achado: C (calendário 60%) e D (grade 840px) **já estavam publicados na v0.230.0**
+(não eram só locais); A1 (`bc2e809`) commitado local, sem publicar.
+**A — campo único (`bc2e809` + correção):** "Peças na Revisão" saiu da tela; as gerações novas
+salvam `revPecasInput: '0,00'`. **Defeito corrigido:** a migração copiava peças→revisão quando a
+revisão estava 0 (rascunho e ao abrir registro) — regerar um registro antigo mudaria o PNG.
+Agora nada é copiado: registro antigo abre com a revisão que tinha (as peças antigas ficam no
+estado oculto, o voto re-salva igual). Teste novo em `tests/resumo_bruto.test.tsx`.
+⚠️ **Muda o RESUMO LÍQUIDO (tela, não o PNG):** sem peças na revisão, o desconto em peças
+deixa de incidir sobre a revisão (revisão = 100% serviço). Aguardando OK do usuário.
+**D — medição real no Chrome headless (CDP via `node --experimental-websocket`):** com a coluna
+direita em 840px a tabela **rolava** em 1280/1366/1920 (wrapper 792/787) e o nome ficava com
+58px; o teste jsdom não pega isso (jsdom não mede). Larguras naturais: Ok 36, Revisão 180,
+Data 166, Ações 174 (+~30 com horário do lembrete). Feito: `table-fixed` + `<colgroup>`
+32/118/158/180/166/200 = **854px**, coluna `xl:grid-cols-[minmax(350px,1fr)_908px]`, wrapper
+`xl:w-fit`; nome e modelo abreviam com "…" (texto inteiro no `title`), autorizado pelo usuário.
+**Validação:** capturas 1280/1366/1920 com massa fictícia + lembrete: sem rolagem, 0 células
+transbordando, 5px entre data e botões. C conferido em 1366 (784px, sem rolagem).
+**B — votar no CLAUDE (reproduzido, NÃO corrigido):** sem Nº, `adicionarAoHistorico` só funde
+com `lista[0]` se TODOS os campos forem iguais (`mesmosDados`). Gerar → digitar WhatsApp → V
+cria registro NOVO votado e o original fica sem voto; abrir registro antigo (não-topo) → V
+cria cópia. No SISTEMA (PDF) há Nº → funde pela chave → funciona. Fix proposto: o voto grava
+no id do registro na tela, com o conteúdo congelado da geração.
+**Gotcha:** `pkill -f padrão` dentro do mesmo comando bash mata o próprio shell (exit 144).
 
 <a id="auditoria-2026-11-30"></a>
 ## 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)

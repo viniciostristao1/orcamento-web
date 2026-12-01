@@ -284,7 +284,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   return (
     <div className="ui-compacta pt-1 pb-16 text-slate-200">
       <div className="mx-auto space-y-6">
-        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(350px,1fr)_minmax(0,840px)] items-start">
+        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(350px,1fr)_908px] items-start">
         <div className="min-w-0 space-y-6">
         <NeonCard
           title="COLAR PASSAGENS"
@@ -655,11 +655,21 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                     : 'Nenhuma previsão aqui — desmarque a caixinha para trazê-la.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-800">
-              <table className="w-full border-collapse text-left">
+            <div className="overflow-x-auto rounded-2xl border border-slate-800 xl:w-fit">
+              {/* Largura FIXA (colunas medidas no Chrome, v0.231): sem vãos
+                  entre colunas; a folga da tela vai para COLAR PASSAGENS. */}
+              <table className="w-full xl:w-[854px] table-fixed border-collapse text-left">
+                <colgroup>
+                  <col className="w-[32px]" />
+                  <col className="w-[118px]" />
+                  <col className="w-[158px]" />
+                  <col className="w-[180px]" />
+                  <col className="w-[166px]" />
+                  <col className="w-[200px]" />
+                </colgroup>
                 <thead>
                   <tr className="border-b border-slate-800 bg-slate-950/60">
-                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 w-9">Ok</th>
+                    <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Ok</th>
                     <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Cliente &amp; Telefone</th>
                     <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Veículo &amp; Chassi</th>
                     <th className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Revisão &amp; Ritmo</th>
@@ -680,7 +690,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                       destacado ? 'outline outline-2 outline-amber-400 bg-amber-500/5' : ''
                     } ${item.chamado ? 'opacity-50 saturate-50' : ''}`}
                   >
-                    <td className="px-2 py-1 align-middle w-9">
+                    <td className="px-2 py-1 align-middle">
                         <input
                           type="checkbox"
                           checked={!!item.chamado}
@@ -690,7 +700,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           className="w-5 h-5 accent-amber-500 cursor-pointer"
                         />
                     </td>
-                    <td className="px-2 py-1 align-middle w-[110px]">
+                    <td className="px-2 py-1 align-middle">
                       <div className="space-y-0.5">
                         <input
                           type="text"
@@ -699,7 +709,8 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           placeholder="Nome do cliente"
                           maxLength={60}
                           aria-label={`Nome do cliente ${item.chassi}`}
-                          className="w-full min-w-0 bg-transparent border border-transparent rounded-lg px-2 py-0.5 text-sm font-black text-white uppercase tracking-wide hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
+                          title={item.nome}
+                          className="w-full min-w-0 text-ellipsis bg-transparent border border-transparent rounded-lg px-2 py-0.5 text-sm font-black text-white uppercase tracking-wide hover:border-slate-700 focus:border-blue-500 focus:bg-slate-900 outline-none"
                         />
                         <input
                           type="tel"
@@ -713,9 +724,9 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                         />
                       </div>
                     </td>
-                    <td className="px-2 py-1 align-middle w-[170px]">
+                    <td className="px-2 py-1 align-middle">
                       {item.veiculo && (
-                        <div className="text-sm font-black uppercase tracking-wide text-amber-400 truncate min-w-0 max-w-[140px]" title={item.veiculo}>
+                        <div className="text-sm font-black uppercase tracking-wide text-amber-400 truncate min-w-0" title={item.veiculo}>
                           {item.veiculo}
                         </div>
                       )}
