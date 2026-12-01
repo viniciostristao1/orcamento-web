@@ -417,7 +417,11 @@ da coluna do CLAUDE (550 → **543** em 1280 com barra; mínimo medido ~533) for
 124px, nenhum rótulo cortado (PEÇAS, O.S'S, SENHAS, MEMÓRIA, CASOS, E-MAILS, SERVIÇOS — massa
 fictícia); campo de busca aberto 128px CSS; CLAUDE 543/646/695px com os 4 campos numa linha
 (220/169/172/88 em 1280); prévia 457px; GERAR e play do flyer 36px na tela. 1 teste caiu
-na 1ª rodada dos arquivos afetados e passou ao repetir (flaky de tela; ver OPERACAO §3).
+na 1ª rodada dos arquivos afetados e passou ao repetir. **Causa:** esses arquivos foram rodados
+com `npx vitest run` (limite padrão de 5 s), não com o `npm test` (`--testTimeout=20000`) — um
+teste pesado de tela passou de 5 s com a VPS carregada (relógio, não estado nem ordem). Antes de
+publicar, a suíte completa rodou **3 vezes seguidas: 499/499 nas 3** (282 s, 264 s, 270 s).
+Regra nova no OPERACAO §3.
 
 <a id="v23700"></a>
 ## 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)

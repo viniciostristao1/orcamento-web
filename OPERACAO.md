@@ -74,7 +74,8 @@ Cópias locais (para voltar sem internet, em `/root/backups/`):
 - `Orcamento-v0.233.0.html` (baixada da Release v0.233.0 em 01/12/2026);
 - `Orcamento-v0.234.0.html` (baixada da Release v0.234.0 em 01/12/2026);
 - `Orcamento-v0.235.0.html` (baixada da Release v0.235.0 em 01/12/2026);
-- `Orcamento-v0.236.0.html` (baixada da Release v0.236.0 em 01/12/2026).
+- `Orcamento-v0.236.0.html` (baixada da Release v0.236.0 em 01/12/2026);
+- `Orcamento-v0.237.0.html` (baixada da Release v0.237.0 em 01/12/2026).
 Atualizar a cada Release: baixar o `Orcamento.html` da versão que sai de cena.
 
 ### 2a. Rápido — o usuário volta sozinho
@@ -104,6 +105,7 @@ ela regravar um registro, esses campos novos podem se perder.
 | Sintoma | O que fazer |
 |---|---|
 | `npm test` falha em **1** teste de tela (timeout/flaky) | Rodar de novo **uma** vez. Passou = ok (registrar no APRENDIZADOS). Falhou de novo = bug, não publicar. |
+| Teste de tela falha por tempo ao rodar **só alguns arquivos** | `npx vitest run <arquivo>` usa o limite padrão de **5 s**; o `npm test` usa `--testTimeout=20000`. Rodar arquivos avulsos sempre com `npx vitest run --testTimeout=20000 <arquivos>` (v0.238: o app_smoke passou de 5 s sob carga — não era defeito do teste). |
 | `tests/versao.test.ts` falha | `package.json` e `src/utils/versao.ts` com versões diferentes. |
 | Build com `<script src=` ou `<link rel="stylesheet">` | Algo externo entrou (CDN/fonte). Proibido — trocar por `@fontsource`/import local. |
 | `gh release create` diz que a tag já existe | Versão repetida: subir o número. Se a Release ficou pela metade: `gh release upload vX.Y.Z <arquivo> --clobber`. |
