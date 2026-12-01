@@ -400,6 +400,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 <!-- INDICE-VERSOES-FIM -->
 
+<!-- v0.240.0 e v0.241.0 saíram juntas no Release v0.241.0 (a v0.240.0 não teve Release própria). -->
 <a id="v24100"></a>
 ## 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
 
