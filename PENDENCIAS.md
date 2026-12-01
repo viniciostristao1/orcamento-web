@@ -23,6 +23,7 @@
   usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 01/12/2026 (v0.241.0) — RESUMO LÍQUIDO movido para o centro (entre CLAUDE e SISTEMA), 4 cartões numa linha.
 - 01/12/2026 (v0.240.0) — Desconto em Peças (%) foi do CLAUDE para o RESUMO LÍQUIDO + play que calcula DESC. e VALOR LÍQUIDO.
 - 01/12/2026 (v0.239.0) — Prévia do orçamento de volta a 404px (a v0.238 a tinha aumentado para 457px); o centro ficou com a sobra do MENU DADOS.
 - 01/12/2026 (v0.238.0) — Play do Tire Flyer mais alto que o GERAR ORÇAMENTO (68 × 48px CSS) → mesma constante; MENU DADOS com espaço vazio à direita → 124px, largura para a prévia.

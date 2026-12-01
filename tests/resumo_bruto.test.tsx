@@ -134,6 +134,23 @@ describe('Desconto em Peças e play no RESUMO LÍQUIDO', () => {
     expect(desc.closest('[data-neon-box]')?.querySelector('h3')?.textContent).toBe('RESUMO LÍQUIDO');
   });
 
+  // v0.241: RESUMO LÍQUIDO na coluna do centro, entre o CLAUDE e o SISTEMA; os 4 cartões numa linha.
+  it('fica entre CLAUDE e ORÇAMENTO DO SISTEMA, fora da coluna da direita; 4 cartões numa linha', () => {
+    gerarDoc();
+    const titulos = [...document.querySelectorAll('[data-neon-box] h3')].map((h) => h.textContent);
+    const i = titulos.indexOf('RESUMO LÍQUIDO');
+    expect(titulos[i - 1]).toBe('CLAUDE');
+    expect(titulos[i + 1]).toBe('ORÇAMENTO DO SISTEMA');
+    const resumo = screen.getByText('RESUMO LÍQUIDO').closest('[data-neon-box]') as HTMLElement;
+    const colunaDireita = (document.querySelector('#result-section') as HTMLElement).parentElement!.parentElement!;
+    expect(colunaDireita.contains(resumo)).toBe(false);
+    const grade = screen.getByText('Total Peças').parentElement!.parentElement as HTMLElement;
+    expect(grade.className).toContain('sm:grid-cols-4');
+    expect([...grade.children].map((k) => k.querySelector('span')?.textContent)).toEqual([
+      'Total Peças', 'Total Serviços', 'Desc. (5%)', 'Valor Líquido',
+    ]);
+  });
+
   it('play: traço antes; calcula só no clique; altura = botões de gerar; abaixo dos cartões', () => {
     gerarDoc();
     expect(valor('Desc. (5%)')).toBe('—');

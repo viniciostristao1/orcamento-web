@@ -872,6 +872,111 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
               </div>
             </NeonCard>
 
+            {/* RESUMO LÍQUIDO (v0.241): na coluna do centro, entre o CLAUDE e o SISTEMA;
+                TOTAL PEÇAS, TOTAL SERVIÇOS, DESC. e VALOR LÍQUIDO numa linha só
+                (2 por linha só em tela pequena). */}
+            {visivel && (
+              <NeonCard
+                title="RESUMO LÍQUIDO"
+                borderColor="#10b981"
+                compact
+                collapsible
+                aberto={!colapsados.resumo}
+                onAlternar={() => setColapsados((c) => ({ ...c, resumo: !c.resumo }))}
+              >
+                <div className="space-y-2">
+                  {/* v0.232: Peças na Revisão mora aqui (1º item do resumo);
+                      editar recalcula os valores abaixo na hora (sem regerar). */}
+                  {/* v0.240: Peças na Revisão ocupa a linha; o Desconto em Peças (%) fica
+                      estreito à direita (172px = largura do rótulo). Só vale no play. */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_172px] gap-2">
+                  <div className="space-y-1 min-w-0">
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
+                        value={revPecasInput}
+                        aria-label="Peças na Revisão (R$)"
+                        onChange={(e) => mudarPecasRevisao(e.target.value)}
+                        onPaste={(e) => {
+                          const colado = e.clipboardData.getData('text');
+                          if (colado) {
+                            e.preventDefault();
+                            mudarPecasRevisao(formatarValorInput(colado));
+                          }
+                        }}
+                        onBlur={(e) => mudarPecasRevisao(formatarValorInput(e.target.value))}
+                        placeholder="0,00"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => mudarPecasRevisao('')}
+                        aria-label="Limpar Peças na Revisão"
+                        title="Limpar Peças na Revisão"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
+                      >
+                        <Eraser size={16} />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        aria-label="Desconto em Peças (%)"
+                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-amber-500 focus:border-amber-500 outline-none"
+                        value={desconto}
+                        onChange={(e) => setDesconto(parseFloat(e.target.value))}
+                      />
+                      <Percent size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-700" />
+                    </div>
+                  </div>
+                  </div>
+                  {/* v0.237: números na fonte de CONTEÚDO do tema (sem serifa), com
+                      algarismos alinhados e tabulares. A fonte de título (Fraunces nos
+                      temas serifados) desenha dígitos old-style e a versão embutida não
+                      tem lnum/tnum — trocar a fonte é o único jeito de alinhar. */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                      <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Peças</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalPecasGeral)}</span>
+                    </div>
+                    <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                      <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Serviços</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalServicosGeral)}</span>
+                    </div>
+                    {/* v0.240: DESC. e VALOR LÍQUIDO só depois do play (traço antes);
+                        esmaecidos + "recalcular" quando peças, itens, revisão ou o % mudam. */}
+                    <div className={`px-3 py-2 bg-slate-950 rounded-2xl border border-emerald-900/40 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
+                      <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Desc. ({descCalc ? descCalc.percentual : Number.isFinite(desconto) ? desconto : '—'}%)</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-emerald-400">{descCalc ? `- ${formatCurrency(descCalc.valorDescontoTotal)}` : '—'}</span>
+                    </div>
+                    <div className={`px-3 py-2 bg-blue-600/10 rounded-2xl border border-blue-500/30 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
+                      <span className="text-[10px] font-black text-blue-400 uppercase block mb-0.5 underline">Valor Líquido</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-blue-400">{descCalc ? formatCurrency(descCalc.valorLiquidoFinal) : '—'}</span>
+                    </div>
+                  </div>
+                  {descDesatualizado && (
+                    <p className="text-[11px] font-black uppercase tracking-widest text-amber-400 text-center">
+                      Desatualizado — recalcular (play)
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={calcularDesconto}
+                    disabled={!Number.isFinite(desconto)}
+                    aria-label="Calcular desconto"
+                    title={Number.isFinite(desconto) ? 'Calcular desconto e valor líquido' : 'Digite o percentual do desconto'}
+                    className={`w-full ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
+                  >
+                    <Play size={28} fill="currentColor" />
+                  </button>
+                </div>
+              </NeonCard>
+            )}
+
             <SistemaCard
               numero={numero}
               dataDoc={dataDoc}
@@ -998,111 +1103,6 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                 onChange={(e) => setAjustesManuais(e.target.value)}
               />
             </NeonCard>
-
-            {/* RESUMO LÍQUIDO colado abaixo do AJUSTES, em pares. */}
-            {visivel && (
-              <NeonCard
-                title="RESUMO LÍQUIDO"
-                borderColor="#10b981"
-                compact
-                collapsible
-                aberto={!colapsados.resumo}
-                onAlternar={() => setColapsados((c) => ({ ...c, resumo: !c.resumo }))}
-              >
-                <div className="space-y-2">
-                  {/* v0.232: Peças na Revisão mora aqui (1º item do resumo);
-                      editar recalcula os valores abaixo na hora (sem regerar). */}
-                  {/* v0.240: Peças na Revisão ocupa a linha; o Desconto em Peças (%) fica
-                      estreito à direita (172px = largura do rótulo). Só vale no play. */}
-                  <div className="grid grid-cols-[minmax(0,1fr)_172px] gap-2">
-                  <div className="space-y-1 min-w-0">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
-                        value={revPecasInput}
-                        aria-label="Peças na Revisão (R$)"
-                        onChange={(e) => mudarPecasRevisao(e.target.value)}
-                        onPaste={(e) => {
-                          const colado = e.clipboardData.getData('text');
-                          if (colado) {
-                            e.preventDefault();
-                            mudarPecasRevisao(formatarValorInput(colado));
-                          }
-                        }}
-                        onBlur={(e) => mudarPecasRevisao(formatarValorInput(e.target.value))}
-                        placeholder="0,00"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => mudarPecasRevisao('')}
-                        aria-label="Limpar Peças na Revisão"
-                        title="Limpar Peças na Revisão"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <Eraser size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        aria-label="Desconto em Peças (%)"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-amber-500 focus:border-amber-500 outline-none"
-                        value={desconto}
-                        onChange={(e) => setDesconto(parseFloat(e.target.value))}
-                      />
-                      <Percent size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-700" />
-                    </div>
-                  </div>
-                  </div>
-                  {/* v0.237: números na fonte de CONTEÚDO do tema (sem serifa), com
-                      algarismos alinhados e tabulares. A fonte de título (Fraunces nos
-                      temas serifados) desenha dígitos old-style e a versão embutida não
-                      tem lnum/tnum — trocar a fonte é o único jeito de alinhar. */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
-                      <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Peças</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalPecasGeral)}</span>
-                    </div>
-                    <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
-                      <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Serviços</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalServicosGeral)}</span>
-                    </div>
-                  </div>
-                  {/* v0.240: DESC. e VALOR LÍQUIDO só depois do play (traço antes);
-                      esmaecidos + "recalcular" quando peças, itens, revisão ou o % mudam. */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className={`px-3 py-2 bg-slate-950 rounded-2xl border border-emerald-900/40 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
-                      <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Desc. ({descCalc ? descCalc.percentual : Number.isFinite(desconto) ? desconto : '—'}%)</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-emerald-400">{descCalc ? `- ${formatCurrency(descCalc.valorDescontoTotal)}` : '—'}</span>
-                    </div>
-                    <div className={`px-3 py-2 bg-blue-600/10 rounded-2xl border border-blue-500/30 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
-                      <span className="text-[10px] font-black text-blue-400 uppercase block mb-0.5 underline">Valor Líquido</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-blue-400">{descCalc ? formatCurrency(descCalc.valorLiquidoFinal) : '—'}</span>
-                    </div>
-                  </div>
-                  {descDesatualizado && (
-                    <p className="text-[11px] font-black uppercase tracking-widest text-amber-400 text-center">
-                      Desatualizado — recalcular (play)
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={calcularDesconto}
-                    disabled={!Number.isFinite(desconto)}
-                    aria-label="Calcular desconto"
-                    title={Number.isFinite(desconto) ? 'Calcular desconto e valor líquido' : 'Digite o percentual do desconto'}
-                    className={`w-full ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
-                  >
-                    <Play size={28} fill="currentColor" />
-                  </button>
-                </div>
-              </NeonCard>
-            )}
             </div>
 
             </div>

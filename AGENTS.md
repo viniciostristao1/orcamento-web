@@ -46,14 +46,14 @@ engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as su
 
 **Layout atual da aba Orçamentos** (v0.220–0.238): grade `124px | centro | 404px` no desktop (menu 170px até a v0.237; direita 386px até a v0.235, 404px desde a v0.236; a v0.238 tentou 457px e foi desfeita na v0.239). MENU DADOS (`MenuDados.tsx`) só existe nesta aba.
 Centro: **CLAUDE** no topo (cabeçalho: + e novo manual roxos, **Histórico** — `BotaoHistorico`, o mesmo do SISTEMA, v0.235 —, borracha; WhatsApp do cliente + Revisão aprovada + Parcelas numa fileira só — v0.236 (Desconto saiu na v0.240), colunas
-`minmax(212px,1.3fr) | minmax(164px,1fr) | 88px`, 2 por linha abaixo de `md`; lista colada) e **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
+`minmax(212px,1.3fr) | minmax(164px,1fr) | 88px`, 2 por linha abaixo de `md`; lista colada), depois o **RESUMO LÍQUIDO** (v0.241: entre o CLAUDE e o SISTEMA, na coluna do centro; TOTAL PEÇAS, TOTAL SERVIÇOS, DESC. e VALOR LÍQUIDO numa linha — `sm:grid-cols-4`) e o **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
 (1º item, com o **Desconto em Peças (%)** estreito à direita na mesma linha — v0.240; Peças recalcula na hora — `trocarPecasDaRevisao`, v0.232).
 **DESC. e VALOR LÍQUIDO só aparecem depois do play** "Calcular desconto" (abaixo dos cartões; traço "—" antes; esmaecidos +
 "Desatualizado — recalcular" quando peças/itens/revisão/% mudam; `descCalc` + `calcularDesconto` no OrcamentosApp). O play aplica o
 % no resumo e no registro da tela (`atualizarDescontoHistorico`); a fórmula é a de sempre (`recalcularComSelecao`). TOTAL PEÇAS/SERVIÇOS são ao vivo.
 O campo de desconto só existe com documento na tela (como Peças na Revisão). Direita: fileira de botões + **prévia** do
 documento (escala 0,45 — `escala` no QuoteTable **e** `.preview-orcamento` no index.css, mudar
-juntos; o documento interno é travado em **896px** para o PNG não mudar).
+juntos; o documento interno é travado em **896px** para o PNG não mudar) + **AJUSTE (ID VALOR)** (o RESUMO LÍQUIDO saiu daqui na v0.241).
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 
 ## 2. Glossário

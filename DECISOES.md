@@ -16,6 +16,7 @@
 - Dados do cliente (placa, nome, chassi, telefone) ficam **só no histórico**, nunca no PNG (v0.2.3 → v0.223 tirou a última linha "Cliente:").
 - Item desmarcado **aparece riscado** no PNG e entra em "Itens Não Aprovados" (v0.3.0).
 - **Desconto em Peças (%) mora no RESUMO LÍQUIDO** (direita, na linha de Peças na Revisão), não mais no CLAUDE. DESC. e VALOR LÍQUIDO só são calculados/mostrados ao clicar no play abaixo dos cartões ("—" antes; esmaecidos + "recalcular" se algo mudar depois); TOTAL PEÇAS/SERVIÇOS ao vivo; fórmula, rascunho/histórico/backup e padrão 5% iguais; o play grava o % no registro da tela; PNG bruto (v0.240, 01/12/2026).
+- **RESUMO LÍQUIDO fica na coluna do centro, entre o CLAUDE e o ORÇAMENTO DO SISTEMA** (saiu da coluna da direita, que fica com botões + prévia + AJUSTE); os 4 cartões (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO) numa linha só, 2 por linha em tela pequena. Conteúdo, play e cálculo iguais (v0.241, 01/12/2026).
 - Desconto padrão **5%** em peças e **6x** de parcelas; **versão nova do app sempre abre em 6x** (o rascunho guarda a versão; v0.232, 01/12/2026); só o botão "Novo orçamento manual" restaura o padrão (v0.88; as borrachas e o "+" do CLAUDE limpam campos e mantêm desconto/parcelas, v0.228).
 - Botão WhatsApp abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78).
 - Cor do cliente: verde = quer fazer; vermelho = só pesquisou; marcada depois, no histórico (v0.79).

@@ -1944,7 +1944,8 @@ describe('App — smoke test (render + processar)', () => {
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('');
   });
 
-  it('ordem das colunas: CLAUDE (com telefone, desconto e parcelas), sistema, botões+prévia, ajuste, resumo', () => {
+  // v0.241: o RESUMO LÍQUIDO subiu para o centro (CLAUDE → RESUMO → SISTEMA); a direita é botões+prévia+ajuste.
+  it('ordem das colunas: CLAUDE (com telefone e parcelas), resumo, sistema, botões+prévia, ajuste', () => {
     render(<App />);
     colarEProcessar(); // mostra o RESUMO
     const hClaude = screen.getByText('CLAUDE');
@@ -1953,7 +1954,7 @@ describe('App — smoke test (render + processar)', () => {
     const doc = document.querySelector('#printable-quote') as HTMLElement;
     const hAjuste = screen.getByText(/AJUSTE \(ID/);
     const hResumo = screen.getByText('RESUMO LÍQUIDO');
-    const ordem = [hClaude, hSistema, botoes, doc, hAjuste, hResumo];
+    const ordem = [hClaude, hResumo, hSistema, botoes, doc, hAjuste];
     for (let i = 0; i + 1 < ordem.length; i++) {
       expect(ordem[i].compareDocumentPosition(ordem[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }

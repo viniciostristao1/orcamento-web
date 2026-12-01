@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.241.0](#v24100) — 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 - [v0.238.0](#v23800) — 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)
@@ -398,6 +399,21 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24100"></a>
+## 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
+
+**Causa:** pedido do usuário: RESUMO LÍQUIDO acima do ORÇAMENTO DO SISTEMA, com TOTAL PEÇAS, TOTAL SERVIÇOS,
+DESC. e VALOR LÍQUIDO na mesma linha.
+**Feito (`OrcamentosApp.tsx`):** o bloco inteiro do card (Peças na Revisão + Desconto, cartões, aviso
+"desatualizado", play) foi recortado da pilha da direita e colado entre o CLAUDE e o `<SistemaCard>` (coluna do
+centro, também `ui-compacta` → mesma escala). Nada de estado/lógica mudou. As duas grades 2×1 dos cartões
+viraram UMA `grid-cols-2 sm:grid-cols-4`. A coluna da direita fica com botões + prévia + AJUSTE (espaço vazio
+embaixo é esperado; o SISTEMA desce ~230px).
+**Medidas (1280 com barra / 1366 / 1920), pior caso "88.888,88 / 51.526,79 / - 4.444,44 / 135.971,23":** cartões
+180/214/231 CSS de largura (valor mais largo ~120), mesma linha, 64px de altura (igual ao 2×2 de antes); card 795/932/997;
+Peças 564/701/767 + Desconto 172; play 36px na tela; sem rolagem horizontal.
+**Validação:** teste de posição (CLAUDE → RESUMO → SISTEMA; fora da coluna da direita; 4 cartões em ordem).
 
 <a id="v24000"></a>
 ## 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
