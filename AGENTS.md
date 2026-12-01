@@ -44,11 +44,11 @@ Lista das abas = `ABAS` em `src/App.tsx` (rótulos renomeáveis com duplo clique
 Header: logo, selo `vX.Y.Z`, notas gerais, sino de lembretes, cadeado (senha local),
 engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as sub-abas de Dados).
 
-**Layout atual da aba Orçamentos** (v0.220–0.236): grade `170px | centro | 404px` no desktop (era 386px até a v0.235).
+**Layout atual da aba Orçamentos** (v0.220–0.238): grade `124px | centro | 457px` no desktop (menu 170px até a v0.237; direita 386px até a v0.235, 404px na v0.236–0.237). MENU DADOS (`MenuDados.tsx`) só existe nesta aba.
 Centro: **CLAUDE** no topo (cabeçalho: + e novo manual roxos, **Histórico** — `BotaoHistorico`, o mesmo do SISTEMA, v0.235 —, borracha; WhatsApp do cliente + Revisão aprovada + Desconto + Parcelas numa fileira só — v0.236, colunas
 `minmax(212px,1.3fr) | minmax(164px,1fr) | 172px | 88px`, 2 por linha abaixo de `md`; lista colada) e **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
 (1º item; recalcula na hora — `trocarPecasDaRevisao`, v0.232). Direita: fileira de botões + **prévia** do
-documento (escala 0,45 — `escala` no QuoteTable **e** `.preview-orcamento` no index.css, mudar
+documento (escala 0,51 — `escala` no QuoteTable **e** `.preview-orcamento` no index.css, mudar
 juntos; o documento interno é travado em **896px** para o PNG não mudar).
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 
@@ -57,6 +57,7 @@ O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 | Termo | Significado |
 |---|---|
 | **Fonte de título × conteúdo** | `--tema-fonte-titulo` (classe `.titulo-tema`, só títulos; Fraunces nos temas serifados — dígitos old-style, sem lnum/tnum na versão embutida) × `--tema-fonte-conteudo` (texto, campos e **números**: `font-[family-name:var(--tema-fonte-conteudo)]`, v0.237). Definidas por tema em `src/index.css`. |
+| **Altura dos botões de gerar** | `src/components/alturaBotoes.ts` → `ALTURA_BOTAO_GERAR` (`h-12`), usada no "GERAR ORÇAMENTO" e no play do Tire Flyer (v0.238). |
 | **CLAUDE** (card) | Nome do card da aba Orçamentos onde se cola a lista de itens. **Não tem relação com o assistente Claude** — é só o rótulo que o usuário escolheu. |
 | **SISTEMA** (card) | Card que lê o PDF/print do orçamento do sistema da concessionária (`src/sistema/`). |
 | **Complementar** | Layout novo de PDF ("Orçamento de serviços complementares"), botão + azul do SISTEMA. Extração em `extrairComplementar`. |

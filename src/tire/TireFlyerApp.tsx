@@ -13,6 +13,7 @@ import FlyerHistoryModal from './components/FlyerHistoryModal';
 import { adicionarAoFlyerHistorico, type FlyerSalvo } from './utils/historicoFlyer';
 import { lerLayoutFlyer, salvarLayoutFlyer, type LayoutFlyer } from './utils/layoutFlyer';
 import SeletorLayoutFlyer from './components/SeletorLayoutFlyer';
+import { ALTURA_BOTAO_GERAR } from '../components/alturaBotoes';
 
 const DEFAULT_INPUT = `265/60R18	MARCA/MODELO	À PRAZO 10x	À VISTA (10%)	ESTOQUE
 4265292105	Firestone	R$ 1.115,48	R$ 1.004,28	0
@@ -217,7 +218,7 @@ const TireFlyerApp: React.FC<{
               type="button"
               aria-label="Processar e Atualizar Flyer"
               title="Processar e Atualizar Flyer"
-              className="w-full mt-4 bg-blue-600 hover:bg-blue-500 text-white py-5 rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer"
+              className={`w-full mt-4 ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
             >
               <Play size={28} fill="currentColor" />
             </button>

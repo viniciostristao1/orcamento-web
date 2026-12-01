@@ -35,7 +35,8 @@
 - Tema vale **só para a interface**; PNG e flyer não mudam com tema (v0.5).
 - Abas em **sublinhado** (só texto, traço na ativa) (v0.102).
 - Header só com logo + selo de versão (v0.119).
-- MENU DADOS lateral esquerda, 170px (v0.98, v0.225).
+- ~~MENU DADOS lateral esquerda, 170px (v0.98, v0.225).~~ → **124px** = largura do maior item (BUSCAR + lupa) com respiro; a largura liberada + 7px da coluna do CLAUDE vão para a prévia (direita 457px, escala 0,51); coluna do CLAUDE ≥ ~533px (v0.238, 01/12/2026).
+- Botões de gerar com a mesma altura: "GERAR ORÇAMENTO" e o play do Tire Flyer usam a constante `ALTURA_BOTAO_GERAR` (48px CSS); o play do HSV segue a do "Adicionar à lista" (44px) até o usuário pedir (v0.238, 01/12/2026).
 - ORÇAMENTO DO SISTEMA **minimizável** (setinha no header; estado persistido com migração do formato antigo sem reset) (v0.227).
 - Botão "+" do CLAUDE limpa lista, revisão (aprovada + peças) e WhatsApp; desconto/parcelas ficam (só o manual restaura 5/6x) (v0.229).
 - ~~Tabela de Revisões em **largura fixa** (854px, colunas definidas, sem vãos); a folga da tela vai para COLAR PASSAGENS; nome do cliente e modelo podem abreviar com "…" (v0.231, 01/12/2026).~~ → larguras revistas na v0.233.

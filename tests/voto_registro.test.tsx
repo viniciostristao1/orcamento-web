@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
+import { ALTURA_BOTAO_GERAR } from '../src/components/alturaBotoes';
 
 // O jsdom não implementa scrollIntoView, mas o app chama num setTimeout.
 Element.prototype.scrollIntoView = Element.prototype.scrollIntoView ?? (() => {});
@@ -137,13 +138,14 @@ describe('fileira única do CLAUDE e coluna da direita', () => {
     expect(linha.contains(aviso)).toBe(false);
   });
 
-  it('grade com a coluna da direita em 404px', () => {
+  // v0.238: MENU DADOS 170 → 124px e direita 404 → 457px (prévia 0,51).
+  it('grade: menu 124px e coluna da direita em 457px', () => {
     render(<App />);
     const grade = document.querySelector('#grade-orcamentos') as HTMLElement;
-    expect(grade.className).toContain('xl:grid-cols-[170px_minmax(0,1fr)_404px]');
+    expect(grade.className).toContain('xl:grid-cols-[124px_minmax(0,1fr)_457px]');
     gerar('Filtro\tR$ 50,00');
     const holder = document.querySelector('.preview-orcamento-holder') as HTMLElement;
-    expect(holder.className).toContain('xl:w-[404px]');
+    expect(holder.className).toContain('xl:w-[457px]');
   });
 });
 
@@ -163,5 +165,22 @@ describe('botão Histórico no CLAUDE', () => {
     gerar('Filtro\tR$ 50,00');
     fireEvent.click(doClaude);
     expect(screen.getAllByRole('button', { name: 'Abrir orçamento' }).length).toBeGreaterThan(0);
+  });
+});
+
+// v0.238: GERAR ORÇAMENTO e o play do Tire Flyer com a MESMA altura (constante única).
+describe('altura dos botões de gerar', () => {
+  it('GERAR ORÇAMENTO e play do Tire Flyer usam ALTURA_BOTAO_GERAR; HSV segue h-11', () => {
+    render(<App />);
+    const gerarBtn = screen.getByRole('button', { name: 'Gerar orçamento' });
+    expect(gerarBtn.className.split(' ')).toContain(ALTURA_BOTAO_GERAR);
+    expect(gerarBtn.className).not.toMatch(/\bpy-\d/);
+    fireEvent.click(screen.getByRole('button', { name: 'Tire Flyer' }));
+    const play = screen.getByRole('button', { name: 'Processar e Atualizar Flyer' });
+    expect(play.className.split(' ')).toContain(ALTURA_BOTAO_GERAR);
+    expect(play.className).not.toMatch(/\bpy-\d/);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    const hsv = screen.getByRole('button', { name: 'Processar revisões' });
+    expect(hsv.className.split(' ')).toContain('h-11');
   });
 });

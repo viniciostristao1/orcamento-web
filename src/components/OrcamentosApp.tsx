@@ -15,6 +15,7 @@ import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
 import { lerRascunho, salvarRascunho } from '../utils/rascunho';
 import { lerUltimoOrcamento, salvarUltimoOrcamento } from '../utils/ultimoOrcamento';
 import { lerColapsados, salvarColapsados } from '../utils/colapsados';
+import { ALTURA_BOTAO_GERAR } from './alturaBotoes';
 
 /** Exemplo de formato no placeholder (TAB separa nº, descrição e valor). */
 const EXEMPLO_LISTA = `1\tFiltro de ar\tR$ 195,90\n2\tLimpeza de bicos\tR$ 725,95\n3\tRetifica discos\tR$ 150,00`;
@@ -674,7 +675,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
 
   return (
     <>
-      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[170px_minmax(0,1fr)_404px] gap-8">
+      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[124px_minmax(0,1fr)_457px] gap-8">
           {/* MENU DADOS: lateral esquerda, fixo no topo ao rolar. */}
           <aside className="min-w-0 xl:sticky xl:top-24 self-start print:hidden ui-compacta">
             <MenuDados onIr={onIrParaSubAba} onBuscar={onBuscarNosDados} />
@@ -824,7 +825,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   type="button"
                   aria-label="Gerar orçamento"
                   title="Gerar orçamento da lista"
-                  className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3 rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer"
+                  className={`w-full ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 text-white font-black rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
                 >
                   GERAR ORÇAMENTO
                 </button>
@@ -886,8 +887,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
           {/* Coluna da direita: pilha com largura única. */}
           <div className="min-w-0">
             {/* Pilha com largura única (prévia = AJUSTES = RESUMO). v0.236:
-                386 → 404px (18px tirados da coluna do CLAUDE). */}
-            <div className="flex flex-col gap-4 min-w-0 xl:w-[404px]">
+                386 → 404px (18px tirados da coluna do CLAUDE). v0.238: → 457px
+                (46px do MENU DADOS 170 → 124 + 7px da coluna do CLAUDE). */}
+            <div className="flex flex-col gap-4 min-w-0 xl:w-[457px]">
             {/* Saída (botões + prévia) no topo da coluna direita. O id mantém
                 o scroll pós-gerar e as regras de impressão. */}
             <div id="result-section" className="min-w-0">

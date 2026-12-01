@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.238.0](#v23800) — 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)
 - [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
 - [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
 - [v0.235.0](#v23500) — 2026-12-01 — Revisões mais enxuta, contagem na legenda do Calendário, Histórico no CLAUDE (v0.235.0)
@@ -395,6 +396,28 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23800"></a>
+## 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)
+
+**Causa:** (1) play do Tire Flyer (`py-5` + ícone 28 = 68px CSS / 51px na tela) mais alto que o
+"GERAR ORÇAMENTO" (`py-3` + linha 24 = 48 / 36); (2) MENU DADOS com 170px e itens curtos — vazio à
+direita.
+**Feito:** (1) `src/components/alturaBotoes.ts` → `ALTURA_BOTAO_GERAR = 'h-12'`, usada nos dois
+(`py-*` removido) → 48/36 em ambos. Play do HSV continua `h-11` = 44/33 = "Adicionar à lista"
+(não mexido). (2) MenuDados é usado só em `OrcamentosApp` → mudança só na grade da aba:
+`xl:grid-cols-[170px_…_404px]` → `[124px_…_457px]`. Maior item = BUSCAR + lupa: 69 de texto +
+12 de gap + 14 da lupa + 28 de padding = 123 CSS; nav com p-3 + borda = 149 CSS (~112 reais) →
+124 reais (165 CSS, ~16 de respiro). Itens com 40–44px de altura (iguais). A sobra (46px) + 7px
+da coluna do CLAUDE (550 → **543** em 1280 com barra; mínimo medido ~533) foram para a direita:
+404 → **457px**, escala da prévia 0,45 → **0,51** (896 × 0,51 = 457) no QuoteTable e no
+`.preview-orcamento` + seletor de impressão do index.css (regras só desta aba). PNG igual
+(documento travado em 896px).
+**Validação:** Chrome headless 1280 (barra simulada)/1366/1920: sem rolagem horizontal; menu
+124px, nenhum rótulo cortado (PEÇAS, O.S'S, SENHAS, MEMÓRIA, CASOS, E-MAILS, SERVIÇOS — massa
+fictícia); campo de busca aberto 128px CSS; CLAUDE 543/646/695px com os 4 campos numa linha
+(220/169/172/88 em 1280); prévia 457px; GERAR e play do flyer 36px na tela. 1 teste caiu
+na 1ª rodada dos arquivos afetados e passou ao repetir (flaky de tela; ver OPERACAO §3).
 
 <a id="v23700"></a>
 ## 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)

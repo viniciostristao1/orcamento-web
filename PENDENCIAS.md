@@ -21,6 +21,7 @@
   usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 01/12/2026 (v0.238.0) — Play do Tire Flyer mais alto que o GERAR ORÇAMENTO (68 × 48px CSS) → mesma constante; MENU DADOS com espaço vazio à direita → 124px, largura para a prévia.
 - 01/12/2026 (v0.237.0) — Números dos cartões do RESUMO LÍQUIDO e da PRÓXIMA REVISÃO saíam com serifa e dígitos old-style (Fraunces) nos temas serifados.
 - 01/12/2026 (v0.236.0) — Tire Flyer: borracha limpa também o CONTATO (histórico intacto); Calendário sem hora na etiqueta; CLAUDE com os 4 campos numa fileira (card 94px CSS mais baixo); coluna da direita 386 → 404px.
 - 01/12/2026 (v0.235.0) — Revisões: ritmo sem "último", cartões mais baixos, play na altura do Adicionar, coluna esquerda mais estreita; Calendário com contagem na legenda; Histórico no CLAUDE.
