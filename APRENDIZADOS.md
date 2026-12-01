@@ -10,6 +10,8 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.232.0](#v23200) — 2026-12-01 — Peças na Revisão dentro do RESUMO LÍQUIDO + parcelas 6x em versão nova (v0.232.0)
+
 - [v0.231.0](#v23100) — 2026-12-01 — Revisão aprovada e Peças trocam de lugar, voto sem cópia no CLAUDE, tabela de Revisões fixa (v0.231.0)
 
 - [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
@@ -388,6 +390,29 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23200"></a>
+## 2026-12-01 — Peças na Revisão dentro do RESUMO LÍQUIDO + parcelas 6x em versão nova (v0.232.0)
+
+**Causa:** pedido do usuário logo após a v0.231: (1) o campo Peças na Revisão deve morar no
+RESUMO LÍQUIDO, como primeira coisa, com os valores abaixo; (2) parcelas padrão 6x — toda
+versão nova deve abrir em 6x (o rascunho mantinha a última escolha entre versões).
+**Feito:** (1) campo movido para o topo do card RESUMO LÍQUIDO (WhatsApp ficou sozinho na
+fileira). Como o resumo só existe com documento na tela, editar o campo agora **recalcula na
+hora** via `trocarPecasDaRevisao` (quoteLogic, pura: mesma fórmula do `processQuote` — peças
+saem dos serviços e levam o desconto) e grava no registro da tela
+(`atualizarPecasRevisaoHistorico`: `revPecasInput` + 4 totais internos; TOTAL/PNG intactos) e
+na base do `registroAbertoRef`. Sem documento, o valor só fica guardado para o próximo gerar.
+(2) `salvarRascunho` grava `versao: VERSAO`; `lerRascunho` só devolve as parcelas salvas se a
+versão for a mesma — senão 6. Desconto e o resto do rascunho não mudam.
+**Validação:** teste novo garante que recalcular na hora = gerar de novo (1.838,52), troca 200
+→ desc. 10,00/líquido 1.878,52 com TOTAL igual e registro único; `tests/parcelas_padrao.test.tsx`
+(versão antiga/sem versão → 6x; mesma versão → mantém). Captura 1366 do resumo conferida.
+**Limite conhecido:** o "+" e as borrachas do CLAUDE zeram o campo (para o próximo cliente) sem
+mexer no documento que ainda está na tela — o campo fica vazio enquanto o resumo mostra as peças
+do documento antigo, até gerar o próximo. Digitar nele nesse intervalo altera o documento da tela.
+**Gotcha:** matar o vite com `ps aux | grep "[v]ite --port"` no MESMO comando que o iniciou
+mata o próprio shell (a linha do bash contém `npx vite --port`) — parar em comando separado.
 
 <a id="v23100"></a>
 ## 2026-12-01 — Revisão aprovada e Peças trocam de lugar, voto sem cópia no CLAUDE, tabela de Revisões fixa (v0.231.0)

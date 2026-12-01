@@ -45,8 +45,9 @@ Header: logo, selo `vX.Y.Z`, notas gerais, sino de lembretes, cadeado (senha loc
 engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as sub-abas de Dados).
 
 **Layout atual da aba Orçamentos** (v0.220–0.225): grade `170px | centro | 386px` no desktop.
-Centro: **CLAUDE** no topo (lista colada; WhatsApp do cliente + Peças na Revisão; Revisão
-aprovada + Desconto + Parcelas na mesma fileira — posições trocadas na v0.231) e **SISTEMA** abaixo. Direita: fileira de botões + **prévia** do
+Centro: **CLAUDE** no topo (lista colada; WhatsApp do cliente; Revisão aprovada + Desconto +
+Parcelas na mesma fileira) e **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
+(1º item; recalcula na hora — `trocarPecasDaRevisao`, v0.232). Direita: fileira de botões + **prévia** do
 documento (escala 0,43; o documento interno é travado em **896px** para o PNG não mudar).
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 

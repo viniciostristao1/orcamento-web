@@ -96,15 +96,17 @@ describe('voto V/P/X marca o registro da tela (sem cópia)', () => {
   });
 });
 
-// v0.231: Revisão aprovada foi para a fileira de Desconto/Parcelas; Peças na
-// Revisão ficou ao lado do WhatsApp (cálculo e PNG iguais aos da v0.230).
+// v0.231: Revisão aprovada foi para a fileira de Desconto/Parcelas.
+// v0.232: Peças na Revisão saiu do lado do WhatsApp e foi para o RESUMO LÍQUIDO.
 describe('posição dos campos da revisão no CLAUDE', () => {
   const fileira = (rotulo: string) => campo(rotulo).closest('.grid') as HTMLElement;
-  it('Revisão aprovada junto com Desconto e Parcelas; Peças junto com o WhatsApp', () => {
+  it('Revisão aprovada junto com Desconto e Parcelas; Peças fora do card CLAUDE', () => {
     render(<App />);
     expect(fileira('Revisão aprovada (R$)').contains(campo('Desconto em Peças (%)'))).toBe(true);
     expect(fileira('Revisão aprovada (R$)').contains(screen.getByLabelText('Parcelas'))).toBe(true);
-    expect(fileira('Peças na Revisão (R$)').contains(campo('Telefone do cliente (WhatsApp)'))).toBe(true);
+    expect(screen.queryByLabelText('Peças na Revisão (R$)')).toBeNull();
+    gerar('Filtro\tR$ 50,00');
+    expect(fileira('Telefone do cliente (WhatsApp)').contains(campo('Peças na Revisão (R$)'))).toBe(false);
     // Revisão aprovada vem antes do Desconto na fileira (lugar da antiga Peças).
     const ordem = campo('Revisão aprovada (R$)').compareDocumentPosition(campo('Desconto em Peças (%)'));
     expect(ordem & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

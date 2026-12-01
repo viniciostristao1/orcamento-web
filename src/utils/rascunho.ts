@@ -1,4 +1,5 @@
 import { converterBrutoParaLista } from './quoteLogic';
+import { VERSAO } from './versao';
 
 export interface RascunhoOrcamento {
   listaAdicional: string;
@@ -38,7 +39,9 @@ export const lerRascunho = (): RascunhoOrcamento | null => {
       revAprovadaInput: typeof d?.revAprovadaInput === 'string' ? d.revAprovadaInput : '1766,23',
       revPecasInput: typeof d?.revPecasInput === 'string' ? d.revPecasInput : '1000,00',
       desconto: typeof d?.desconto === 'number' ? d.desconto : 5,
-      parcelas: typeof d?.parcelas === 'number' ? d.parcelas : 6,
+      // Parcelas: versão nova do app abre SEMPRE em 6x (padrão, pedido de
+      // 01/12/2026); dentro da mesma versão o rascunho mantém a escolha.
+      parcelas: d?.versao === VERSAO && typeof d?.parcelas === 'number' ? d.parcelas : 6,
       placa: typeof d?.placa === 'string' ? d.placa : '',
       telefone: typeof d?.telefone === 'string' ? d.telefone : '',
       numero: typeof d?.numero === 'string' ? d.numero : '',
@@ -66,7 +69,8 @@ export const lerRascunho = (): RascunhoOrcamento | null => {
 
 export const salvarRascunho = (dados: RascunhoOrcamento): void => {
   try {
-    localStorage.setItem(RASCUNHO_KEY, JSON.stringify(dados));
+    // `versao`: marca de qual versão gravou (para as parcelas voltarem a 6x na nova).
+    localStorage.setItem(RASCUNHO_KEY, JSON.stringify({ ...dados, versao: VERSAO }));
   } catch {
     // localStorage indisponível — o rascunho vale só nesta sessão
   }

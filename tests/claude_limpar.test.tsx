@@ -22,6 +22,8 @@ describe('botão + do CLAUDE limpa a revisão inteira (inclui peças)', () => {
     render(<App />);
     fireEvent.change(campo('Itens do adicional'), { target: { value: 'Filtro\tR$ 10,00' } });
     fireEvent.change(campo('Revisão aprovada (R$)'), { target: { value: '1838,52' } });
+    // v0.232: Peças na Revisão mora no RESUMO LÍQUIDO (aparece depois de gerar).
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
     fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '950,00' } });
     fireEvent.change(campo('Telefone do cliente (WhatsApp)'), { target: { value: '(51) 99999-9999' } });
     fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));

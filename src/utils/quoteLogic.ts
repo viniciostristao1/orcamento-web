@@ -589,6 +589,23 @@ export const aplicarPrevia = (
   };
 };
 
+/**
+ * Troca as "Peças na Revisão" de um resumo já gerado (campo dentro do RESUMO
+ * LÍQUIDO, v0.232) sem regerar: mesma fórmula do `processQuote` — peças saem
+ * dos serviços da revisão e entram nas peças (que levam o desconto). Revisão
+ * aprovada, itens e TOTAL (PNG) não mudam.
+ */
+export const trocarPecasDaRevisao = (summary: QuoteSummary, pecasRevisao: number): QuoteSummary => {
+  const pecasItens = summary.items.reduce((acc, i) => acc + i.pecasValue, 0);
+  const antigas = summary.totalPecasGeral - pecasItens;
+  const totalPecasGeral = pecasRevisao + pecasItens;
+  const totalServicosGeral = summary.totalServicosGeral + antigas - pecasRevisao;
+  const fatorDesc = (100 - summary.descontoPercentual) / 100;
+  const valorLiquidoFinal = (totalPecasGeral * fatorDesc) + totalServicosGeral;
+  const valorDescontoTotal = (totalPecasGeral + totalServicosGeral) - valorLiquidoFinal;
+  return { ...summary, totalPecasGeral, totalServicosGeral, valorDescontoTotal, valorLiquidoFinal };
+};
+
 export const recalcularComSelecao = (
   summary: QuoteSummary,
   selecionados: Set<number>

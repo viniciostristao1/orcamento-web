@@ -25,8 +25,9 @@ describe('PNG mostra o bruto (peças só na margem interna)', () => {
     render(<App />);
     fireEvent.change(campo('Itens do adicional'), { target: { value: 'Filtro\tR$ 50,00' } });
     fireEvent.change(campo('Revisão aprovada (R$)'), { target: { value: '1838,52' } });
-    fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '1000,00' } });
     fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
+    // v0.232: peças digitadas no RESUMO LÍQUIDO depois de gerar (recalcula na hora).
+    fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '1000,00' } });
     const png = document.querySelector('#printable-quote');
     expect(png).not.toBeNull();
     expect(png!.textContent).not.toMatch(/peças/i);
@@ -40,5 +41,45 @@ describe('PNG mostra o bruto (peças só na margem interna)', () => {
     expect(screen.getByText('Total Peças')).toBeTruthy();
     expect(screen.getByText('Desc. (5%)')).toBeTruthy();
     expect(screen.getByText('Valor Líquido')).toBeTruthy();
+  });
+});
+
+// v0.232: Peças na Revisão dentro do RESUMO LÍQUIDO, 1º item; mexer recalcula
+// os valores na hora (mesma fórmula do gerar), grava no registro e NÃO muda o PNG.
+describe('Peças na Revisão no RESUMO LÍQUIDO', () => {
+  const valor = (rotulo: string) =>
+    screen.getByText(rotulo).parentElement!.querySelectorAll('span')[1].textContent;
+  it('fica no resumo antes dos valores; editar recalcula igual a gerar de novo', () => {
+    render(<App />);
+    expect(screen.queryByLabelText('Peças na Revisão (R$)')).toBeNull(); // sem documento, sem resumo
+    fireEvent.change(campo('Itens do adicional'), { target: { value: 'Filtro\tR$ 50,00' } });
+    fireEvent.change(campo('Revisão aprovada (R$)'), { target: { value: '1838,52' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
+    const pecas = campo('Peças na Revisão (R$)');
+    // 1º item do resumo: vem antes de "Total Peças"
+    expect(pecas.compareDocumentPosition(screen.getByText('Total Peças')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // colar formata e recalcula: peças 1000 → desconto 5% de 1000 = 50
+    fireEvent.paste(pecas, { clipboardData: { getData: () => '1000' } });
+    expect(pecas.value).toBe('1.000,00');
+    expect(valor('Desc. (5%)')).toBe('- 50,00');
+    expect(valor('Valor Líquido')).toBe('1.838,52');
+    const totalAntes = screen.getByText('Total:').closest('div')?.parentElement?.textContent;
+    // gerar de novo com o mesmo valor dá o MESMO resumo (fórmula igual)
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
+    expect(valor('Valor Líquido')).toBe('1.838,52');
+    // trocar para 200: desconto 10,00, líquido 1878,52; TOTAL do PNG igual
+    fireEvent.change(pecas, { target: { value: '200,00' } });
+    expect(valor('Desc. (5%)')).toBe('- 10,00');
+    expect(valor('Valor Líquido')).toBe('1.878,52');
+    expect(screen.getByText('Total:').closest('div')?.parentElement?.textContent).toBe(totalAntes);
+    // gravado no registro da tela (sem cópia)
+    const h = JSON.parse(localStorage.getItem('orcamentos_historico_v1') ?? '[]');
+    expect(h).toHaveLength(1);
+    expect(h[0].revPecasInput).toBe('200,00');
+    expect(h[0].valorLiquidoFinal).toBeCloseTo(1878.52, 2);
+    // borracha do campo zera as peças: sem desconto na revisão
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar Peças na Revisão' }));
+    expect(pecas.value).toBe('');
+    expect(valor('Valor Líquido')).toBe('1.888,52');
   });
 });

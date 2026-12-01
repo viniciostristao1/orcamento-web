@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { aplicarPrevia, calcularPrevia, construirPrevia, converterBrutoParaLista, converterListaParaBruto, criarPreviaManual, itensParaLista, parseListaItens, previaComOriginal, previaVazia, processQuote, formatCurrency, formatarValorInput, parseBrazilianNumber, recalcularComSelecao, removerItemDefinitivo, type ItemPrevia, type PreviaOrcamento, type ResultadoLista } from '../utils/quoteLogic';
+import { aplicarPrevia, calcularPrevia, construirPrevia, converterBrutoParaLista, converterListaParaBruto, criarPreviaManual, itensParaLista, parseListaItens, previaComOriginal, previaVazia, processQuote, formatCurrency, formatarValorInput, parseBrazilianNumber, recalcularComSelecao, removerItemDefinitivo, trocarPecasDaRevisao, type ItemPrevia, type PreviaOrcamento, type ResultadoLista } from '../utils/quoteLogic';
 import { temTelefoneValido } from '../utils/telefone';
 import { QuoteSummary } from '../types';
 import NeonCard from './NeonCard';
@@ -8,7 +8,7 @@ import { FilePlus, Percent, Eraser, Plus } from 'lucide-react';
 import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
 import MenuDados from './MenuDados';
-import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
+import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
 import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
 import { lerRascunho, salvarRascunho } from '../utils/rascunho';
@@ -425,6 +425,29 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   };
 
   /**
+   * Peças na Revisão (no RESUMO LÍQUIDO): com documento na tela, recalcula o
+   * resumo na hora (mesma fórmula do gerar) e grava no registro da tela.
+   * TOTAL/PNG não mudam. Sem documento, só guarda o valor para o próximo gerar.
+   */
+  const mudarPecasRevisao = (texto: string) => {
+    setRevPecasInput(texto);
+    if (!summary) return;
+    const novo = trocarPecasDaRevisao(summary, parseBrazilianNumber(texto));
+    setSummary(novo);
+    const ret = retratoDoResumo(recalcularComSelecao(novo, selecionados));
+    const totais = {
+      totalPecasGeral: ret.totalPecasGeral,
+      totalServicosGeral: ret.totalServicosGeral,
+      valorDescontoTotal: ret.valorDescontoTotal,
+      valorLiquidoFinal: ret.valorLiquidoFinal,
+    };
+    const aberto = registroAbertoRef.current;
+    const id = aberto?.id ?? idUltimoRef.current;
+    if (id) atualizarPecasRevisaoHistorico(id, texto, totais);
+    if (aberto) registroAbertoRef.current = { ...aberto, base: { ...aberto.base, revPecasInput: texto, ...totais } };
+  };
+
+  /**
    * Grava uma edição da prévia: atualiza o estado, sincroniza o resumo (para o
    * RESUMO LÍQUIDO, o relatório e o V/X continuarem coerentes) e salva no
    * histórico SÓ o registro desse orçamento (id/data intactos + retrato novo).
@@ -706,10 +729,10 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
               }
             >
               <div className="space-y-4">
-                {/* WhatsApp + Peças na Revisão lado a lado (v0.231; antes Revisão aprovada) (empilha no celular):
-                    mesmo estado, validação e botão da fileira; não sai no PNG.
-                    A borracha do card limpa só a lista — telefone e revisão ficam. */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* WhatsApp sozinho na fileira (v0.232: Peças na Revisão foi para o
+                    RESUMO LÍQUIDO); não sai no PNG. A borracha do card limpa só a
+                    lista — telefone e revisão ficam. */}
+                <div className="grid grid-cols-1 gap-2">
                   <div className="space-y-1">
                     <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">WhatsApp do cliente</label>
                     <input
@@ -727,36 +750,6 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                         Telefone incompleto — use DDD + número (ex.: 51 99999-9999).
                       </p>
                     )}
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
-                        value={revPecasInput}
-                        aria-label="Peças na Revisão (R$)"
-                        onChange={(e) => setRevPecasInput(e.target.value)}
-                        onPaste={(e) => {
-                          const colado = e.clipboardData.getData('text');
-                          if (colado) {
-                            e.preventDefault();
-                            setRevPecasInput(formatarValorInput(colado));
-                          }
-                        }}
-                        onBlur={(e) => setRevPecasInput(formatarValorInput(e.target.value))}
-                        placeholder="0,00"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setRevPecasInput('')}
-                        aria-label="Limpar Peças na Revisão"
-                        title="Limpar Peças na Revisão"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <Eraser size={16} />
-                      </button>
-                    </div>
                   </div>
                 </div>
                 {/* Revisão aprovada + Desconto em Peças + Parcelas (3 colunas
@@ -973,6 +966,38 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                 onAlternar={() => setColapsados((c) => ({ ...c, resumo: !c.resumo }))}
               >
                 <div className="space-y-2">
+                  {/* v0.232: Peças na Revisão mora aqui (1º item do resumo);
+                      editar recalcula os valores abaixo na hora (sem regerar). */}
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
+                        value={revPecasInput}
+                        aria-label="Peças na Revisão (R$)"
+                        onChange={(e) => mudarPecasRevisao(e.target.value)}
+                        onPaste={(e) => {
+                          const colado = e.clipboardData.getData('text');
+                          if (colado) {
+                            e.preventDefault();
+                            mudarPecasRevisao(formatarValorInput(colado));
+                          }
+                        }}
+                        onBlur={(e) => mudarPecasRevisao(formatarValorInput(e.target.value))}
+                        placeholder="0,00"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => mudarPecasRevisao('')}
+                        aria-label="Limpar Peças na Revisão"
+                        title="Limpar Peças na Revisão"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
+                      >
+                        <Eraser size={16} />
+                      </button>
+                    </div>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                       <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Peças</span>

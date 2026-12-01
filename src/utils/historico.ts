@@ -264,6 +264,21 @@ export function atualizarNaoRealizadosHistorico(
 }
 
 /**
+ * Peças na Revisão editadas no RESUMO LÍQUIDO depois de gerar (v0.232): grava
+ * o valor + os totais internos no registro da tela. `id`, `criadoEm`, TOTAL e
+ * PNG ficam intactos.
+ */
+export function atualizarPecasRevisaoHistorico(
+  id: string,
+  revPecasInput: string,
+  totais: Pick<OrcamentoSalvo, 'totalPecasGeral' | 'totalServicosGeral' | 'valorDescontoTotal' | 'valorLiquidoFinal'>,
+): OrcamentoSalvo[] {
+  const out = listarHistorico().map((r) => (r.id === id ? { ...r, revPecasInput, ...totais } : r));
+  gravar(out);
+  return out;
+}
+
+/**
  * Voto V/P/X gravado NO registro que está na tela (v0.231): conteúdo
  * congelado da geração (lista, valores, desconto) — nada é recalculado a
  * partir dos campos atuais, então mexer num campo depois de gerar não cria

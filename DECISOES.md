@@ -15,7 +15,7 @@
 ## Orçamento
 - Dados do cliente (placa, nome, chassi, telefone) ficam **só no histórico**, nunca no PNG (v0.2.3 → v0.223 tirou a última linha "Cliente:").
 - Item desmarcado **aparece riscado** no PNG e entra em "Itens Não Aprovados" (v0.3.0).
-- Desconto padrão **5%** em peças e **6x** de parcelas; só o botão "Novo orçamento manual" restaura o padrão (v0.88; as borrachas e o "+" do CLAUDE limpam campos e mantêm desconto/parcelas, v0.228).
+- Desconto padrão **5%** em peças e **6x** de parcelas; **versão nova do app sempre abre em 6x** (o rascunho guarda a versão; v0.232, 01/12/2026); só o botão "Novo orçamento manual" restaura o padrão (v0.88; as borrachas e o "+" do CLAUDE limpam campos e mantêm desconto/parcelas, v0.228).
 - Botão WhatsApp abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78).
 - Cor do cliente: verde = quer fazer; vermelho = só pesquisou; marcada depois, no histórico (v0.79).
 - V / P / X de aprovação salvam no histórico sem mudar a data do registro (v0.105–v0.111); desde a v0.231 marcam **o registro que está na tela** (conteúdo congelado da geração; contato só preenche o que estava vazio), nunca criam cópia.
@@ -26,6 +26,7 @@
 - Peças na Revisão é parte da Revisão Aprovada (margem interna: alimenta Total Peças/Desconto/Valor Líquido da tela); o PNG mostra o bruto (revisão + adicional), sem linha de peças nem desconto. Essa combinação (peças maior que a revisão) é incoerente. (v0.228; reconfirmada em 01/12/2026 — o campo único foi revogado antes de publicar)
 - ~~**Campo único REVISÃO APROVADA** (sai "Peças na Revisão"): o valor vai para a linha Revisão Aprovada do PNG; PNG continua BRUTO (TOTAL = revisão + adicional); desconto em peças só no RESUMO LÍQUIDO da tela; registros/rascunhos antigos abrem sem mudar o PNG; "+" e borrachas limpam o campo (v0.231, 01/12/2026).~~ → revogada antes de publicar (01/12/2026): o RESUMO LÍQUIDO precisa das peças.
 - **Dois campos no CLAUDE:** "Revisão aprovada" no lugar onde ficava "Peças na Revisão" (fileira com Desconto e Parcelas; vai para a linha Revisão Aprovada do PNG) e "Peças na Revisão" ao lado do WhatsApp (só margem interna/RESUMO LÍQUIDO). Cálculo e PNG iguais aos da v0.230 (v0.231, 01/12/2026).
+- **Peças na Revisão dentro do RESUMO LÍQUIDO**, como 1º item (valores logo abaixo); digitar recalcula o resumo na hora e grava no registro da tela, sem mudar TOTAL/PNG; o WhatsApp ficou sozinho na fileira dele (v0.232, 01/12/2026).
 - Documento interno travado em 896px; prévia na tela em escala 0,43 (v0.220, v0.224).
 
 ## Interface

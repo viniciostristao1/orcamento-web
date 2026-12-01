@@ -1606,15 +1606,13 @@ describe('App — smoke test (render + processar)', () => {
 
   it('valores: colar formata (milhar/centavos) e a vassoura limpa', () => {
     render(<App />);
-    expect(screen.getAllByPlaceholderText('0,00')).toHaveLength(2);
-    // v0.231: pelo nome (Peças agora vem antes de Revisão aprovada na tela).
-    const campos = [screen.getByLabelText('Revisão aprovada (R$)'), screen.getByLabelText('Peças na Revisão (R$)')];
+    // v0.232: sem documento só existe a Revisão aprovada (Peças fica no
+    // RESUMO LÍQUIDO; colar nele é testado em resumo_bruto.test.tsx).
+    expect(screen.getAllByPlaceholderText('0,00')).toHaveLength(1);
+    const campos = [screen.getByLabelText('Revisão aprovada (R$)')];
 
     fireEvent.paste(campos[0], { clipboardData: { getData: () => '1000' } });
     expect((campos[0] as HTMLInputElement).value).toBe('1.000,00');
-
-    fireEvent.paste(campos[1], { clipboardData: { getData: () => '2.188,92' } });
-    expect((campos[1] as HTMLInputElement).value).toBe('2.188,92');
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar Revisão aprovada' }));
     expect((campos[0] as HTMLInputElement).value).toBe('');
@@ -1936,8 +1934,8 @@ describe('App — smoke test (render + processar)', () => {
     expect((screen.getByPlaceholderText('Ex.: JOÃO DA SILVA') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Descrição extraída para revisão') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Dados extraídos para revisão') as HTMLInputElement).value).toBe('');
-    // revisão, ajustes e lista também zeram
-    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['', '']);
+    // revisão, ajustes e lista também zeram (Peças fica no RESUMO, sem documento não aparece)
+    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['']);
     expect((screen.getByPlaceholderText('Ex: 1 50,00') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('');
   });
@@ -1982,7 +1980,7 @@ describe('App — smoke test (render + processar)', () => {
     fireEvent.change(screen.getByLabelText('Revisão aprovada (R$)'), { target: { value: '1.000,00' } });
     fireEvent.change(screen.getByLabelText('Itens do adicional'), { target: { value: 'Filtro\tR$ 10,00' } });
     fireEvent.click(screen.getByRole('button', { name: 'Limpar revisão, peças e ajuste' }));
-    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['', '']);
+    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['']);
     expect((screen.getByPlaceholderText('Ex: 1 50,00') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('Filtro\tR$ 10,00');
     expect((screen.getByLabelText('Telefone do cliente (WhatsApp)') as HTMLInputElement).value).toBe('51999999999');
