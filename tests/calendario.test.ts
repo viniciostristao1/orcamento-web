@@ -6,6 +6,7 @@ import CalendarioApp from '../src/calendario/CalendarioApp';
 import {
   DIAS_SEMANA,
   agruparPorDia,
+  contarPorTipo,
   avancarMes,
   fatiaDia,
   gradeMes,
@@ -187,9 +188,50 @@ describe('calendário: tela', () => {
     // Dia 15 do mês atual: 4 de orçamento + 1 de revisão = 5 (3 visíveis + "+2").
     expect(screen.getByText('5 lembretes')).toBeTruthy();
     expect(screen.getByText('+2')).toBeTruthy();
-    // Legenda com os três tipos.
-    expect(screen.getByText('Orçamento')).toBeTruthy();
-    expect(screen.getByText('Pneus')).toBeTruthy();
-    expect(screen.getByText('Revisão')).toBeTruthy();
+    // Legenda com os três tipos e a contagem do mês (inclui os 2 do "+2";
+    // soma 4 + 0 + 1 = 5 = contador do topo; zero aparece como (0)). v0.235.
+    expect(screen.getByText('Orçamento (4)')).toBeTruthy();
+    expect(screen.getByText('Pneus (0)')).toBeTruthy();
+    expect(screen.getByText('Revisão (1)')).toBeTruthy();
+  });
+
+  it('legenda acompanha o mês exibido', () => {
+    const hoje = new Date();
+    const p = (n: number): string => String(n).padStart(2, '0');
+    const prox = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
+    const diaProx = `${prox.getFullYear()}-${p(prox.getMonth() + 1)}-10`;
+    const diaAtual = `${hoje.getFullYear()}-${p(hoje.getMonth() + 1)}-12`;
+    localStorage.setItem(
+      'flyer_historico_v1',
+      JSON.stringify([
+        { id: 'f1', criadoEm: '01/01/2026 10:00:00', contato: 'TESTE', lembreteEm: `${diaProx}T09:00` },
+        { id: 'f2', criadoEm: '01/01/2026 10:00:00', contato: 'TESTE', lembreteEm: `${diaProx}T10:00` },
+      ]),
+    );
+    localStorage.setItem(
+      'revisoes_historico_v1',
+      JSON.stringify([
+        { id: 'r1', criadoEm: '01/01/2026 10:00:00', chassi: 'CHASSI', lembreteEm: `${diaAtual}T08:00` },
+      ]),
+    );
+    render(React.createElement(CalendarioApp));
+    expect(screen.getByText('1 lembrete')).toBeTruthy();
+    expect(screen.getByText('Pneus (0)')).toBeTruthy();
+    expect(screen.getByText('Revisão (1)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    expect(screen.getByText('2 lembretes')).toBeTruthy();
+    expect(screen.getByText('Orçamento (0)')).toBeTruthy();
+    expect(screen.getByText('Pneus (2)')).toBeTruthy();
+    expect(screen.getByText('Revisão (0)')).toBeTruthy();
+  });
+});
+
+describe('calendário: contagem por tipo', () => {
+  it('conta todos os dias do mês agrupado (soma = total)', () => {
+    const l = (tipo: 'orcamento' | 'pneus' | 'revisao', dia: number, id: string) =>
+      ({ tipo, dia, mes: 11, ano: 2026, id }) as unknown as Parameters<typeof agruparPorDia>[0][number];
+    const lista = [l('revisao', 3, 'a'), l('revisao', 3, 'b'), l('revisao', 3, 'c'), l('revisao', 3, 'd'), l('orcamento', 9, 'e')];
+    const porDia = agruparPorDia(lista, 2026, 11);
+    expect(contarPorTipo(porDia)).toEqual({ orcamento: 1, pneus: 0, revisao: 4 });
   });
 });

@@ -250,7 +250,7 @@ describe('CLAUDE — relação com o manual e com o histórico', () => {
       ]),
     );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir orçamento' }));
     // lista A preenchida, sem campo B, documento na tela
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe(
@@ -314,7 +314,7 @@ describe('CLAUDE — telefone espelhado e borracha só na lista', () => {
       ]),
     );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir orçamento' }));
     // Reabre com o texto expandido (nada muda).
     expect(screen.getByText('HIGIENIZAÇÃO DO AR CONDICIONADO')).toBeTruthy();
@@ -327,7 +327,7 @@ describe('CLAUDE — telefone espelhado e borracha só na lista', () => {
     expect(salvos[0].naoRealizados).toEqual([5]);
     expect(salvos[0].totalGeral).toBeCloseTo(247.68, 2);
     // Ver itens mostra a linha expandida com o valor.
-    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Ver itens do orçamento' }));
     expect(document.querySelector('[data-janela-itens="1"]')?.textContent).toContain('HIGIENIZAÇÃO DO AR CONDICIONADO');
     expect(document.querySelector('[data-janela-itens="1"]')?.textContent).toContain('247,68');

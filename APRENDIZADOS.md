@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.235.0](#v23500) — 2026-12-01 — Revisões mais enxuta, contagem na legenda do Calendário, Histórico no CLAUDE (v0.235.0)
 - [v0.234.0](#v23400) — 2026-12-01 — Revisões: nome na largura certa, modelo mais largo, PRÓXIMA REVISÃO em 1 linha (v0.234.0)
 - [v0.233.0](#v23300) — 2026-12-01 — Revisões: nome do cliente visível, hora do lembrete no tooltip, card HSV (v0.233.0)
 - [v0.232.0](#v23200) — 2026-12-01 — Peças na Revisão dentro do RESUMO LÍQUIDO + parcelas 6x em versão nova (v0.232.0)
@@ -392,6 +393,36 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23500"></a>
+## 2026-12-01 — Revisões mais enxuta, contagem na legenda do Calendário, Histórico no CLAUDE (v0.235.0)
+
+**Causa:** 5 pedidos do usuário: (1) tirar "· último N" do RITMO MÉDIO e baixar os cartões; (2)
+play do HSV na altura do "Adicionar à lista"; (3) contagem por tipo na legenda do Calendário;
+(4) coluna esquerda de Revisões mais estreita, largura para a tabela; (5) Histórico no CLAUDE.
+**Feito:** (1) `RevisoesApp.tsx`: removido o "· último" (o cálculo `ultimoKmPorDia` continua no
+parser, só não aparece); cartões `flex flex-col justify-center` → 91 → 76px de altura, os sem
+linha extra ficam centrados. (2) play `py-5` (68px) → `h-11` (44px = Adicionar: `py-3` +
+`text-sm` 20px). (4) **premissa conferida:** quem prendia a coluna em 574px era o VALOR
+"112,2 km/dia" (115px), não a linha pequena (que já quebrava em 2 linhas sem alargar). Para
+estreitar sem fonte menor: cartões `xl:grid-cols-[repeat(4,minmax(min-content,1fr))]` + valor
+`whitespace-nowrap` — cada cartão no mínimo na largura do PRÓPRIO valor, em vez de 4 partes
+iguais pelo maior. Varredura no Chrome (coluna de 600 a 470px, de 2 em 2, com "PASSAGENS
+(ÚLTIMAS 3 DE 12)"): mínimo **550** sem vazar, títulos e "21.883 km em 195 dias" em 1 linha →
+grade `minmax(552px,1fr)_1034px`, tabela 980 (nome 204→**210**, modelo 200→**216**: HILUX/YARIS
+inteiros). Inter é embutida (@fontsource) → medidas valem no Windows. (3) `calendario.ts`:
+`contarPorTipo(porDia)` (puro) sobre o MESMO agrupamento do mês que dá o total do topo → inclui
+o "+N" e a soma bate por construção. (5) `src/components/BotaoHistorico.tsx` (ícone, estilo e
+`onAbrirHistorico` do App — não depende de estado do SISTEMA); SISTEMA e CLAUDE usam o mesmo.
+**Gotchas:** (a) 2 botões "Histórico" → 17 consultas `getByRole` nos testes viraram
+`getAllByRole(...)[0]` (ambos abrem o mesmo). (b) semear registros de revisão incompletos (sem
+`telefone` etc.) derruba a aba Revisões e a página fica em branco (`.trim` de undefined) —
+massa de captura precisa do formato completo; registro gravado pelo app sempre tem os campos.
+**Validação:** capturas 1280 (barra simulada)/1366/1920 de Revisões: sem rolagem horizontal,
+cartões numa linha (76px), play = Adicionar = 44px; calendário dez/2026 com massa fictícia
+"28 LEMBRETES" = ORÇAMENTO (1) + PNEUS (0) + REVISÃO (27) com "+3", jan/2027 = 0/0/1; cabeçalho
+CLAUDE alinhado (centros iguais). Testes novos: legenda e troca de mês, `contarPorTipo`,
+Histórico no CLAUDE (posição, igual ao do SISTEMA, abre o histórico), ritmo/play/cartões.
 
 <a id="v23400"></a>
 ## 2026-12-01 — Revisões: nome na largura certa, modelo mais largo, PRÓXIMA REVISÃO em 1 linha (v0.234.0)

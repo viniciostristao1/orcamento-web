@@ -19,6 +19,7 @@
   usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 01/12/2026 (v0.235.0) — Revisões: ritmo sem "último", cartões mais baixos, play na altura do Adicionar, coluna esquerda mais estreita; Calendário com contagem na legenda; Histórico no CLAUDE.
 - 01/12/2026 (v0.234.0) — Revisões: nome do cliente na largura pedida (~18–19 letras), modelo mais largo, cartões da PRÓXIMA REVISÃO numa linha, PASSAGENS abaixo, HSV 1 linha mais baixo.
 - 01/12/2026 (v0.233.0) — Nome do cliente muito cortado na lista de Revisões ("CLECIO L…"): coluna de 118px → 280px; hora do lembrete saiu de Ações; card renomeado para HSV.
 - 01/12/2026 (v0.231.0) — Voto V/P/X no modo CLAUDE criava cópia em vez de marcar o original (agora marca o registro da tela). Tabela de Revisões rolava em 1280–1920 (agora largura fixa de 854px).

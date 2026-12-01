@@ -119,18 +119,18 @@ describe('lista de previsões em tabela densa', () => {
       }
     }
     expect(grade).not.toBeNull();
-    // v0.234: coluna direita 1012px = tabela FIXA de 958px + bordas do card
+    // v0.235: coluna direita 1034px = tabela FIXA de 980px + bordas do card
     // (cabe em 1280 com barra de rolagem); a esquerda (HSV) fica com o resto,
-    // mínimo 574px (4 cartões da PRÓXIMA REVISÃO numa linha).
-    expect(grade!.className).toContain('xl:grid-cols-[minmax(574px,1fr)_1012px]');
+    // mínimo 552px (4 cartões da PRÓXIMA REVISÃO numa linha, medido 550).
+    expect(grade!.className).toContain('xl:grid-cols-[minmax(552px,1fr)_1034px]');
     expect(tabela.className).toContain('table-fixed');
-    expect(tabela.className).toContain('xl:w-[958px]');
+    expect(tabela.className).toContain('xl:w-[980px]');
     // Largura de cada coluna no xl (a classe xl: vence a do lg quando existe).
     const larguraXl = (c: Element) =>
       Number((/xl:w-\[(\d+)px\]/.exec(c.className) ?? /w-\[(\d+)px\]/.exec(c.className))?.[1]);
     const larguras = [...tabela.querySelectorAll('col')].map(larguraXl);
-    expect(larguras).toEqual([32, 204, 200, 180, 166, 176]);
-    expect(larguras.reduce((a, b) => a + b, 0)).toBe(958);
+    expect(larguras).toEqual([32, 210, 216, 180, 166, 176]);
+    expect(larguras.reduce((a, b) => a + b, 0)).toBe(980);
     // Nome e modelo podem abreviar (reticências) com o texto inteiro no title.
     const nome = screen.getByLabelText('Nome do cliente 9BRBD48E8R2345678') as HTMLInputElement;
     expect(nome.className).toContain('text-ellipsis');
@@ -193,7 +193,20 @@ describe('lista de previsões em tabela densa', () => {
     const km = screen.getByText('KM alvo').parentElement as HTMLElement;
     const grade = km.parentElement as HTMLElement;
     expect(grade.className).toContain('grid-cols-2');
-    expect(grade.className).toContain('xl:grid-cols-4');
+    // v0.235: cada cartão no mínimo na largura do próprio valor (sem quebrar).
+    expect(grade.className).toContain('xl:grid-cols-[repeat(4,minmax(min-content,1fr))]');
+    for (const c of grade.children) {
+      expect((c as HTMLElement).className).toContain('justify-center');
+      expect((c.querySelector('.titulo-tema') as HTMLElement).className).toContain('whitespace-nowrap');
+    }
+    // v0.235: ritmo sem o "· último N"; só "N km em N dias".
+    const ritmo = screen.getByText('Ritmo médio').parentElement as HTMLElement;
+    expect(ritmo.textContent).toMatch(/km em \d+ dias$/);
+    expect(ritmo.textContent).not.toContain('último');
+    // v0.235: play do HSV com a mesma altura do "Adicionar à lista" (44px).
+    const play = screen.getByRole('button', { name: 'Processar revisões' });
+    expect(play.className).toContain('h-11');
+    expect(play.className).not.toContain('py-5');
     expect(grade.children).toHaveLength(4);
     expect((km.querySelector('.titulo-tema') as HTMLElement).className).toContain('xl:text-lg');
     // PASSAGENS continua com copiar e recolher.

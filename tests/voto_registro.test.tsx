@@ -61,7 +61,7 @@ describe('voto V/P/X marca o registro da tela (sem cópia)', () => {
     await espera();
     gerar('Pneu\tR$ 900,00');
     expect(hist()).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
     const abrir = screen.getAllByRole('button', { name: 'Abrir orçamento' });
     fireEvent.click(abrir[abrir.length - 1]); // o mais antigo (Filtro)
     votar('Marcar como parcial');
@@ -110,5 +110,24 @@ describe('posição dos campos da revisão no CLAUDE', () => {
     // Revisão aprovada vem antes do Desconto na fileira (lugar da antiga Peças).
     const ordem = campo('Revisão aprovada (R$)').compareDocumentPosition(campo('Desconto em Peças (%)'));
     expect(ordem & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+// v0.235: botão Histórico também no cabeçalho do CLAUDE (mesmo componente e
+// mesma ação do SISTEMA), ao lado dos botões roxos.
+describe('botão Histórico no CLAUDE', () => {
+  it('fica ao lado dos roxos, igual ao do SISTEMA, e abre o histórico', () => {
+    render(<App />);
+    const [doClaude, doSistema] = screen.getAllByRole('button', { name: 'Histórico' });
+    // "Novo orçamento manual" existe em mais lugares; o do CLAUDE é o roxo.
+    const manual = screen.getAllByRole('button', { name: 'Novo orçamento manual' }).find((b) => b.className.includes('bg-violet-600'))!;
+    expect(manual.parentElement).toBe(doClaude.parentElement);
+    expect(manual.nextElementSibling).toBe(doClaude);
+    expect(doClaude.title).toBe('Histórico');
+    expect(doClaude.className).toBe(doSistema.className);
+    expect(doClaude.innerHTML).toBe(doSistema.innerHTML);
+    gerar('Filtro\tR$ 50,00');
+    fireEvent.click(doClaude);
+    expect(screen.getAllByRole('button', { name: 'Abrir orçamento' }).length).toBeGreaterThan(0);
   });
 });

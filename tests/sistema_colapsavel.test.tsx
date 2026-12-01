@@ -30,7 +30,7 @@ describe('ORÇAMENTO DO SISTEMA minimizável', () => {
     expect(screen.queryByPlaceholderText(NUMERO)).toBeNull();
     expect(screen.queryByPlaceholderText('Ex.: 24/09/2026')).toBeNull();
     expect(screen.queryByText('Usar no orçamento manual')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Histórico' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Histórico' })).toHaveLength(2); // CLAUDE + SISTEMA (v0.235)
     expect(screen.getByRole('button', { name: 'Limpar extração' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Novo arquivo' })).toBeTruthy();
     // Expandir mostra tudo de novo.

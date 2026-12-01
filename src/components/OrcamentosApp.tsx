@@ -7,6 +7,7 @@ import QuoteTable, { type AprovacaoVoto } from './QuoteTable';
 import { FilePlus, Percent, Eraser, Plus } from 'lucide-react';
 import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
+import BotaoHistorico from './BotaoHistorico';
 import MenuDados from './MenuDados';
 import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
@@ -714,6 +715,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   >
                     <FilePlus size={18} />
                   </button>
+                  {/* v0.235: mesmo botão/ação do Histórico do SISTEMA. */}
+                  <BotaoHistorico onClick={onAbrirHistorico} />
                   <ClearButton
                     onClick={() => {
                       // Zera revisão, peças e ajuste; desconto, parcelas, placa,

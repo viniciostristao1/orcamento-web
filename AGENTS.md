@@ -37,7 +37,7 @@ original é contrato).
 | **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (7 layouts) → PNG |
 | **Dados** | `src/dados/` | Tabelas e notas de apoio em sub-abas (peças, O.S's…), com busca |
 | **Revisões** | `src/revisoes/` | Passagens do HSV (portal Toyota; coluna esquerda: **HSV → PRÓXIMA REVISÃO → PASSAGENS**) → projeção da próxima revisão (10 mil km / 12 meses) + lista com lembrete e WhatsApp |
-| **Calendário** | `src/calendario/` | Grade do mês com os lembretes dos 3 históricos (só leitura, v0.199) |
+| **Calendário** | `src/calendario/` | Grade do mês com os lembretes dos 3 históricos (só leitura, v0.199); legenda com a contagem do mês por tipo (v0.235) |
 
 Lista das abas = `ABAS` em `src/App.tsx` (rótulos renomeáveis com duplo clique, `rotulos_v1`).
 
@@ -45,7 +45,7 @@ Header: logo, selo `vX.Y.Z`, notas gerais, sino de lembretes, cadeado (senha loc
 engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as sub-abas de Dados).
 
 **Layout atual da aba Orçamentos** (v0.220–0.225): grade `170px | centro | 386px` no desktop.
-Centro: **CLAUDE** no topo (lista colada; WhatsApp do cliente; Revisão aprovada + Desconto +
+Centro: **CLAUDE** no topo (cabeçalho: + e novo manual roxos, **Histórico** — `BotaoHistorico`, o mesmo do SISTEMA, v0.235 —, borracha; lista colada; WhatsApp do cliente; Revisão aprovada + Desconto +
 Parcelas na mesma fileira) e **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
 (1º item; recalcula na hora — `trocarPecasDaRevisao`, v0.232). Direita: fileira de botões + **prévia** do
 documento (escala 0,43; o documento interno é travado em **896px** para o PNG não mudar).

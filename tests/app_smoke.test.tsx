@@ -82,7 +82,7 @@ describe('App — smoke test (render + processar)', () => {
     expect(screen.getByText('Desconto em Peças (%)')).toBeTruthy();
     expect(screen.getByText('Parcelas')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Gerar orçamento' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Histórico' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Histórico' })).toHaveLength(2); // CLAUDE + SISTEMA (v0.235)
   });
 
   it('ao processar, mostra o resumo com os valores calculados', () => {
@@ -315,7 +315,7 @@ describe('App — smoke test (render + processar)', () => {
     );
     try {
       render(<App />);
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       fireEvent.click(screen.getByRole('button', { name: 'Abrir orçamento' }));
       const voltar = screen.getByRole('button', { name: 'Voltar à versão original' }) as HTMLButtonElement;
       expect(voltar.disabled).toBe(true);
@@ -579,7 +579,7 @@ describe('App — smoke test (render + processar)', () => {
       expect(salvos[0].telefone).toBe('51 99999-9999');
       expect(salvos[0].nome).toBe('JOAO');
 
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       // telefone aparece no cartão + botão habilitado abre a conversa (sem texto)
       expect(screen.getByText('51 99999-9999')).toBeTruthy();
       // nome no cartão do histórico, mas FORA do documento (sem "Cliente:" no PNG)
@@ -611,7 +611,7 @@ describe('App — smoke test (render + processar)', () => {
     localStorage.removeItem('orcamentos_historico_v1');
     render(<App />);
     colarEProcessar();
-    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
     const botao = screen.getByRole('button', { name: 'Chamar no WhatsApp' });
     expect((botao as HTMLButtonElement).disabled).toBe(true);
   });
@@ -828,7 +828,7 @@ describe('App — smoke test (render + processar)', () => {
     fireEvent.click(screen.getAllByRole('checkbox')[0]); // desmarca o item 1
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como aprovado' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
     fireEvent.click(screen.getByRole('button', { name: /^Parcial \(1\)$/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Ver itens do orçamento' }));
 
@@ -1624,7 +1624,7 @@ describe('App — smoke test (render + processar)', () => {
       JSON.stringify([registro('9', 'ABC1D23', '01/08/2026 09:00:00')]),
     );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir orçamento' }));
 
     expect(screen.getByText('01/08/2026 09:00:00')).toBeTruthy();
@@ -2423,7 +2423,7 @@ describe('App — smoke test (render + processar)', () => {
       expect(JSON.parse(localStorage.getItem('orcamentos_historico_v1') ?? '[]')[0].aprovacao).toBe('aprovado');
 
       // relatório lista com Sim e copia em TAB
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       fireEvent.click(screen.getByRole('button', { name: 'Relatório para Excel' }));
       expect(document.querySelector('[data-janela-relatorio="1"]')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Copiar para Excel' }));
@@ -2457,7 +2457,7 @@ describe('App — smoke test (render + processar)', () => {
       expect(salvos[0].aprovacao).toBe('naoAprovado');
       expect(salvos[0].naoRealizados).toEqual([1, 2, 3]);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       fireEvent.click(screen.getByRole('button', { name: /Não Aprovados \(1\)/i }));
       expect(screen.getByText(/3 não aprovado\(s\)/)).toBeTruthy();
     } finally {
@@ -2480,7 +2480,7 @@ describe('App — smoke test (render + processar)', () => {
       expect(salvos[0].aprovacao).toBe('aprovado');
       expect(salvos[0].naoRealizados).toEqual([]);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       expect(screen.getByRole('button', { name: /^Aprovados \(1\)$/i })).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Relatório para Excel' }));
       const corpo = document.querySelector('[data-janela-relatorio="1"] tbody')?.textContent ?? '';
@@ -2501,7 +2501,7 @@ describe('App — smoke test (render + processar)', () => {
       fireEvent.click(screen.getAllByRole('checkbox')[0]); // desmarca o item 1
       fireEvent.click(screen.getByRole('button', { name: 'Marcar como aprovado' }));
 
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       fireEvent.click(screen.getByRole('button', { name: /Parcial \(1\)/i }));
       expect(screen.getByText(/1 não aprovado\(s\)/)).toBeTruthy();
 
@@ -2525,7 +2525,7 @@ describe('App — smoke test (render + processar)', () => {
       expect(salvos).toHaveLength(1);
       expect(salvos[0].aprovacao).toBe('parcial');
 
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       expect(screen.getByRole('button', { name: /^Parcial \(1\)$/i })).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: /^Parcial \(1\)$/i }));
       expect(screen.queryByText(/Nenhum orçamento parcial/)).toBeNull();
@@ -2910,7 +2910,7 @@ describe('App — smoke test (render + processar)', () => {
       colarEProcessar();
       const criado = JSON.parse(localStorage.getItem('orcamentos_historico_v1') ?? '[]')[0].criadoEm;
 
-      fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
       fireEvent.click(screen.getByRole('button', { name: 'Abrir orçamento' }));
       fireEvent.change(screen.getByPlaceholderText('Ex.: 9BRKC3F33R8269071'), {
         target: { value: '9brkc3f33r8269071' },

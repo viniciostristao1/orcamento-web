@@ -5,6 +5,7 @@ import {
   DIAS_SEMANA,
   NOME_TIPO,
   agruparPorDia,
+  contarPorTipo,
   avancarMes,
   fatiaDia,
   gradeMes,
@@ -53,6 +54,8 @@ const CalendarioApp: React.FC = () => {
   const porDia = agruparPorDia(lembretes, referencia.ano, referencia.mes);
   const semanas = gradeMes(referencia.ano, referencia.mes);
   const total = [...porDia.values()].reduce((soma, itens) => soma + itens.length, 0);
+  // Legenda com a contagem do mês exibido (inclui os do "+N"; soma = total).
+  const porTipo = contarPorTipo(porDia);
 
   const irPara = (delta: 1 | -1): void =>
     setReferencia((r) => avancarMes(r.ano, r.mes, delta));
@@ -161,7 +164,7 @@ const CalendarioApp: React.FC = () => {
         {ORDEM_TIPOS.map((t) => (
           <span key={t} className="inline-flex items-center gap-1.5">
             <span className={`inline-block w-3 h-3 rounded-sm ${CLASSE_TIPO[t]}`} aria-hidden="true" />
-            {NOME_TIPO[t]}
+            {NOME_TIPO[t]} ({porTipo[t]})
           </span>
         ))}
       </div>

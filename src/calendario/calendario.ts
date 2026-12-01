@@ -126,6 +126,14 @@ export function agruparPorDia(
   return porDia;
 }
 
+/** Quantos lembretes de cada tipo há no mês já agrupado (todos os dias,
+ *  inclusive os escondidos pelo "+N"); a soma é o total do topo. */
+export function contarPorTipo(porDia: Map<number, LembreteCalendario[]>): Record<TipoCalendario, number> {
+  const contagem: Record<TipoCalendario, number> = { orcamento: 0, pneus: 0, revisao: 0 };
+  for (const itens of porDia.values()) for (const l of itens) contagem[l.tipo] += 1;
+  return contagem;
+}
+
 /** "0 lembretes" · "1 lembrete" · "N lembretes". */
 export function textoContador(n: number): string {
   return n === 1 ? '1 lembrete' : `${n} lembretes`;

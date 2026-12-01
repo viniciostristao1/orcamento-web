@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, ClipboardPaste, History, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, ClipboardPaste, Plus } from 'lucide-react';
 import NeonCard from '../components/NeonCard';
 import ClearButton from '../components/ClearButton';
+import BotaoHistorico from '../components/BotaoHistorico';
 import {
   ehLayoutComplementar,
   extrairCabecalho,
@@ -261,15 +262,7 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
             className="hidden"
             onChange={escolher}
           />
-          <button
-            type="button"
-            onClick={onAbrirHistorico}
-            aria-label="Histórico"
-            title="Histórico"
-            className="relative z-50 flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
-          >
-            <History size={18} />
-          </button>
+          <BotaoHistorico onClick={onAbrirHistorico} />
           <ClearButton onClick={limpar} label="Limpar extração" />
         </div>
       }

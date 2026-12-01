@@ -284,7 +284,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   return (
     <div className="ui-compacta pt-1 pb-16 text-slate-200">
       <div className="mx-auto space-y-6">
-        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(574px,1fr)_1012px] items-start">
+        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(552px,1fr)_1034px] items-start">
         <div className="min-w-0 space-y-6">
         <NeonCard
           title="HSV"
@@ -300,12 +300,13 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             onChange={(e) => setTexto(e.target.value)}
             aria-label="Texto das passagens do portal Toyota"
           />
+          {/* v0.235: mesma altura do "Adicionar à lista" (44px = h-11). */}
           <button
             onClick={processar}
             type="button"
             aria-label="Processar revisões"
             title="Processar revisões"
-            className="w-full mt-4 bg-blue-600 hover:bg-blue-500 text-white py-5 rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer"
+            className="w-full mt-4 h-11 bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer"
           >
             <Play size={28} fill="currentColor" />
           </button>
@@ -327,33 +328,36 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                 compact
               >
                 {/* v0.234: no xl os 4 cartões ficam numa linha (valor xl→lg e
-                    margem px-1 para caber; medido no Chrome, ver APRENDIZADOS). */}
-                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 xl:gap-1.5">
-                  <div className="px-2 xl:px-1 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                    margem px-1 para caber). v0.235: cada cartão tem no mínimo
+                    a largura do próprio valor (min-content + nowrap) em vez de
+                    4 partes iguais pelo maior — a coluna pode ser mais estreita.
+                    Conteúdo centrado na vertical: cartões da mesma altura sem
+                    sobra embaixo. */}
+                <div className="grid grid-cols-2 xl:grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 xl:gap-1.5">
+                  <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">KM alvo</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black text-slate-100">
+                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">
                       {formatarKmPtBr(projecao.kmAlvo)} km
                     </span>
                   </div>
-                  <div className="px-2 xl:px-1 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                  <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Data limite</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black text-slate-100">{projecao.dataLimite}</span>
+                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">{projecao.dataLimite}</span>
                   </div>
-                  <div className="px-2 xl:px-1 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                  <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Ritmo médio</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black text-slate-100">
+                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">
                       {projecao.kmPorDia !== null ? `${formatarKmPorDia(projecao.kmPorDia)} km/dia` : '—'}
                     </span>
                     {projecao.kmPorDia !== null && (
                       <span className="block text-[10px] font-bold text-slate-500">
                         {formatarKmPtBr(projecao.kmTotais)} km em {projecao.diasTotais} dias
-                        {projecao.ultimoKmPorDia !== null && ` · último ${formatarKmPorDia(projecao.ultimoKmPorDia)}`}
                       </span>
                     )}
                   </div>
-                  <div className="px-2 xl:px-1 py-2 bg-emerald-600/10 rounded-2xl border border-emerald-500/30 text-center">
+                  <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-emerald-600/10 rounded-2xl border border-emerald-500/30 text-center">
                     <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Previsão</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black text-emerald-400">{projecao.dataPrevista}</span>
+                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-emerald-400">{projecao.dataPrevista}</span>
                     <span className="block text-[10px] font-bold text-emerald-500">
                       {projecao.motivoPrevisao === 'ritmo' ? 'pelo ritmo' : 'pelo limite'}
                       {projecao.dataEstimadaPorRitmo && projecao.motivoPrevisao === 'limite'
@@ -661,17 +665,19 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             <div className="overflow-x-auto rounded-2xl border border-slate-800 xl:w-fit">
               {/* Largura FIXA (colunas medidas no Chrome, v0.233): sem vãos
                   entre colunas; a folga da tela vai para a coluna do HSV.
-                  Total 958px cabe em 1280 COM barra de rolagem vertical e
-                  deixa à esquerda 574px: os 4 cartões da PRÓXIMA REVISÃO
-                  numa linha com "112,2 km/dia" sem quebrar (558 quebrava)
-                  (v0.234). Nome 204px = mostra "CLAUDIO AIRTON GRI…" (184px
-                  medidos DENTRO do campo); o resto vai para o modelo (200px).
-                  No lg as colunas encolhem. */}
-              <table className="w-full xl:w-[958px] table-fixed border-collapse text-left">
+                  Total 980px cabe em 1280 COM barra de rolagem vertical e
+                  deixa à esquerda 552px: os 4 cartões da PRÓXIMA REVISÃO
+                  numa linha (v0.235: cada cartão na largura do próprio
+                  valor; varredura no Chrome deu mínimo 550 com "112,2
+                  km/dia" e "PASSAGENS (ÚLTIMAS 3 DE 12)" em 1 linha). Nome
+                  210px (≥ 204 = "CLAUDIO AIRTON GRI…", medido DENTRO do
+                  campo); modelo 216px (HILUX/YARIS inteiros). No lg as
+                  colunas encolhem. */}
+              <table className="w-full xl:w-[980px] table-fixed border-collapse text-left">
                 <colgroup>
                   <col className="w-[32px]" />
-                  <col className="w-[150px] xl:w-[204px]" />
-                  <col className="w-[158px] xl:w-[200px]" />
+                  <col className="w-[150px] xl:w-[210px]" />
+                  <col className="w-[158px] xl:w-[216px]" />
                   <col className="w-[180px]" />
                   <col className="w-[166px]" />
                   <col className="w-[176px]" />
