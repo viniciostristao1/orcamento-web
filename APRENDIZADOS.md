@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 - [v0.238.0](#v23800) — 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)
 - [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
@@ -397,6 +398,35 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24000"></a>
+## 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
+
+**Causa:** pedido do usuário: tirar o Desconto em Peças (%) do CLAUDE, pô-lo no RESUMO LÍQUIDO (direita
+da linha de Peças na Revisão) e só calcular DESC./VALOR LÍQUIDO ao clicar num play.
+**Feito (`OrcamentosApp.tsx`, `historico.ts`):** campo no RESUMO: grade `[minmax(0,1fr)_172px]` (Peças 308 /
+Desconto 172 CSS em 1280; alturas iguais, mesmo topo). CLAUDE: fileira de 3 (`212|164|88`).
+**Estado `descCalc`** = snapshot do que o play calculou (percentual + totais usados + DESC. + LÍQUIDO).
+Mostra "—" enquanto null; "desatualizado" é DERIVADO (percentual do campo ≠ snapshot, ou TOTAL PEÇAS/SERVIÇOS
+atuais ≠ snapshot) — não precisa de gancho em cada handler (peças, itens da prévia, revisão, %). Zera em geração
+nova, reabrir registro e novo manual; regerar o MESMO conteúdo (só-chassi) mantém. Valores esmaecidos mostram os
+números ANTIGOS do snapshot + "Desatualizado — recalcular (play)".
+**O play aplica o %** em `summary.descontoPercentual` e no registro da tela (`atualizarDescontoHistorico`:
+`desconto` + totais; base do `registroAbertoRef` também) — senão relatório/histórico/voto ficariam com o % antigo
+enquanto a tela mostrava o novo. Fórmula = `recalcularComSelecao` (a de sempre). Peças na Revisão segue gravando
+totais ao vivo no registro (como antes); só a EXIBIÇÃO de DESC./LÍQUIDO é gated.
+**Item 5 (rótulo "DESC. (N%)" × campo):** antes, o rótulo mostrava `summary.descontoPercentual` = % usado na
+ÚLTIMA GERAÇÃO e o campo era livre (mudar não fazia nada até regerar) → podiam diferir ("4%" × 5). Sem
+arredondamento: o número é impresso cru ("4.5%"). Agora o rótulo mostra o % do último cálculo e, se o campo
+difere, o card fica esmaecido/"recalcular". Achado: campo vazio = NaN (pendência).
+**Gotchas:** (a) o campo só existe com documento — testes que usavam o campo antes de gerar (parcelas_padrao) passaram
+a gerar primeiro. (b) `play` com campo vazio fica desabilitado.
+**Validação:** Chrome 1280 (barra)/1366/1920: sem rolagem horizontal; play 36px na tela (48 CSS) = GERAR; CLAUDE
+em 362/278/88 (1280). Capturas: traço, calculado, desatualizado. Testes: resumo_bruto (campo na linha de Peças,
+traço→play, stale, grava no registro, reabrir mantém %, vazio desabilita), voto_registro (3 campos), parcelas_padrao.
+**Largura da coluna central (só medida, não mudada):** a fileira do CLAUDE agora pede ~530 CSS (~398 reais) — antes
+533 reais. Mas a coluna também tem o SISTEMA (TELEFONE/NOME/CHASSI em 3 colunas; chassi de 17 letras largas pede
+~235 CSS por campo → ~520–580 reais), então a folga real é só de ~50–70px.
 
 <a id="v23900"></a>
 ## 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)

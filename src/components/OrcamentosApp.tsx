@@ -4,12 +4,12 @@ import { temTelefoneValido } from '../utils/telefone';
 import { QuoteSummary } from '../types';
 import NeonCard from './NeonCard';
 import QuoteTable, { type AprovacaoVoto } from './QuoteTable';
-import { FilePlus, Percent, Eraser, Plus } from 'lucide-react';
+import { FilePlus, Percent, Eraser, Plus, Play } from 'lucide-react';
 import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
 import BotaoHistorico from './BotaoHistorico';
 import MenuDados from './MenuDados';
-import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
+import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarDescontoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
 import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
 import { lerRascunho, salvarRascunho } from '../utils/rascunho';
@@ -64,6 +64,16 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   const listaRevisaoAntiga = useRef<string>(rascunho?.listaRevisao ?? '');
   const [ajustesManuais, setAjustesManuais] = useState<string>(() => rascunho?.ajustesManuais ?? "");
   const [desconto, setDesconto] = useState<number>(() => rascunho?.desconto ?? 5);
+  // v0.240: DESC. e VALOR LÍQUIDO só aparecem depois do play do RESUMO LÍQUIDO.
+  // Guarda o que foi calculado (percentual + totais usados); fica "desatualizado"
+  // quando o percentual do campo ou os totais de peças/serviços mudam depois.
+  const [descCalc, setDescCalc] = useState<{
+    percentual: number;
+    totalPecasGeral: number;
+    totalServicosGeral: number;
+    valorDescontoTotal: number;
+    valorLiquidoFinal: number;
+  } | null>(null);
   const [parcelas, setParcelas] = useState<number>(() => rascunho?.parcelas ?? 6);
   const [placa, setPlaca] = useState<string>(() => rascunho?.placa ?? "");
   const [telefone, setTelefone] = useState<string>(() => rascunho?.telefone ?? "");
@@ -256,6 +266,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       const salvos = atualizarConteudoHistorico(aberto.id, novo);
       registroAbertoRef.current = { ...aberto, base: { ...novo } };
       setSummary(result);
+      setDescCalc(null);
       setSelecionados(new Set(result.items.map((i) => i.id)));
       const fresca = previaComOriginal(construirPrevia(result.items, result.revisaoAprovada));
       setPrevia(fresca);
@@ -266,6 +277,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     }
 
     setSummary(result);
+    setDescCalc(null); // documento novo: desconto só depois do play
     setSelecionados(new Set(result.items.map((i) => i.id))); // começa com todos marcados
     // 1ª geração: a prévia interativa nasce das listas (original guardado p/ voltar).
     const fresca = previaComOriginal(construirPrevia(result.items, result.revisaoAprovada));
@@ -336,6 +348,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // (a do histórico), não a de agora — a prévia editada vale sobre ele.
     const comData = { ...result, currentTime: r.criadoEm };
     setSummary(aplicarPrevia(comData, aberta));
+    setDescCalc(null);
     // Restaura a marcação salva (registros da aba "Não Realizados"); linhas
     // excluídas na prévia ficam fora da marcação.
     const excluidos = new Set(aberta.itens.filter((i) => i.excluido).map((i) => i.id));
@@ -447,6 +460,38 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     const id = aberto?.id ?? idUltimoRef.current;
     if (id) atualizarPecasRevisaoHistorico(id, texto, totais);
     if (aberto) registroAbertoRef.current = { ...aberto, base: { ...aberto.base, revPecasInput: texto, ...totais } };
+  };
+
+  /**
+   * Play do RESUMO LÍQUIDO (v0.240): calcula DESC. e VALOR LÍQUIDO com o
+   * percentual do campo — mesma fórmula do gerar (`recalcularComSelecao`).
+   * O percentual passa a valer no resumo e no registro da tela (histórico,
+   * relatório e voto ficam coerentes com o que está na tela); itens, revisão,
+   * TOTAL e PNG não mudam.
+   */
+  const calcularDesconto = () => {
+    if (!summary || !Number.isFinite(desconto)) return;
+    const novo = { ...summary, descontoPercentual: desconto };
+    const calc = recalcularComSelecao(novo, selecionados);
+    setSummary(novo);
+    setDescCalc({
+      percentual: desconto,
+      totalPecasGeral: calc.totalPecasGeral,
+      totalServicosGeral: calc.totalServicosGeral,
+      valorDescontoTotal: calc.valorDescontoTotal,
+      valorLiquidoFinal: calc.valorLiquidoFinal,
+    });
+    const ret = retratoDoResumo(calc);
+    const totais = {
+      totalPecasGeral: ret.totalPecasGeral,
+      totalServicosGeral: ret.totalServicosGeral,
+      valorDescontoTotal: ret.valorDescontoTotal,
+      valorLiquidoFinal: ret.valorLiquidoFinal,
+    };
+    const aberto = registroAbertoRef.current;
+    const id = aberto?.id ?? idUltimoRef.current;
+    if (id) atualizarDescontoHistorico(id, desconto, totais);
+    if (aberto) registroAbertoRef.current = { ...aberto, base: { ...aberto.base, desconto, ...totais } };
   };
 
   /**
@@ -597,6 +642,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     setTelefone('');
     setAprovacao(null);
     setSummary(doc);
+    setDescCalc(null);
     setSelecionados(new Set([1]));
     setPrevia(fresca);
     // Registro próprio no histórico (sempre novo, mesmo vazio) + prévia.
@@ -659,6 +705,13 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   };
 
   const visivel = summary ? recalcularComSelecao(summary, selecionados) : null;
+  // Desconto calculado no play, mas peças/serviços ou o percentual mudaram depois.
+  const descDesatualizado =
+    descCalc !== null &&
+    visivel !== null &&
+    (descCalc.percentual !== desconto ||
+      descCalc.totalPecasGeral !== visivel.totalPecasGeral ||
+      descCalc.totalServicosGeral !== visivel.totalServicosGeral);
   // Resumo vivo do campo (conta, soma, inválidas) — parse puro, barato.
   const resumoA = parseListaItens(listaAdicional);
 
@@ -733,13 +786,13 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
               }
             >
               <div className="space-y-4">
-                {/* v0.236: WhatsApp + Revisão aprovada + Desconto + Parcelas numa
-                    fileira só (card mais baixo). WhatsApp com largura para 11
-                    dígitos — "(51) 99999-0000" pede 209px; Revisão "12.345,67" pede
-                    161px; Desconto e Parcelas na largura do rótulo (170/70px). Em tela
-                    pequena volta a 2 por linha. WhatsApp não sai no PNG; estado,
-                    cálculo e PNG iguais aos da v0.235. */}
-                <div className="grid grid-cols-2 md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_172px_88px] gap-2">
+                {/* v0.236: WhatsApp + Revisão aprovada + Parcelas numa fileira só
+                    (card mais baixo). WhatsApp com largura para 11 dígitos —
+                    "(51) 99999-0000" pede 209px; Revisão "12.345,67" pede 161px;
+                    Parcelas na largura do rótulo (70px → 88px). v0.240: o Desconto
+                    em Peças (%) foi para o RESUMO LÍQUIDO (era a 3ª coluna, 172px).
+                    Em tela pequena volta a 2 por linha. WhatsApp não sai no PNG. */}
+                <div className="grid grid-cols-2 md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_88px] gap-2">
                   <div className="space-y-1">
                     <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">WhatsApp do cliente</label>
                     <input
@@ -781,19 +834,6 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                       >
                         <Eraser size={16} />
                       </button>
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        aria-label="Desconto em Peças (%)"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 pr-10 text-xl font-black text-amber-500 focus:border-amber-500 outline-none"
-                        value={desconto}
-                        onChange={(e) => setDesconto(parseFloat(e.target.value))}
-                      />
-                      <Percent size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-700" />
                     </div>
                   </div>
                   <div className="space-y-1">
@@ -972,8 +1012,11 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                 <div className="space-y-2">
                   {/* v0.232: Peças na Revisão mora aqui (1º item do resumo);
                       editar recalcula os valores abaixo na hora (sem regerar). */}
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
+                  {/* v0.240: Peças na Revisão ocupa a linha; o Desconto em Peças (%) fica
+                      estreito à direita (172px = largura do rótulo). Só vale no play. */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_172px] gap-2">
+                  <div className="space-y-1 min-w-0">
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
                     <div className="relative">
                       <input
                         type="text"
@@ -1002,6 +1045,20 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                       </button>
                     </div>
                   </div>
+                  <div className="space-y-1">
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        aria-label="Desconto em Peças (%)"
+                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-amber-500 focus:border-amber-500 outline-none"
+                        value={desconto}
+                        onChange={(e) => setDesconto(parseFloat(e.target.value))}
+                      />
+                      <Percent size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-700" />
+                    </div>
+                  </div>
+                  </div>
                   {/* v0.237: números na fonte de CONTEÚDO do tema (sem serifa), com
                       algarismos alinhados e tabulares. A fonte de título (Fraunces nos
                       temas serifados) desenha dígitos old-style e a versão embutida não
@@ -1016,16 +1073,33 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                       <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalServicosGeral)}</span>
                     </div>
                   </div>
+                  {/* v0.240: DESC. e VALOR LÍQUIDO só depois do play (traço antes);
+                      esmaecidos + "recalcular" quando peças, itens, revisão ou o % mudam. */}
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-emerald-900/40 text-center">
-                      <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Desc. ({visivel.descontoPercentual}%)</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-emerald-400">- {formatCurrency(visivel.valorDescontoTotal)}</span>
+                    <div className={`px-3 py-2 bg-slate-950 rounded-2xl border border-emerald-900/40 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
+                      <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Desc. ({descCalc ? descCalc.percentual : Number.isFinite(desconto) ? desconto : '—'}%)</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-emerald-400">{descCalc ? `- ${formatCurrency(descCalc.valorDescontoTotal)}` : '—'}</span>
                     </div>
-                    <div className="px-3 py-2 bg-blue-600/10 rounded-2xl border border-blue-500/30 text-center">
+                    <div className={`px-3 py-2 bg-blue-600/10 rounded-2xl border border-blue-500/30 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
                       <span className="text-[10px] font-black text-blue-400 uppercase block mb-0.5 underline">Valor Líquido</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-blue-400">{formatCurrency(visivel.valorLiquidoFinal)}</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-blue-400">{descCalc ? formatCurrency(descCalc.valorLiquidoFinal) : '—'}</span>
                     </div>
                   </div>
+                  {descDesatualizado && (
+                    <p className="text-[11px] font-black uppercase tracking-widest text-amber-400 text-center">
+                      Desatualizado — recalcular (play)
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={calcularDesconto}
+                    disabled={!Number.isFinite(desconto)}
+                    aria-label="Calcular desconto"
+                    title={Number.isFinite(desconto) ? 'Calcular desconto e valor líquido' : 'Digite o percentual do desconto'}
+                    className={`w-full ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
+                  >
+                    <Play size={28} fill="currentColor" />
+                  </button>
                 </div>
               </NeonCard>
             )}

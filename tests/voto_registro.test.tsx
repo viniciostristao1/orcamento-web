@@ -103,13 +103,14 @@ describe('posição dos campos da revisão no CLAUDE', () => {
   const fileira = (rotulo: string) => campo(rotulo).closest('.grid') as HTMLElement;
   it('Revisão aprovada junto com Desconto e Parcelas; Peças fora do card CLAUDE', () => {
     render(<App />);
-    expect(fileira('Revisão aprovada (R$)').contains(campo('Desconto em Peças (%)'))).toBe(true);
+    // v0.240: o Desconto saiu da fileira (foi para o RESUMO LÍQUIDO).
+    expect(screen.queryByLabelText('Desconto em Peças (%)')).toBeNull();
     expect(fileira('Revisão aprovada (R$)').contains(screen.getByLabelText('Parcelas'))).toBe(true);
     expect(screen.queryByLabelText('Peças na Revisão (R$)')).toBeNull();
     gerar('Filtro\tR$ 50,00');
     expect(fileira('Telefone do cliente (WhatsApp)').contains(campo('Peças na Revisão (R$)'))).toBe(false);
-    // Revisão aprovada vem antes do Desconto na fileira (lugar da antiga Peças).
-    const ordem = campo('Revisão aprovada (R$)').compareDocumentPosition(campo('Desconto em Peças (%)'));
+    // Revisão aprovada vem antes das Parcelas na fileira.
+    const ordem = campo('Revisão aprovada (R$)').compareDocumentPosition(screen.getByLabelText('Parcelas'));
     expect(ordem & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
@@ -117,17 +118,17 @@ describe('posição dos campos da revisão no CLAUDE', () => {
 // v0.236: WhatsApp + Revisão aprovada + Desconto + Parcelas numa fileira só;
 // coluna do CLAUDE 18px mais estreita (direita 386 → 404, prévia na escala 0,45).
 describe('fileira única do CLAUDE e coluna da direita', () => {
-  it('os 4 campos na mesma fileira, nessa ordem, com rótulos e borracha', () => {
+  it('os 3 campos na mesma fileira, nessa ordem, com rótulos e borracha', () => {
     render(<App />);
     const fone = campo('Telefone do cliente (WhatsApp)');
     const linha = fone.closest('.grid') as HTMLElement;
-    const ordem = ['Telefone do cliente (WhatsApp)', 'Revisão aprovada (R$)', 'Desconto em Peças (%)', 'Parcelas'];
+    const ordem = ['Telefone do cliente (WhatsApp)', 'Revisão aprovada (R$)', 'Parcelas'];
     const campos = [...linha.querySelectorAll('input,select')].map((e) => e.getAttribute('aria-label'));
     expect(campos).toEqual(ordem);
     expect(linha.className).toContain('grid-cols-2');
-    expect(linha.className).toContain('md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_172px_88px]');
+    expect(linha.className).toContain('md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_88px]');
     expect([...linha.querySelectorAll('label')].map((l) => l.textContent)).toEqual([
-      'WhatsApp do cliente', 'Revisão aprovada', 'Desconto em Peças (%)', 'Parcelas',
+      'WhatsApp do cliente', 'Revisão aprovada', 'Parcelas',
     ]);
     linha.querySelectorAll('label').forEach((l) => expect(l.className).toContain('whitespace-nowrap'));
     expect(linha.contains(screen.getByRole('button', { name: 'Limpar Revisão aprovada' }))).toBe(true);

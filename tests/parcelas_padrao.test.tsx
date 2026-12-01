@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { RASCUNHO_KEY, lerRascunho, salvarRascunho } from '../src/utils/rascunho';
@@ -31,6 +31,10 @@ describe('parcelas voltam a 6x em versão nova', () => {
     rascunho({ versao: VERSAO });
     render(<App />);
     expect(parcelas()).toBe('10');
+    // v0.240: o campo de desconto mora no RESUMO (aparece depois de gerar); o 7 do rascunho vale.
+    fireEvent.change(screen.getByLabelText('Itens do adicional'), { target: { value: 'Filtro\tR$ 50,00' } });
+    fireEvent.change(screen.getByLabelText('Revisão aprovada (R$)'), { target: { value: '1000,00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
     expect((screen.getByLabelText('Desconto em Peças (%)') as HTMLInputElement).value).toBe('7');
   });
 

@@ -10,6 +10,8 @@
 
 - **Números na fonte serifada (Fraunces, old-style) fora dos cartões** — levantados na v0.237, aguardando decisão do usuário: título do mês no Calendário ("DEZEMBRO 2026"); títulos "PASSAGENS (ÚLTIMAS 3 DE N)" e "LISTA DE PREVISÕES (N)" em Revisões. Só aparecem nos temas serifados.
 
+- **Campo "Desconto em Peças (%)" vazio vira NaN** — `parseFloat('')` no `onChange`; se der GERAR ORÇAMENTO com ele vazio, o resumo sai com "NaN". O play do v0.240 fica desabilitado nesse caso, mas o GERAR não tem trava. Visto em 01/12/2026; não mexido (cálculo de dinheiro).
+
 ### Manutenção (podem esperar)
 - **Atualizar dependências menores** — `npm outdated` em 30/11/2026: lucide-react 1.48→1.84,
   vite 8.3→8.4, oxlint 1.85→1.95, tailwind 4.3.3→4.3.5, react 19.3.0→19.3.1 etc. Sem urgência.
@@ -21,6 +23,7 @@
   usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 01/12/2026 (v0.240.0) — Desconto em Peças (%) foi do CLAUDE para o RESUMO LÍQUIDO + play que calcula DESC. e VALOR LÍQUIDO.
 - 01/12/2026 (v0.239.0) — Prévia do orçamento de volta a 404px (a v0.238 a tinha aumentado para 457px); o centro ficou com a sobra do MENU DADOS.
 - 01/12/2026 (v0.238.0) — Play do Tire Flyer mais alto que o GERAR ORÇAMENTO (68 × 48px CSS) → mesma constante; MENU DADOS com espaço vazio à direita → 124px, largura para a prévia.
 - 01/12/2026 (v0.237.0) — Números dos cartões do RESUMO LÍQUIDO e da PRÓXIMA REVISÃO saíam com serifa e dígitos old-style (Fraunces) nos temas serifados.

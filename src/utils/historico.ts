@@ -279,6 +279,21 @@ export function atualizarPecasRevisaoHistorico(
 }
 
 /**
+ * Percentual de desconto aplicado pelo play do RESUMO LÍQUIDO (v0.240): grava o
+ * novo percentual no registro e os totais recalculados com ele (mesma fórmula do
+ * gerar). Itens, revisão, datas e voto não mudam.
+ */
+export function atualizarDescontoHistorico(
+  id: string,
+  desconto: number,
+  totais: Pick<OrcamentoSalvo, 'totalPecasGeral' | 'totalServicosGeral' | 'valorDescontoTotal' | 'valorLiquidoFinal'>,
+): OrcamentoSalvo[] {
+  const out = listarHistorico().map((r) => (r.id === id ? { ...r, desconto, ...totais } : r));
+  gravar(out);
+  return out;
+}
+
+/**
  * Voto V/P/X gravado NO registro que está na tela (v0.231): conteúdo
  * congelado da geração (lista, valores, desconto) — nada é recalculado a
  * partir dos campos atuais, então mexer num campo depois de gerar não cria

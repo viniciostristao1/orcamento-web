@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
+import { ALTURA_BOTAO_GERAR } from '../src/components/alturaBotoes';
 import { RASCUNHO_KEY } from '../src/utils/rascunho';
 import { ULTIMO_KEY } from '../src/utils/ultimoOrcamento';
 
@@ -16,6 +17,7 @@ afterEach(() => {
 });
 
 const campo = (nome: string) => screen.getByLabelText(nome) as HTMLInputElement;
+const calcular = () => fireEvent.click(screen.getByRole('button', { name: 'Calcular desconto' }));
 
 // Trava de desenho: PEÇAS NA REVISÃO alimenta só a margem interna
 // (RESUMO LÍQUIDO da tela). O PNG mostra o bruto: sem linha de peças,
@@ -71,14 +73,24 @@ describe('Peças na Revisão no RESUMO LÍQUIDO', () => {
     // colar formata e recalcula: peças 1000 → desconto 5% de 1000 = 50
     fireEvent.paste(pecas, { clipboardData: { getData: () => '1000' } });
     expect(pecas.value).toBe('1.000,00');
+    // v0.240: DESC. e VALOR LÍQUIDO só aparecem depois do play (traço antes).
+    expect(valor('Desc. (5%)')).toBe('—');
+    expect(valor('Valor Líquido')).toBe('—');
+    calcular();
     expect(valor('Desc. (5%)')).toBe('- 50,00');
     expect(valor('Valor Líquido')).toBe('1.838,52');
     const totalAntes = screen.getByText('Total:').closest('div')?.parentElement?.textContent;
     // gerar de novo com o mesmo valor dá o MESMO resumo (fórmula igual)
     fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
+    // mesmo conteúdo: nada mudou, o cálculo feito continua valendo (não fica desatualizado)
     expect(valor('Valor Líquido')).toBe('1.838,52');
-    // trocar para 200: desconto 10,00, líquido 1878,52; TOTAL do PNG igual
+    expect(screen.queryByText(/Desatualizado/)).toBeNull();
+    // trocar para 200: o registro recalcula na hora (desconto 10,00, líquido 1878,52);
+    // a tela mostra os valores antigos esmaecidos até o play (v0.240); TOTAL do PNG igual
     fireEvent.change(pecas, { target: { value: '200,00' } });
+    expect(valor('Valor Líquido')).toBe('1.838,52');
+    expect(screen.getByText('Desc. (5%)').parentElement!.getAttribute('data-desatualizado')).toBe('sim');
+    calcular();
     expect(valor('Desc. (5%)')).toBe('- 10,00');
     expect(valor('Valor Líquido')).toBe('1.878,52');
     expect(screen.getByText('Total:').closest('div')?.parentElement?.textContent).toBe(totalAntes);
@@ -90,6 +102,103 @@ describe('Peças na Revisão no RESUMO LÍQUIDO', () => {
     // borracha do campo zera as peças: sem desconto na revisão
     fireEvent.click(screen.getByRole('button', { name: 'Limpar Peças na Revisão' }));
     expect(pecas.value).toBe('');
+    calcular();
     expect(valor('Valor Líquido')).toBe('1.888,52');
+  });
+});
+
+// v0.240: Desconto em Peças (%) no RESUMO LÍQUIDO (ao lado de Peças na Revisão) + play.
+describe('Desconto em Peças e play no RESUMO LÍQUIDO', () => {
+  const histRegs = () => JSON.parse(localStorage.getItem('orcamentos_historico_v1') ?? '[]');
+  const gerarDoc = () => {
+    render(<App />);
+    fireEvent.change(campo('Itens do adicional'), { target: { value: 'Filtro\tR$ 50,00' } });
+    fireEvent.change(campo('Revisão aprovada (R$)'), { target: { value: '1000,00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
+  };
+  const valor = (rotulo: string) => screen.getByText(rotulo).parentElement!.querySelectorAll('span')[1].textContent;
+
+  it('campo na mesma linha de Peças (lado direito); sem documento não existe', () => {
+    render(<App />);
+    expect(screen.queryByLabelText('Desconto em Peças (%)')).toBeNull();
+    cleanup();
+    gerarDoc();
+    const desc = campo('Desconto em Peças (%)');
+    const pecas = campo('Peças na Revisão (R$)');
+    const linha = pecas.closest('.grid') as HTMLElement;
+    expect(linha.contains(desc)).toBe(true);
+    expect(linha.className).toContain('grid-cols-[minmax(0,1fr)_172px]');
+    expect(pecas.compareDocumentPosition(desc) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(desc.value).toBe('5');
+    // fora do CLAUDE
+    expect(desc.closest('[data-neon-box]')?.querySelector('h3')?.textContent).toBe('RESUMO LÍQUIDO');
+  });
+
+  it('play: traço antes; calcula só no clique; altura = botões de gerar; abaixo dos cartões', () => {
+    gerarDoc();
+    expect(valor('Desc. (5%)')).toBe('—');
+    expect(valor('Valor Líquido')).toBe('—');
+    // TOTAL PEÇAS e TOTAL SERVIÇOS ficam ao vivo (sem play)
+    const pecasInicial = valor('Total Peças');
+    expect(pecasInicial).not.toBe('—');
+    const play = screen.getByRole('button', { name: 'Calcular desconto' });
+    expect(play.className.split(' ')).toContain(ALTURA_BOTAO_GERAR);
+    const cartaoLiquido = screen.getByText('Valor Líquido').parentElement as HTMLElement;
+    expect(cartaoLiquido.compareDocumentPosition(play) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '400,00' } });
+    expect(valor('Total Peças')).toBe('400,00'); // ao vivo
+    expect(valor('Total Serviços')).toBe('650,00'); // ao vivo (1050 − 400)
+    expect(valor('Valor Líquido')).toBe('—'); // ainda sem play
+    fireEvent.click(play);
+    expect(valor('Desc. (5%)')).toBe('- 20,00');
+    expect(valor('Valor Líquido')).toBe('1.030,00'); // 1050 − 5% de 400
+    expect(histRegs()).toHaveLength(1);
+  });
+
+  it('mudar o percentual deixa desatualizado até o play; o play grava no registro (histórico)', () => {
+    gerarDoc();
+    fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '1000,00' } });
+    calcular();
+    const antes = valor('Valor Líquido');
+    expect(valor('Desc. (5%)')).toBe('- 50,00');
+    expect(screen.queryByText(/recalcular/i)).toBeNull();
+    fireEvent.change(campo('Desconto em Peças (%)'), { target: { value: '10' } });
+    expect(valor('Valor Líquido')).toBe(antes); // valores antigos, esmaecidos
+    expect(screen.getByText('Desc. (5%)').parentElement!.className).toContain('opacity-50');
+    expect(screen.getByText(/Desatualizado — recalcular/)).toBeTruthy();
+    expect(histRegs()[0].desconto).toBe(5); // ainda não aplicado
+    calcular();
+    expect(valor('Desc. (10%)')).toBe('- 100,00');
+    expect(screen.queryByText(/Desatualizado/)).toBeNull();
+    expect(histRegs()).toHaveLength(1); // sem cópia
+    expect(histRegs()[0].desconto).toBe(10);
+    expect(histRegs()[0].valorDescontoTotal).toBeCloseTo(100, 2);
+  });
+
+  it('percentual guardado como antes: rascunho, histórico e reabrir registro (traço até o play)', () => {
+    gerarDoc();
+    fireEvent.change(campo('Desconto em Peças (%)'), { target: { value: '7' } });
+    calcular();
+    expect(JSON.parse(localStorage.getItem(RASCUNHO_KEY) ?? '{}').desconto).toBe(7);
+    expect(histRegs()[0].desconto).toBe(7);
+    // reabrir o registro: mesmo percentual, DESC./LÍQUIDO voltam ao traço até o play
+    fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Abrir orçamento' })[0]);
+    expect(campo('Desconto em Peças (%)').value).toBe('7');
+    expect(valor('Valor Líquido')).toBe('—');
+    calcular();
+    expect(screen.getByText('Desc. (7%)')).toBeTruthy();
+    // registro antigo (sem mexer) mantém o percentual que tinha
+    expect(histRegs()).toHaveLength(1);
+    expect(histRegs()[0].desconto).toBe(7);
+  });
+
+  it('campo vazio: play desabilitado; botões de limpar do CLAUDE não mexem no desconto', () => {
+    gerarDoc();
+    fireEvent.change(campo('Desconto em Peças (%)'), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));
+    expect(campo('Desconto em Peças (%)').value).toBe('8');
+    fireEvent.change(campo('Desconto em Peças (%)'), { target: { value: '' } });
+    expect((screen.getByRole('button', { name: 'Calcular desconto' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

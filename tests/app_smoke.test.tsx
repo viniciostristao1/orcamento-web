@@ -79,7 +79,8 @@ describe('App — smoke test (render + processar)', () => {
     // os dois campos da lista com a mesma fonte (text-lg)
     const grandes = container.querySelectorAll('textarea.text-lg');
     expect(grandes.length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Desconto em Peças (%)')).toBeTruthy();
+    // v0.240: o desconto mora no RESUMO LÍQUIDO (só com documento), não no CLAUDE.
+    expect(screen.queryByText('Desconto em Peças (%)')).toBeNull();
     expect(screen.getByText('Parcelas')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Gerar orçamento' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Histórico' })).toHaveLength(2); // CLAUDE + SISTEMA (v0.235)
@@ -93,6 +94,9 @@ describe('App — smoke test (render + processar)', () => {
     // Resumo líquido (nos cartões) e a tabela de saída
     expect(screen.getByText('RESUMO LÍQUIDO')).toBeTruthy();
     expect(screen.getByText('Orçamento Adicional')).toBeTruthy();
+    // v0.240: valor líquido só depois do play do RESUMO LÍQUIDO
+    expect(screen.queryAllByText(/4\.345,87/)).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Calcular desconto' }));
     expect(screen.getAllByText(/4\.345,87/).length).toBeGreaterThan(0); // valor líquido
     expect(screen.getAllByText(/1\.000,00/).length).toBeGreaterThan(0); // total peças
     expect(screen.getAllByText(/3\.395,87/).length).toBeGreaterThan(0); // total serviços
@@ -1985,7 +1989,8 @@ describe('App — smoke test (render + processar)', () => {
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('Filtro\tR$ 10,00');
     expect((screen.getByLabelText('Telefone do cliente (WhatsApp)') as HTMLInputElement).value).toBe('51999999999');
     // desconto, parcelas, placa, telefone e nome ficam
-    expect(screen.getByDisplayValue('5')).toBeTruthy();
+    // (v0.240: o campo de desconto mora no RESUMO; o valor segue no rascunho)
+    expect(JSON.parse(localStorage.getItem(RASCUNHO_KEY) ?? '{}').desconto).toBe(5);
     expect(screen.getByDisplayValue('6x')).toBeTruthy();
     expect((screen.getByPlaceholderText('Ex.: ABC1D23') as HTMLInputElement).value).toBe('ABC1D23');
     expect((screen.getByPlaceholderText('Ex.: 51 99999-9999') as HTMLInputElement).value).toBe('51999999999');
