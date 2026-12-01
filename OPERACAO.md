@@ -73,7 +73,8 @@ Cópias locais (para voltar sem internet, em `/root/backups/`):
 - `Orcamento-v0.232.0.html` (baixada da Release v0.232.0 em 01/12/2026);
 - `Orcamento-v0.233.0.html` (baixada da Release v0.233.0 em 01/12/2026);
 - `Orcamento-v0.234.0.html` (baixada da Release v0.234.0 em 01/12/2026);
-- `Orcamento-v0.235.0.html` (baixada da Release v0.235.0 em 01/12/2026).
+- `Orcamento-v0.235.0.html` (baixada da Release v0.235.0 em 01/12/2026);
+- `Orcamento-v0.236.0.html` (baixada da Release v0.236.0 em 01/12/2026).
 Atualizar a cada Release: baixar o `Orcamento.html` da versão que sai de cena.
 
 ### 2a. Rápido — o usuário volta sozinho
@@ -133,6 +134,11 @@ ela regravar um registro, esses campos novos podem se perder.
 - Largura que um `<input>` PRECISA: `style.width='1px'`, pôr o valor e ler `scrollWidth` (inclui o
   padding). Coluna `auto` de grade com `<input type=number w-full>` não fica na largura do rótulo —
   o input tem mínimo próprio; usar largura fixa (v0.236).
+- Fonte nos temas: medir em **mais de um tema** (Dark/Meia-noite/Azul) — a fonte de título
+  (Fraunces) e a de conteúdo (Inter ou Plus Jakarta Sans) têm larguras diferentes. Para saber
+  se uma fonte embutida aceita `lining-nums`/`tabular-nums`, listar as features do .woff com
+  fontTools (`GSUB` → `lnum`/`tnum`); a Fraunces do @fontsource não tem (v0.237). Semear o tema
+  com `localStorage.orcamentos_tema_v1 = 'dark'`.
 
 ## 5. Amostras de clientes
 
