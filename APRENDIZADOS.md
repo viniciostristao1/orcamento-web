@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
 - [v0.235.0](#v23500) — 2026-12-01 — Revisões mais enxuta, contagem na legenda do Calendário, Histórico no CLAUDE (v0.235.0)
 - [v0.234.0](#v23400) — 2026-12-01 — Revisões: nome na largura certa, modelo mais largo, PRÓXIMA REVISÃO em 1 linha (v0.234.0)
 - [v0.233.0](#v23300) — 2026-12-01 — Revisões: nome do cliente visível, hora do lembrete no tooltip, card HSV (v0.233.0)
@@ -393,6 +394,38 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23600"></a>
+## 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
+
+**Causa:** 4 pedidos do usuário: (1) borracha do DADOS DA TABELA limpar também o CONTATO, sem
+tocar no histórico; (2) etiqueta do calendário sem "09:00 ·"; (3) WhatsApp + Revisão aprovada +
+Desconto + Parcelas numa fileira no CLAUDE; (4) coluna do CLAUDE um pouco mais estreita, largura
+para a direita.
+**Feito:** (1) `TireFlyerApp.handleClear` zera `contato`/`telefone` além do texto (nada de
+confirmação/desfazer — a borracha nunca teve); rótulo "Limpar tabela e contato"; histórico
+(`flyer_historico_v1`) não é lido nem gravado. (2) `CalendarioApp`: o texto da etiqueta é
+`l.rotulo`; o `title` continua "Tipo — hh:mm · nome". (3) uma grade só:
+`grid-cols-2 md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_172px_88px]`, rótulos
+`whitespace-nowrap`; o aviso "Telefone incompleto" saiu da célula (fica abaixo da fileira, senão
+quebraria em várias linhas na coluna estreita). Placeholder do WhatsApp "Cole o número: 51
+99999-9999" (precisava de ~360px) → "51 99999-9999" (188px). (4) grade `170 | 1fr | 386` →
+`170 | 1fr | 404`; pilha e holder da prévia 404px; escala da prévia 0,43 → **0,45** (896 × 0,45 =
+403) no QuoteTable e no `.preview-orcamento` do index.css (+ seletor de impressão
+`.xl\:w-\[404px\]`) — regras só da aba Orçamentos. O PNG não muda (documento travado em 896px;
+transform não afeta o nó exportado).
+**Medidas (CSS px, dentro do zoom 0,75, medidas no próprio campo):** "(51) 99999-0000" pede 209,
+"51 99999-0000" 193, "12.345,67" + borracha 161; rótulos: WhatsApp 156, Revisão 139, "DESCONTO EM
+PEÇAS (%)" **170** (quem prende a 3ª coluna), Parcelas 70. Mínimo da fileira 660 + 50 de padding
+do card = **710 CSS = ~533px reais** de coluna. Em 1280 com barra a coluna do CLAUDE ficou em
+**550px** (era 568) → sobram ~17px; o limite de redução total é ~35px.
+**Gotcha:** coluna `auto` com `<input type=number w-full>` não fica na largura do rótulo (o input
+tem largura mínima própria, deu 195px) — por isso Desconto/Parcelas têm largura fixa.
+**Validação:** Chrome headless 1280 (barra simulada)/1366/1920: sem rolagem horizontal, os 4
+campos na mesma altura, card CLAUDE 609 → **515** CSS px, ITENS DO ADICIONAL 683/820/885px; prévia
+403px. Tire Flyer: depois de processar e limpar, os 3 campos vazios e o histórico idêntico
+(mesma string). Calendário: 25 etiquetas, nenhuma com hora no texto. Testes novos:
+`flyer_limpar.test.tsx`, etiqueta sem hora, fileira única/404px.
 
 <a id="v23500"></a>
 ## 2026-12-01 — Revisões mais enxuta, contagem na legenda do Calendário, Histórico no CLAUDE (v0.235.0)

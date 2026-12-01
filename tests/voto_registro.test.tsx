@@ -113,6 +113,40 @@ describe('posição dos campos da revisão no CLAUDE', () => {
   });
 });
 
+// v0.236: WhatsApp + Revisão aprovada + Desconto + Parcelas numa fileira só;
+// coluna do CLAUDE 18px mais estreita (direita 386 → 404, prévia na escala 0,45).
+describe('fileira única do CLAUDE e coluna da direita', () => {
+  it('os 4 campos na mesma fileira, nessa ordem, com rótulos e borracha', () => {
+    render(<App />);
+    const fone = campo('Telefone do cliente (WhatsApp)');
+    const linha = fone.closest('.grid') as HTMLElement;
+    const ordem = ['Telefone do cliente (WhatsApp)', 'Revisão aprovada (R$)', 'Desconto em Peças (%)', 'Parcelas'];
+    const campos = [...linha.querySelectorAll('input,select')].map((e) => e.getAttribute('aria-label'));
+    expect(campos).toEqual(ordem);
+    expect(linha.className).toContain('grid-cols-2');
+    expect(linha.className).toContain('md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_172px_88px]');
+    expect([...linha.querySelectorAll('label')].map((l) => l.textContent)).toEqual([
+      'WhatsApp do cliente', 'Revisão aprovada', 'Desconto em Peças (%)', 'Parcelas',
+    ]);
+    linha.querySelectorAll('label').forEach((l) => expect(l.className).toContain('whitespace-nowrap'));
+    expect(linha.contains(screen.getByRole('button', { name: 'Limpar Revisão aprovada' }))).toBe(true);
+    expect(fone.placeholder).toBe('51 99999-9999');
+    // aviso de telefone incompleto continua aparecendo (fora da fileira)
+    fireEvent.change(fone, { target: { value: '5199' } });
+    const aviso = screen.getByText(/Telefone incompleto/);
+    expect(linha.contains(aviso)).toBe(false);
+  });
+
+  it('grade com a coluna da direita em 404px', () => {
+    render(<App />);
+    const grade = document.querySelector('#grade-orcamentos') as HTMLElement;
+    expect(grade.className).toContain('xl:grid-cols-[170px_minmax(0,1fr)_404px]');
+    gerar('Filtro\tR$ 50,00');
+    const holder = document.querySelector('.preview-orcamento-holder') as HTMLElement;
+    expect(holder.className).toContain('xl:w-[404px]');
+  });
+});
+
 // v0.235: botão Histórico também no cabeçalho do CLAUDE (mesmo componente e
 // mesma ação do SISTEMA), ao lado dos botões roxos.
 describe('botão Histórico no CLAUDE', () => {

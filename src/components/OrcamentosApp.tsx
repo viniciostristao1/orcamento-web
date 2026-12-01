@@ -674,7 +674,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
 
   return (
     <>
-      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[170px_minmax(0,1fr)_386px] gap-8">
+      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[170px_minmax(0,1fr)_404px] gap-8">
           {/* MENU DADOS: lateral esquerda, fixo no topo ao rolar. */}
           <aside className="min-w-0 xl:sticky xl:top-24 self-start print:hidden ui-compacta">
             <MenuDados onIr={onIrParaSubAba} onBuscar={onBuscarNosDados} />
@@ -732,36 +732,28 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
               }
             >
               <div className="space-y-4">
-                {/* WhatsApp sozinho na fileira (v0.232: Peças na Revisão foi para o
-                    RESUMO LÍQUIDO); não sai no PNG. A borracha do card limpa só a
-                    lista — telefone e revisão ficam. */}
-                <div className="grid grid-cols-1 gap-2">
+                {/* v0.236: WhatsApp + Revisão aprovada + Desconto + Parcelas numa
+                    fileira só (card mais baixo). WhatsApp com largura para 11
+                    dígitos — "(51) 99999-0000" pede 209px; Revisão "12.345,67" pede
+                    161px; Desconto e Parcelas na largura do rótulo (170/70px). Em tela
+                    pequena volta a 2 por linha. WhatsApp não sai no PNG; estado,
+                    cálculo e PNG iguais aos da v0.235. */}
+                <div className="grid grid-cols-2 md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_172px_88px] gap-2">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">WhatsApp do cliente</label>
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">WhatsApp do cliente</label>
                     <input
                       type="tel"
                       inputMode="numeric"
                       value={telefone}
                       onChange={(e) => setTelefone(e.target.value)}
-                      placeholder="Cole o número: 51 99999-9999"
+                      placeholder="51 99999-9999"
                       maxLength={20}
                       aria-label="Telefone do cliente (WhatsApp)"
                       className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 text-xl font-black text-white focus:border-emerald-500 outline-none"
                     />
-                    {telefone.trim() !== '' && !temTelefoneValido(telefone) && (
-                      <p className="text-sm font-bold text-red-400">
-                        Telefone incompleto — use DDD + número (ex.: 51 99999-9999).
-                      </p>
-                    )}
                   </div>
-                </div>
-                {/* Revisão aprovada + Desconto em Peças + Parcelas (3 colunas
-                    no desktop, empilha no celular). v0.231: Revisão aprovada
-                    trocou de lugar com Peças na Revisão (que foi para o lado
-                    do WhatsApp); estado, cálculo e PNG iguais aos da v0.230. */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Revisão aprovada</label>
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Revisão aprovada</label>
                     <div className="relative">
                       <input
                         type="text"
@@ -791,7 +783,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
                     <div className="relative">
                       <input
                         type="number"
@@ -804,12 +796,17 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Parcelas</label>
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Parcelas</label>
                     <select aria-label="Parcelas" className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 text-xl font-black text-white focus:border-blue-500 outline-none appearance-none" value={parcelas} onChange={(e) => setParcelas(parseInt(e.target.value))}>
                       {[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => <option key={n} value={n} className="bg-slate-900">{n}x</option>)}
                     </select>
                   </div>
                 </div>
+                {telefone.trim() !== '' && !temTelefoneValido(telefone) && (
+                  <p className="-mt-2 text-sm font-bold text-red-400">
+                    Telefone incompleto — use DDD + número (ex.: 51 99999-9999).
+                  </p>
+                )}
                 <div className="space-y-1">
                   <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Itens do adicional (nº ⇥ descrição ⇥ valor)</label>
                   <textarea
@@ -888,8 +885,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
 
           {/* Coluna da direita: pilha com largura única. */}
           <div className="min-w-0">
-            {/* Pilha com largura única (prévia = AJUSTES = RESUMO). */}
-            <div className="flex flex-col gap-4 min-w-0 xl:w-[386px]">
+            {/* Pilha com largura única (prévia = AJUSTES = RESUMO). v0.236:
+                386 → 404px (18px tirados da coluna do CLAUDE). */}
+            <div className="flex flex-col gap-4 min-w-0 xl:w-[404px]">
             {/* Saída (botões + prévia) no topo da coluna direita. O id mantém
                 o scroll pós-gerar e as regras de impressão. */}
             <div id="result-section" className="min-w-0">

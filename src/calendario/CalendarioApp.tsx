@@ -135,14 +135,16 @@ const CalendarioApp: React.FC = () => {
                   return (
                     <>
                       {visiveis.map((l) => {
-                        const texto = l.hora ? `${l.hora} · ${l.rotulo}` : l.rotulo;
+                        // v0.236: a etiqueta mostra só o nome (mais espaço); a
+                        // hora fica no tooltip.
+                        const comHora = l.hora ? `${l.hora} · ${l.rotulo}` : l.rotulo;
                         return (
                           <span
                             key={`${l.tipo}:${l.id}`}
-                            title={`${NOME_TIPO[l.tipo]} — ${texto}`}
+                            title={`${NOME_TIPO[l.tipo]} — ${comHora}`}
                             className={`block w-full truncate rounded px-1 py-px text-[10px] font-bold text-left ${CLASSE_TIPO[l.tipo]}`}
                           >
-                            {texto}
+                            {l.rotulo}
                           </span>
                         );
                       })}

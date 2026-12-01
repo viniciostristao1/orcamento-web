@@ -34,21 +34,22 @@ original é contrato).
 | Aba | Pasta | O que faz |
 |---|---|---|
 | **Orçamentos** | `src/components/OrcamentosApp.tsx` + `src/sistema/` | Lista de itens colada (card **CLAUDE**) ou PDF/print do sistema (card **SISTEMA**, pdf.js + OCR) → soma, desconto em peças, parcelas → prévia → **PNG** + histórico |
-| **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (7 layouts) → PNG |
+| **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (7 layouts) → PNG; a borracha do DADOS DA TABELA limpa tabela + CONTATO, nunca o histórico (v0.236) |
 | **Dados** | `src/dados/` | Tabelas e notas de apoio em sub-abas (peças, O.S's…), com busca |
 | **Revisões** | `src/revisoes/` | Passagens do HSV (portal Toyota; coluna esquerda: **HSV → PRÓXIMA REVISÃO → PASSAGENS**) → projeção da próxima revisão (10 mil km / 12 meses) + lista com lembrete e WhatsApp |
-| **Calendário** | `src/calendario/` | Grade do mês com os lembretes dos 3 históricos (só leitura, v0.199); legenda com a contagem do mês por tipo (v0.235) |
+| **Calendário** | `src/calendario/` | Grade do mês com os lembretes dos 3 históricos (só leitura, v0.199); legenda com a contagem do mês por tipo (v0.235); etiqueta mostra só o nome, a hora fica no tooltip (v0.236) |
 
 Lista das abas = `ABAS` em `src/App.tsx` (rótulos renomeáveis com duplo clique, `rotulos_v1`).
 
 Header: logo, selo `vX.Y.Z`, notas gerais, sino de lembretes, cadeado (senha local),
 engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as sub-abas de Dados).
 
-**Layout atual da aba Orçamentos** (v0.220–0.225): grade `170px | centro | 386px` no desktop.
-Centro: **CLAUDE** no topo (cabeçalho: + e novo manual roxos, **Histórico** — `BotaoHistorico`, o mesmo do SISTEMA, v0.235 —, borracha; lista colada; WhatsApp do cliente; Revisão aprovada + Desconto +
-Parcelas na mesma fileira) e **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
+**Layout atual da aba Orçamentos** (v0.220–0.236): grade `170px | centro | 404px` no desktop (era 386px até a v0.235).
+Centro: **CLAUDE** no topo (cabeçalho: + e novo manual roxos, **Histórico** — `BotaoHistorico`, o mesmo do SISTEMA, v0.235 —, borracha; WhatsApp do cliente + Revisão aprovada + Desconto + Parcelas numa fileira só — v0.236, colunas
+`minmax(212px,1.3fr) | minmax(164px,1fr) | 172px | 88px`, 2 por linha abaixo de `md`; lista colada) e **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
 (1º item; recalcula na hora — `trocarPecasDaRevisao`, v0.232). Direita: fileira de botões + **prévia** do
-documento (escala 0,43; o documento interno é travado em **896px** para o PNG não mudar).
+documento (escala 0,45 — `escala` no QuoteTable **e** `.preview-orcamento` no index.css, mudar
+juntos; o documento interno é travado em **896px** para o PNG não mudar).
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 
 ## 2. Glossário

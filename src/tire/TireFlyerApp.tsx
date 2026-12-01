@@ -95,10 +95,14 @@ const TireFlyerApp: React.FC<{
     setHistoricoAberto(false);
   };
 
-  // Igual à aba de orçamentos: limpa só o texto; o flyer só muda no
+  // Igual à aba de orçamentos: limpa os campos da tela; o flyer só muda no
   // "Processar e Atualizar Flyer" (não perde o último preview por engano).
+  // v0.236: limpa também o CONTATO (nome/placa e telefone). O histórico do
+  // Tire Flyer não é tocado — só o que está digitado na tela.
   const handleClear = () => {
     setInputText("");
+    setContato('');
+    setTelefone('');
   };
 
   const handleDownload = async () => {
@@ -196,7 +200,7 @@ const TireFlyerApp: React.FC<{
                 >
                   <History size={18} />
                 </button>
-                <ClearButton onClick={handleClear} label="Limpar Texto" />
+                <ClearButton onClick={handleClear} label="Limpar tabela e contato" />
               </div>
             }
           >

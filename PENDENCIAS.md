@@ -19,6 +19,7 @@
   usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 01/12/2026 (v0.236.0) — Tire Flyer: borracha limpa também o CONTATO (histórico intacto); Calendário sem hora na etiqueta; CLAUDE com os 4 campos numa fileira (card 94px CSS mais baixo); coluna da direita 386 → 404px.
 - 01/12/2026 (v0.235.0) — Revisões: ritmo sem "último", cartões mais baixos, play na altura do Adicionar, coluna esquerda mais estreita; Calendário com contagem na legenda; Histórico no CLAUDE.
 - 01/12/2026 (v0.234.0) — Revisões: nome do cliente na largura pedida (~18–19 letras), modelo mais largo, cartões da PRÓXIMA REVISÃO numa linha, PASSAGENS abaixo, HSV 1 linha mais baixo.
 - 01/12/2026 (v0.233.0) — Nome do cliente muito cortado na lista de Revisões ("CLECIO L…"): coluna de 118px → 280px; hora do lembrete saiu de Ações; card renomeado para HSV.

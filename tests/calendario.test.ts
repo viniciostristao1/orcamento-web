@@ -188,6 +188,11 @@ describe('calendário: tela', () => {
     // Dia 15 do mês atual: 4 de orçamento + 1 de revisão = 5 (3 visíveis + "+2").
     expect(screen.getByText('5 lembretes')).toBeTruthy();
     expect(screen.getByText('+2')).toBeTruthy();
+    // v0.236: a etiqueta mostra só o nome; a hora fica no tooltip.
+    const etiquetaR = screen.getByTitle(/^Revisão — 08:00 · /);
+    expect(etiquetaR.textContent).not.toMatch(/\d\d:\d\d/);
+    expect(etiquetaR.title.endsWith(etiquetaR.textContent ?? '')).toBe(true);
+    expect(screen.getByTitle(/^Orçamento — 09:00 · /).textContent).not.toMatch(/·/);
     // Legenda com os três tipos e a contagem do mês (inclui os 2 do "+2";
     // soma 4 + 0 + 1 = 5 = contador do topo; zero aparece como (0)). v0.235.
     expect(screen.getByText('Orçamento (4)')).toBeTruthy();
