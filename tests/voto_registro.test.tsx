@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import App from '../src/App';
+
+// O jsdom não implementa scrollIntoView, mas o app chama num setTimeout.
+Element.prototype.scrollIntoView = Element.prototype.scrollIntoView ?? (() => {});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+const campo = (n: string) => screen.getByLabelText(n) as HTMLInputElement;
+type Reg = { id: string; listaAdicional?: string; telefone?: string; aprovacao?: string; naoRealizados?: number[] };
+const hist = (): Reg[] => JSON.parse(localStorage.getItem('orcamentos_historico_v1') ?? '[]');
+const gerar = (lista: string) => {
+  fireEvent.change(campo('Itens do adicional'), { target: { value: lista } });
+  fireEvent.change(campo('Revisão aprovada (R$)'), { target: { value: '1000,00' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
+};
+const votar = (nome: string) => fireEvent.click(screen.getAllByRole('button', { name: nome })[0]);
+const espera = () => new Promise((r) => setTimeout(r, 5)); // ids = Date.now()
+
+// v0.231 (item B): no CLAUDE não há Nº; o voto procurava o registro comparando
+// TODOS os campos com o topo do histórico — qualquer diferença criava cópia.
+describe('voto V/P/X marca o registro da tela (sem cópia)', () => {
+  it('gerar e votar sem mexer: 1 registro, aprovado', () => {
+    render(<App />);
+    gerar('Filtro\tR$ 50,00');
+    votar('Marcar como aprovado');
+    expect(hist().map((r) => r.aprovacao)).toEqual(['aprovado']);
+  });
+
+  it('gerar, digitar o WhatsApp e votar: marca o MESMO registro e preenche o telefone vazio', () => {
+    render(<App />);
+    gerar('Filtro\tR$ 50,00');
+    const id = hist()[0].id;
+    fireEvent.change(campo('Telefone do cliente (WhatsApp)'), { target: { value: '51988887777' } });
+    votar('Marcar como aprovado');
+    const h = hist();
+    expect(h).toHaveLength(1);
+    expect(h[0].id).toBe(id);
+    expect(h[0].aprovacao).toBe('aprovado');
+    expect(h[0].telefone).toBe('51988887777');
+  });
+
+  it('mexer na lista depois de gerar e votar: o conteúdo gerado fica congelado', () => {
+    render(<App />);
+    gerar('Filtro\tR$ 50,00');
+    fireEvent.change(campo('Itens do adicional'), { target: { value: 'Outra coisa\tR$ 9,00' } });
+    votar('Marcar como não aprovado');
+    const h = hist();
+    expect(h).toHaveLength(1);
+    expect(h[0].listaAdicional).toBe('Filtro\tR$ 50,00');
+    expect(h[0].aprovacao).toBe('naoAprovado');
+  });
+
+  it('abrir um registro antigo (não o do topo) e votar: marca ele, sem cópia', async () => {
+    render(<App />);
+    gerar('Filtro\tR$ 50,00');
+    await espera();
+    gerar('Pneu\tR$ 900,00');
+    expect(hist()).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }));
+    const abrir = screen.getAllByRole('button', { name: 'Abrir orçamento' });
+    fireEvent.click(abrir[abrir.length - 1]); // o mais antigo (Filtro)
+    votar('Marcar como parcial');
+    const h = hist();
+    expect(h).toHaveLength(2);
+    const filtro = h.find((r) => r.listaAdicional === 'Filtro\tR$ 50,00');
+    const pneu = h.find((r) => r.listaAdicional === 'Pneu\tR$ 900,00');
+    expect(filtro?.aprovacao).toBe('parcial');
+    expect(pneu?.aprovacao).toBeUndefined();
+  });
+
+  it('reabrir o app com o último documento e votar: marca o registro dele', () => {
+    const { unmount } = render(<App />);
+    gerar('Filtro\tR$ 50,00');
+    const id = hist()[0].id;
+    fireEvent.change(campo('Telefone do cliente (WhatsApp)'), { target: { value: '51911112222' } });
+    unmount();
+    render(<App />);
+    votar('Marcar como aprovado');
+    const h = hist();
+    expect(h).toHaveLength(1);
+    expect(h[0].id).toBe(id);
+    expect(h[0].aprovacao).toBe('aprovado');
+  });
+
+  it('registro da tela apagado do histórico: o voto salva como antes (não some)', () => {
+    render(<App />);
+    gerar('Filtro\tR$ 50,00');
+    localStorage.setItem('orcamentos_historico_v1', '[]');
+    votar('Marcar como aprovado');
+    expect(hist().map((r) => r.aprovacao)).toEqual(['aprovado']);
+  });
+});
+
+// v0.231: Revisão aprovada foi para a fileira de Desconto/Parcelas; Peças na
+// Revisão ficou ao lado do WhatsApp (cálculo e PNG iguais aos da v0.230).
+describe('posição dos campos da revisão no CLAUDE', () => {
+  const fileira = (rotulo: string) => campo(rotulo).closest('.grid') as HTMLElement;
+  it('Revisão aprovada junto com Desconto e Parcelas; Peças junto com o WhatsApp', () => {
+    render(<App />);
+    expect(fileira('Revisão aprovada (R$)').contains(campo('Desconto em Peças (%)'))).toBe(true);
+    expect(fileira('Revisão aprovada (R$)').contains(screen.getByLabelText('Parcelas'))).toBe(true);
+    expect(fileira('Peças na Revisão (R$)').contains(campo('Telefone do cliente (WhatsApp)'))).toBe(true);
+    // Revisão aprovada vem antes do Desconto na fileira (lugar da antiga Peças).
+    const ordem = campo('Revisão aprovada (R$)').compareDocumentPosition(campo('Desconto em Peças (%)'));
+    expect(ordem & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

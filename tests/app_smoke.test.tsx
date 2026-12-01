@@ -91,11 +91,11 @@ describe('App — smoke test (render + processar)', () => {
     colarEProcessar();
 
     // Resumo líquido (nos cartões) e a tabela de saída
-    // A1 campo único: revisão 100% serviço, sem desconto na revisão.
-    // Total bruto = 1766,23 + 2629,64 = 4395,87; peças 0, serviços 4395,87, líquido 4395,87.
     expect(screen.getByText('RESUMO LÍQUIDO')).toBeTruthy();
     expect(screen.getByText('Orçamento Adicional')).toBeTruthy();
-    expect(screen.getAllByText(/4\.395,87/).length).toBeGreaterThan(0); // valor líquido (= total bruto)
+    expect(screen.getAllByText(/4\.345,87/).length).toBeGreaterThan(0); // valor líquido
+    expect(screen.getAllByText(/1\.000,00/).length).toBeGreaterThan(0); // total peças
+    expect(screen.getAllByText(/3\.395,87/).length).toBeGreaterThan(0); // total serviços
     // Itens com descrição tratada
     expect(screen.getByText('PASTILHAS DE FREIO DIANT + RETIFICA DOS DISCOS')).toBeTruthy();
     expect(screen.getByText('HIGIENIZAÇÃO DO AR CONDICIONADO')).toBeTruthy();
@@ -330,16 +330,15 @@ describe('App — smoke test (render + processar)', () => {
   it('caixinhas: desmarcar um item recalcula os totais', () => {
     const { container } = render(<App />);
     colarEProcessar();
-    // A1: peças 0 (revisão 100% serviço); total serviços 4395,87
-    expect(screen.getAllByText(/4\.395,87/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/1\.000,00/).length).toBeGreaterThan(0); // total peças cheio (só revisão)
     // todos marcados: NÃO existe a caixa de não realizados
     expect(screen.queryByText(/Itens Não Aprovados/i)).toBeNull();
 
     const checks = () => container.querySelectorAll<HTMLInputElement>('#printable-quote input[type="checkbox"]');
     expect(checks().length).toBe(3); // um por item
-    fireEvent.click(checks()[0]); // desmarca o item 1 (2203,04)
+    fireEvent.click(checks()[0]); // desmarca o item 1 (peças 1.438,24)
 
-    expect(screen.getAllByText(/2\.192,83/).length).toBeGreaterThan(0); // 4.395,87 − 2.203,04 (serviços)
+    expect(screen.getAllByText(/1\.192,83/).length).toBeGreaterThan(0); // 3.395,87 − 2.203,04 (serviços)
     // apareceu a caixa com a soma do item desmarcado (2.203,04)
     expect(screen.getByText(/Itens Não Aprovados/i)).toBeTruthy();
     expect(screen.getAllByText(/2\.203,04/).length).toBeGreaterThan(0);
@@ -1607,11 +1606,15 @@ describe('App — smoke test (render + processar)', () => {
 
   it('valores: colar formata (milhar/centavos) e a vassoura limpa', () => {
     render(<App />);
-    const campos = screen.getAllByPlaceholderText('0,00');
-    expect(campos).toHaveLength(1);
+    expect(screen.getAllByPlaceholderText('0,00')).toHaveLength(2);
+    // v0.231: pelo nome (Peças agora vem antes de Revisão aprovada na tela).
+    const campos = [screen.getByLabelText('Revisão aprovada (R$)'), screen.getByLabelText('Peças na Revisão (R$)')];
 
     fireEvent.paste(campos[0], { clipboardData: { getData: () => '1000' } });
     expect((campos[0] as HTMLInputElement).value).toBe('1.000,00');
+
+    fireEvent.paste(campos[1], { clipboardData: { getData: () => '2.188,92' } });
+    expect((campos[1] as HTMLInputElement).value).toBe('2.188,92');
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar Revisão aprovada' }));
     expect((campos[0] as HTMLInputElement).value).toBe('');
@@ -1934,7 +1937,7 @@ describe('App — smoke test (render + processar)', () => {
     expect((screen.getByLabelText('Descrição extraída para revisão') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Dados extraídos para revisão') as HTMLInputElement).value).toBe('');
     // revisão, ajustes e lista também zeram
-    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['']);
+    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['', '']);
     expect((screen.getByPlaceholderText('Ex: 1 50,00') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('');
   });
@@ -1968,7 +1971,7 @@ describe('App — smoke test (render + processar)', () => {
     expect(naColunaDireita).toBe(true);
   });
 
-  it('borracha do CLAUDE: limpa revisão e ajuste (resto fica)', () => {
+  it('borracha do CLAUDE: limpa revisão, peças e ajuste (resto fica)', () => {
     render(<App />);
     fireEvent.change(screen.getByPlaceholderText('Ex.: ABC1D23'), { target: { value: 'ABC1D23' } });
     fireEvent.change(screen.getByPlaceholderText('Ex.: 51 99999-9999'), { target: { value: '51999999999' } });
@@ -1978,8 +1981,8 @@ describe('App — smoke test (render + processar)', () => {
     // a revisão (mesmo morando no outro card) e preserva lista e telefone
     fireEvent.change(screen.getByLabelText('Revisão aprovada (R$)'), { target: { value: '1.000,00' } });
     fireEvent.change(screen.getByLabelText('Itens do adicional'), { target: { value: 'Filtro\tR$ 10,00' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar revisão e ajuste' }));
-    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['']);
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar revisão, peças e ajuste' }));
+    expect(screen.getAllByPlaceholderText('0,00').map((i) => (i as HTMLInputElement).value)).toEqual(['', '']);
     expect((screen.getByPlaceholderText('Ex: 1 50,00') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('Filtro\tR$ 10,00');
     expect((screen.getByLabelText('Telefone do cliente (WhatsApp)') as HTMLInputElement).value).toBe('51999999999');

@@ -10,7 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
-- [v0.231.0-preparo](#v0231-preparo) — 2026-12-01 — Campo único REVISÃO APROVADA + tabela de Revisões em largura fixa (em preparo, NÃO publicada)
+- [v0.231.0](#v23100) — 2026-12-01 — Revisão aprovada e Peças trocam de lugar, voto sem cópia no CLAUDE, tabela de Revisões fixa (v0.231.0)
 
 - [auditoria-2026-11-30](#auditoria-2026-11-30) — 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)
 
@@ -389,33 +389,42 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 <!-- INDICE-VERSOES-FIM -->
 
-<a id="v0231-preparo"></a>
-## 2026-12-01 — Campo único REVISÃO APROVADA + tabela de Revisões fixa (v0.231.0 em preparo, NÃO publicada)
+<a id="v23100"></a>
+## 2026-12-01 — Revisão aprovada e Peças trocam de lugar, voto sem cópia no CLAUDE, tabela de Revisões fixa (v0.231.0)
 
 **Contexto:** retomada depois que a sessão anterior (OpenCode) caiu por falta de memória.
-Estado achado: C (calendário 60%) e D (grade 840px) **já estavam publicados na v0.230.0**
-(não eram só locais); A1 (`bc2e809`) commitado local, sem publicar.
-**A — campo único (`bc2e809` + correção):** "Peças na Revisão" saiu da tela; as gerações novas
-salvam `revPecasInput: '0,00'`. **Defeito corrigido:** a migração copiava peças→revisão quando a
-revisão estava 0 (rascunho e ao abrir registro) — regerar um registro antigo mudaria o PNG.
-Agora nada é copiado: registro antigo abre com a revisão que tinha (as peças antigas ficam no
-estado oculto, o voto re-salva igual). Teste novo em `tests/resumo_bruto.test.tsx`.
-⚠️ **Muda o RESUMO LÍQUIDO (tela, não o PNG):** sem peças na revisão, o desconto em peças
-deixa de incidir sobre a revisão (revisão = 100% serviço). Aguardando OK do usuário.
+C (calendário 60%) e D (grade 840px) já estavam publicados na v0.230.0; o A1 (`bc2e809`,
+campo único) estava só local.
+**A — campo único REVOGADO antes de publicar:** sem "Peças na Revisão", o desconto em peças
+deixava de incidir sobre a revisão (o RESUMO LÍQUIDO mudava). O usuário decidiu manter os
+DOIS campos e só trocar o lugar: "Revisão aprovada" foi para a fileira Desconto/Parcelas
+(onde ficava Peças) e "Peças na Revisão" foi para o lado do WhatsApp. `OrcamentosApp.tsx`,
+`rascunho.ts` e os testes do A1 voltaram ao estado de `e7c20ea` (`git checkout` de arquivo,
+sem rebase) + troca dos dois blocos. Cálculo, PNG, rascunho e histórico iguais aos da v0.230.
+**B — voto V/P/X criava cópia no CLAUDE:** sem Nº, `adicionarAoHistorico` só fundia com
+`lista[0]` se TODOS os campos batessem (`mesmosDados`). Reproduzido: gerar → digitar WhatsApp →
+V = registro NOVO votado + original sem voto; abrir registro não-topo → V = cópia. No SISTEMA
+(PDF) há Nº e a fusão pela chave funcionava — por isso "só funciona no PDF". **Feito:**
+`votarNoRegistro` (historico.ts) grava aprovação/naoRealizados/retrato/prévia no id de
+`registroAbertoRef` (gerado, aberto ou manual) com o conteúdo congelado; contato só preenche
+campo vazio. O id também vai no `orcamento_ultimo_v1` (`registroId`, opcional) para o voto
+funcionar depois de reabrir o app. Registro apagado → caminho antigo (não perde o voto).
+Teste: `tests/voto_registro.test.tsx` (6 cenários + posição dos campos).
 **D — medição real no Chrome headless (CDP via `node --experimental-websocket`):** com a coluna
-direita em 840px a tabela **rolava** em 1280/1366/1920 (wrapper 792/787) e o nome ficava com
-58px; o teste jsdom não pega isso (jsdom não mede). Larguras naturais: Ok 36, Revisão 180,
+direita em 840px a tabela ROLAVA em 1280/1366/1920 (wrapper 792/787) e o nome tinha 58px; o
+jsdom não mede largura, por isso o teste antigo passava. Larguras naturais: Ok 36, Revisão 180,
 Data 166, Ações 174 (+~30 com horário do lembrete). Feito: `table-fixed` + `<colgroup>`
 32/118/158/180/166/200 = **854px**, coluna `xl:grid-cols-[minmax(350px,1fr)_908px]`, wrapper
 `xl:w-fit`; nome e modelo abreviam com "…" (texto inteiro no `title`), autorizado pelo usuário.
 **Validação:** capturas 1280/1366/1920 com massa fictícia + lembrete: sem rolagem, 0 células
 transbordando, 5px entre data e botões. C conferido em 1366 (784px, sem rolagem).
-**B — votar no CLAUDE (reproduzido, NÃO corrigido):** sem Nº, `adicionarAoHistorico` só funde
-com `lista[0]` se TODOS os campos forem iguais (`mesmosDados`). Gerar → digitar WhatsApp → V
-cria registro NOVO votado e o original fica sem voto; abrir registro antigo (não-topo) → V
-cria cópia. No SISTEMA (PDF) há Nº → funde pela chave → funciona. Fix proposto: o voto grava
-no id do registro na tela, com o conteúdo congelado da geração.
-**Gotcha:** `pkill -f padrão` dentro do mesmo comando bash mata o próprio shell (exit 144).
+**Publicação:** suíte 484/484, typecheck/lint sem erro, build autocontido (0/0). 3 testes antigos
+pegavam "o 1º campo 0,00" (`getAllByPlaceholderText('0,00')[0]`) e quebraram com a troca de
+lugar → passaram a buscar pelo nome do campo (`getByLabelText`). Captura do card CLAUDE em 1366
+conferida. Cópia da v0.230.0 em `/root/backups/` antes de publicar.
+**Gotcha:** `pkill -f`/`pgrep -f padrão` dentro do mesmo comando bash casa com o próprio shell e
+o mata (exit 144) — usar `ps aux | grep "[v]ite ..."`.
+**Gotcha:** `lerUltimoOrcamento` não devolve a `previa` salva (pré-existente, não mexido).
 
 <a id="auditoria-2026-11-30"></a>
 ## 2026-11-30 — Auditoria de estrutura + limpeza de dados de clientes (sem versão)

@@ -5,6 +5,8 @@ export interface UltimoOrcamento {
   summary: QuoteSummary;
   selecionados: number[];
   previa?: PreviaOrcamento;
+  /** Id do registro do histórico deste documento (v0.231: o voto marca ele). */
+  registroId?: string;
 }
 
 export const ULTIMO_KEY = 'orcamento_ultimo_v1';
@@ -23,6 +25,7 @@ export const lerUltimoOrcamento = (): UltimoOrcamento | null => {
     return {
       summary: d.summary,
       selecionados: Array.isArray(d.selecionados) ? d.selecionados : d.summary.items.map((i: { id: number }) => i.id),
+      ...(typeof d.registroId === 'string' ? { registroId: d.registroId } : {}),
     };
   } catch {
     return null;

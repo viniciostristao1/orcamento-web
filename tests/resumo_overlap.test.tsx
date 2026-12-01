@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { RASCUNHO_KEY } from '../src/utils/rascunho';
@@ -40,13 +40,8 @@ describe('resumo financeiro nunca sobrepõe (prévia, PNG e impressão)', () => 
       expect(el(r).className).toContain('whitespace-nowrap');
     }
     // Valores à direita também não quebram ("10 × 262,88" não se desloca).
-    // A1: líquido = total (sem desconto na revisão), então 2.628,78 aparece
-    // no PNG e no RESUMO — o do PNG mantém nowrap.
     expect(el(/^10 × /).className).toContain('whitespace-nowrap');
-    const png = document.querySelector('#printable-quote') as HTMLElement;
-    const totaisPng = within(png).getAllByText(/^2\.628,78$/);
-    expect(totaisPng.length).toBeGreaterThan(0);
-    for (const e of totaisPng) expect((e as HTMLElement).className).toContain('whitespace-nowrap');
+    expect(el(/^2\.628,78$/).className).toContain('whitespace-nowrap');
     // Caixas de linha com folga (leading-none estoura em fonte reserva).
     expect(el(/^Total:$/).className).toContain('leading-tight');
     expect(el(/^Total:$/).className).not.toContain('leading-none');

@@ -264,6 +264,45 @@ export function atualizarNaoRealizadosHistorico(
 }
 
 /**
+ * Voto V/P/X gravado NO registro que está na tela (v0.231): conteúdo
+ * congelado da geração (lista, valores, desconto) — nada é recalculado a
+ * partir dos campos atuais, então mexer num campo depois de gerar não cria
+ * cópia. Contato (telefone/nome/placa/chassi) só PREENCHE o que estava vazio,
+ * nunca sobrescreve. Retorna null se o registro não existe mais.
+ */
+export function votarNoRegistro(
+  id: string,
+  aprovacao: 'aprovado' | 'parcial' | 'naoAprovado' | undefined,
+  naoRealizados: number[],
+  totais: Pick<
+    OrcamentoSalvo,
+    'totalPecasGeral' | 'totalServicosGeral' | 'valorDescontoTotal' | 'valorLiquidoFinal' | 'totalGeral' | 'numItens'
+  >,
+  previa: PreviaOrcamento | null,
+  contato: { telefone: string; nome: string; placa: string; chassi: string },
+): OrcamentoSalvo[] | null {
+  const lista = listarHistorico();
+  const idx = lista.findIndex((r) => r.id === id);
+  if (idx < 0) return null;
+  const r = lista[idx];
+  const preenche = (atual: string | undefined, novo: string) =>
+    (atual ?? '').trim() ? atual : novo.trim() ? novo.trim() : atual;
+  lista[idx] = {
+    ...r,
+    aprovacao,
+    naoRealizados,
+    ...totais,
+    ...(previa ? { previa } : {}),
+    telefone: preenche(r.telefone, contato.telefone),
+    nome: preenche(r.nome, contato.nome),
+    placa: preenche(r.placa, contato.placa),
+    chassi: preenche(r.chassi, contato.chassi.toUpperCase()),
+  };
+  gravar(lista);
+  return lista;
+}
+
+/**
  * Salva a prévia interativa do registro (edições diretas no documento) + o
  * retrato recalculado. Só o registro desse orçamento muda (`id`/`criadoEm`
  * intactos).

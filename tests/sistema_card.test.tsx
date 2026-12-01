@@ -94,10 +94,8 @@ describe('SistemaCard — contato do anexo e ordem dos botões', () => {
     await waitFor(() => expect(campoTelefone().value).toBe(''));
     expect(campoPlaca().value).toBe('');
     // Revisão inicial do documento preenche o Total Revisão.
-    const revisoes = screen.getAllByPlaceholderText(
-      '0,00',
-    ) as HTMLInputElement[];
-    expect(revisoes[0].value).toBe('1.065,45');
+    // v0.231: busca pelo nome (Peças agora vem antes na tela).
+    expect((screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement).value).toBe('1.065,45');
     // Detalhado: bloco 1 (1 peça + 1 MO) + VIA TANQUE (1 peça + MO 0,00).
     const revDados = screen.getByLabelText(
       'Dados extraídos para revisão',

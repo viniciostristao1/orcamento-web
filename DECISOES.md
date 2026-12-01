@@ -18,13 +18,14 @@
 - Desconto padrão **5%** em peças e **6x** de parcelas; só o botão "Novo orçamento manual" restaura o padrão (v0.88; as borrachas e o "+" do CLAUDE limpam campos e mantêm desconto/parcelas, v0.228).
 - Botão WhatsApp abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78).
 - Cor do cliente: verde = quer fazer; vermelho = só pesquisou; marcada depois, no histórico (v0.79).
-- V / P / X de aprovação salvam no histórico sem mudar a data do registro (v0.105–v0.111).
+- V / P / X de aprovação salvam no histórico sem mudar a data do registro (v0.105–v0.111); desde a v0.231 marcam **o registro que está na tela** (conteúdo congelado da geração; contato só preenche o que estava vazio), nunca criam cópia.
 - PDF/print do sistema sempre passa por **revisão** antes de virar orçamento (v0.84).
 - Nº do orçamento é chave única no histórico (v0.207).
 - OXI fica **literal** nos registros novos (v0.223).
 - Card "APROVADO E DESCONTO" removido; desconto/parcelas/peças moram no card CLAUDE (v0.224).
-- ~~Peças na Revisão é parte da Revisão Aprovada (margem interna: alimenta Total Peças/Desconto/Valor Líquido da tela); o PNG mostra o bruto (revisão + adicional), sem linha de peças nem desconto. Essa combinação (peças maior que a revisão) é incoerente. (v0.228)~~ → revogada na v0.231 (campo único).
-- **Campo único REVISÃO APROVADA** (sai "Peças na Revisão"): o valor vai para a linha Revisão Aprovada do PNG; PNG continua BRUTO (TOTAL = revisão + adicional); desconto em peças só no RESUMO LÍQUIDO da tela; registros/rascunhos antigos abrem sem mudar o PNG; "+" e borrachas limpam o campo (v0.231, 01/12/2026).
+- Peças na Revisão é parte da Revisão Aprovada (margem interna: alimenta Total Peças/Desconto/Valor Líquido da tela); o PNG mostra o bruto (revisão + adicional), sem linha de peças nem desconto. Essa combinação (peças maior que a revisão) é incoerente. (v0.228; reconfirmada em 01/12/2026 — o campo único foi revogado antes de publicar)
+- ~~**Campo único REVISÃO APROVADA** (sai "Peças na Revisão"): o valor vai para a linha Revisão Aprovada do PNG; PNG continua BRUTO (TOTAL = revisão + adicional); desconto em peças só no RESUMO LÍQUIDO da tela; registros/rascunhos antigos abrem sem mudar o PNG; "+" e borrachas limpam o campo (v0.231, 01/12/2026).~~ → revogada antes de publicar (01/12/2026): o RESUMO LÍQUIDO precisa das peças.
+- **Dois campos no CLAUDE:** "Revisão aprovada" no lugar onde ficava "Peças na Revisão" (fileira com Desconto e Parcelas; vai para a linha Revisão Aprovada do PNG) e "Peças na Revisão" ao lado do WhatsApp (só margem interna/RESUMO LÍQUIDO). Cálculo e PNG iguais aos da v0.230 (v0.231, 01/12/2026).
 - Documento interno travado em 896px; prévia na tela em escala 0,43 (v0.220, v0.224).
 
 ## Interface
@@ -35,7 +36,7 @@
 - Header só com logo + selo de versão (v0.119).
 - MENU DADOS lateral esquerda, 170px (v0.98, v0.225).
 - ORÇAMENTO DO SISTEMA **minimizável** (setinha no header; estado persistido com migração do formato antigo sem reset) (v0.227).
-- Botão "+" do CLAUDE limpa lista, revisão aprovada (campo único desde a v0.231) e WhatsApp; desconto/parcelas ficam (só o manual restaura 5/6x) (v0.229).
+- Botão "+" do CLAUDE limpa lista, revisão (aprovada + peças) e WhatsApp; desconto/parcelas ficam (só o manual restaura 5/6x) (v0.229).
 - Tabela de Revisões em **largura fixa** (854px, colunas definidas, sem vãos); a folga da tela vai para COLAR PASSAGENS; nome do cliente e modelo podem abreviar com "…" (v0.231, 01/12/2026).
 - ~~Grade da aba Revisões: coluna esquerda fixa (340px na v0.229.0, 350px na v0.230.0 para o título caber em 1 linha); tabela sem rolagem horizontal em telas de 1280px ou mais; data completa no campo (v0.229–v0.230).~~ → grade revista na v0.231.
 - Lista de Previsões em **tabela densa** (Ok | Cliente & Telefone | Veículo & Chassi | Revisão & Ritmo | Data Previsão | Ações; copiar chassi; sub-abas douradas só nesta lista) (v0.228).

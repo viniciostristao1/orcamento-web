@@ -36,7 +36,7 @@ export const lerRascunho = (): RascunhoOrcamento | null => {
     const base = {
       ajustesManuais: typeof d?.ajustesManuais === 'string' ? d.ajustesManuais : '',
       revAprovadaInput: typeof d?.revAprovadaInput === 'string' ? d.revAprovadaInput : '1766,23',
-      revPecasInput: typeof d?.revPecasInput === 'string' ? d.revPecasInput : '0,00',
+      revPecasInput: typeof d?.revPecasInput === 'string' ? d.revPecasInput : '1000,00',
       desconto: typeof d?.desconto === 'number' ? d.desconto : 5,
       parcelas: typeof d?.parcelas === 'number' ? d.parcelas : 6,
       placa: typeof d?.placa === 'string' ? d.placa : '',

@@ -73,12 +73,12 @@ describe('CLAUDE — card único no lugar dos manuais', () => {
   it('lista inteira no campo A + revisão zerada: tudo vai ao adicional (total 8.580,05)', () => {
     render(<App />);
     colarAdicional(SETE_LINHAS);
-    const rev = screen.getAllByPlaceholderText('0,00')[0] as HTMLInputElement;
+    const rev = screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement;
     fireEvent.change(rev, { target: { value: '0,00' } });
     fireEvent.blur(rev);
     gerar();
     // Total Revisão NÃO foi alterado (campo B vazio): continua 0,00.
-    expect((screen.getAllByPlaceholderText('0,00')[0] as HTMLInputElement).value).toBe('0,00');
+    expect((screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement).value).toBe('0,00');
     expect(doc().getAllByText('8.580,05').length).toBeGreaterThan(0);
     expect(doc().getByText('2 ROLAMENTOS DIANT')).toBeTruthy();
     // OXI fica literal (sem expandir para a higienização).
@@ -92,13 +92,13 @@ describe('CLAUDE — card único no lugar dos manuais', () => {
 
   it('Total Revisão manual não muda ao gerar pela lista (tudo vai ao adicional)', () => {
     render(<App />);
-    const rev = screen.getAllByPlaceholderText('0,00')[0] as HTMLInputElement;
+    const rev = screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement;
     fireEvent.change(rev, { target: { value: '500,00' } });
     fireEvent.blur(rev);
     colarAdicional(SETE_LINHAS);
     gerar();
     // O campo continua como digitado; o doc usa a revisão manual + adicional.
-    expect((screen.getAllByPlaceholderText('0,00')[0] as HTMLInputElement).value).toBe('500,00');
+    expect((screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement).value).toBe('500,00');
     expect(doc().getAllByText('500,00').length).toBeGreaterThan(0);
     expect(doc().getAllByText('8.580,05').length).toBeGreaterThan(0);
     expect(doc().getAllByText('9.080,05').length).toBeGreaterThan(0);
@@ -350,7 +350,7 @@ describe('CLAUDE — telefone espelhado e borracha só na lista', () => {
     fireEvent.change(screen.getByLabelText('Telefone do cliente (WhatsApp)'), {
       target: { value: '(51) 99999-9999' },
     });
-    const rev = screen.getAllByPlaceholderText('0,00')[0] as HTMLInputElement;
+    const rev = screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement;
     fireEvent.change(rev, { target: { value: '111,00' } });
     fireEvent.blur(rev);
     fireEvent.change(screen.getByPlaceholderText('Ex.: JOÃO DA SILVA'), { target: { value: 'JOAO' } });

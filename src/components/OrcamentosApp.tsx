@@ -8,7 +8,7 @@ import { FilePlus, Percent, Eraser, Plus } from 'lucide-react';
 import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
 import MenuDados from './MenuDados';
-import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, type OrcamentoSalvo } from '../utils/historico';
+import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
 import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
 import { lerRascunho, salvarRascunho } from '../utils/rascunho';
@@ -91,6 +91,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   // mudando SÓ o chassi atualiza o registro no lugar (sem mudar a data);
   // qualquer outra mudança segue o fluxo normal (novo registro).
   const registroAbertoRef = useRef<{ id: string; criadoEm: string; base: Omit<OrcamentoSalvo, 'id' | 'criadoEm'> } | null>(null);
+  // Registro do último documento ao reabrir o app (o voto ainda marca ele).
+  const idUltimoRef = useRef<string | undefined>(ultimo?.registroId);
   // Textos convertidos que geraram o documento em tela (votar V/X regrava o
   // registro com eles, sem reconverter — preserva ids/textos byte a byte).
   const textosBaseRef = useRef<{ desc: string; dados: string } | null>(null);
@@ -108,13 +110,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   }, []);
 
   // Estados locais para os inputs de texto para permitir digitação livre (como vírgulas e pontos)
-  // A1 (campo único): só REVISÃO APROVADA na UI; revPecasInput fica oculto,
-  // sempre '0,00' no novo (sem desconto na revisão). Mantido no tipo para
-  // recalcular registros antigos byte a byte (PNG idêntico).
-  // Migração: o valor de peças antigo NUNCA vira revisão (mudaria o PNG);
-  // só é ignorado nas gerações novas.
-  const [revAprovadaInput, setRevAprovadaInput] = useState<string>(() => rascunho?.revAprovadaInput ?? '1766,23');
-  const [revPecasInput, setRevPecasInput] = useState<string>(() => '0,00');
+  const [revAprovadaInput, setRevAprovadaInput] = useState<string>(() => rascunho?.revAprovadaInput ?? "1766,23");
+  const [revPecasInput, setRevPecasInput] = useState<string>(() => rascunho?.revPecasInput ?? "1000,00");
   // Recolhimento das 4 áreas (DESCRIÇÃO, DADOS, AJUSTE, RESUMO): só o cabeçalho
   // aparece; o conteúdo continua no estado (recolher nunca apaga o digitado).
   const [colapsados, setColapsados] = useState(lerColapsados);
@@ -129,7 +126,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
 
   // Mantém o último documento gerado salvo (inclusive a marcação dos itens e a prévia).
   useEffect(() => {
-    if (summary) salvarUltimoOrcamento({ summary, selecionados: [...selecionados], previa: previa ?? undefined });
+    if (summary) salvarUltimoOrcamento({ summary, selecionados: [...selecionados], previa: previa ?? undefined, registroId: registroAbertoRef.current?.id ?? idUltimoRef.current });
   }, [summary, selecionados, previa]);
 
   // Sem prévia com documento (último antigo): a 1ª geração é a atual.
@@ -197,9 +194,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // Normaliza o Total Revisão exibido igual ao salvo (anti-duplicado do Nº).
     const revAprovTexto = formatCurrency(revAprovNum);
     if (revAprovTexto !== revAprovadaInput) setRevAprovadaInput(revAprovTexto);
-    // A1: campo único — peças da revisão sempre 0 (sem desconto na revisão).
-    // Registros antigos recalculam com os valores salvos (PNG idêntico).
-    const finalRevPecas = 0;
+    const finalRevPecas = parseBrazilianNumber(revPecasInput);
 
     const result = processQuote(desc, dados, revAprovNum, finalRevPecas, desconto, parcelas, ajustesManuais, { manterVerbos: true, oxiLiteral: true });
 
@@ -212,7 +207,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       oxiLiteral: true,
       ajustesManuais,
       revAprovadaInput: formatCurrency(revAprovNum),
-      revPecasInput: '0,00',
+      revPecasInput,
       desconto,
       parcelas,
       placa: placa.trim(),
@@ -297,11 +292,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // continuar editável no formato novo.
     setListaAdicional(r.listaAdicional ?? itensParaLista(aberta.itens.filter((i) => !i.excluido)));
     setAjustesManuais(r.ajustesManuais);
-    // A1: registro antigo abre com a revisão que tinha (PNG idêntico); as
-    // peças antigas ficam só no estado oculto (votar re-salva igual). Gerar
-    // de novo usa peças 0 (campo único).
-    setRevAprovadaInput(r.revAprovadaInput ?? '0,00');
-    setRevPecasInput(r.revPecasInput ?? '0,00');
+    setRevAprovadaInput(r.revAprovadaInput);
+    setRevPecasInput(r.revPecasInput);
     setDesconto(r.desconto);
     setParcelas(r.parcelas);
     setPlaca(r.placa ?? '');
@@ -377,6 +369,17 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       summary,
       v === 'naoAprovado' ? new Set<number>() : sel,
     );
+    // v0.231: o voto marca o registro que está na tela (gerado, aberto do
+    // histórico ou manual), com o conteúdo congelado da geração. Antes, sem
+    // Nº (CLAUDE), qualquer campo mexido depois de gerar criava uma CÓPIA.
+    const idTela = registroAbertoRef.current?.id ?? idUltimoRef.current;
+    if (idTela) {
+      const ok = votarNoRegistro(idTela, v, desmarcados, retratoDoResumo(base), previa ?? null, {
+        telefone, nome, placa, chassi,
+      });
+      if (ok) return;
+    }
+    // Registro da tela apagado do histórico: salva como antes (novo/fundido).
     // Textos que geraram o documento (sem reconverter: preserva o registro
     // byte a byte, inclusive os ids de registros antigos).
     const textos = textosBaseRef.current ?? converterListaParaBruto(parseListaItens(listaAdicional).itens);
@@ -665,12 +668,12 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   <button
                     type="button"
                     onClick={() => {
-                      // Limpa a lista, a revisão e o WhatsApp
+                      // Limpa a lista, a revisão (aprovada + peças) e o WhatsApp
                       // (mesmo estado do Telefone do sistema, que limpa junto).
                       // Nome, placa e o resto ficam.
                       setListaAdicional('');
                       setRevAprovadaInput('');
-                      setRevPecasInput('0,00');
+                      setRevPecasInput('');
                       setTelefone('');
                     }}
                     aria-label="Limpar lista, revisão e WhatsApp"
@@ -690,20 +693,20 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   </button>
                   <ClearButton
                     onClick={() => {
-                      // Zera revisão e ajuste; desconto, parcelas, placa,
+                      // Zera revisão, peças e ajuste; desconto, parcelas, placa,
                       // telefone e nome ficam (mesmo comportamento da borracha
                       // do antigo card APROVADO E DESCONTO).
                       setRevAprovadaInput('');
-                      setRevPecasInput('0,00');
+                      setRevPecasInput('');
                       setAjustesManuais('');
                     }}
-                    label="Limpar revisão e ajuste"
+                    label="Limpar revisão, peças e ajuste"
                   />
                 </div>
               }
             >
               <div className="space-y-4">
-                {/* WhatsApp + Revisão aprovada lado a lado (empilha no celular):
+                {/* WhatsApp + Peças na Revisão lado a lado (v0.231; antes Revisão aprovada) (empilha no celular):
                     mesmo estado, validação e botão da fileira; não sai no PNG.
                     A borracha do card limpa só a lista — telefone e revisão ficam. */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -725,6 +728,42 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                       </p>
                     )}
                   </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
+                        value={revPecasInput}
+                        aria-label="Peças na Revisão (R$)"
+                        onChange={(e) => setRevPecasInput(e.target.value)}
+                        onPaste={(e) => {
+                          const colado = e.clipboardData.getData('text');
+                          if (colado) {
+                            e.preventDefault();
+                            setRevPecasInput(formatarValorInput(colado));
+                          }
+                        }}
+                        onBlur={(e) => setRevPecasInput(formatarValorInput(e.target.value))}
+                        placeholder="0,00"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setRevPecasInput('')}
+                        aria-label="Limpar Peças na Revisão"
+                        title="Limpar Peças na Revisão"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
+                      >
+                        <Eraser size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                {/* Revisão aprovada + Desconto em Peças + Parcelas (3 colunas
+                    no desktop, empilha no celular). v0.231: Revisão aprovada
+                    trocou de lugar com Peças na Revisão (que foi para o lado
+                    do WhatsApp); estado, cálculo e PNG iguais aos da v0.230. */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div className="space-y-1">
                     <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Revisão aprovada</label>
                     <div className="relative">
@@ -755,12 +794,6 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                       </button>
                     </div>
                   </div>
-                </div>
-                {/* Desconto em Peças + Parcelas (2 colunas no desktop,
-                    empilha no celular; mesmo rótulo pequeno).
-                    A1: campo único — Peças na Revisão saiu da UI (sempre 0);
-                    revisão virou 100% serviço, sem desconto na revisão. */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div className="space-y-1">
                     <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
                     <div className="relative">
@@ -827,7 +860,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
               }}
               onLimparValores={() => {
                 setRevAprovadaInput('');
-                setRevPecasInput('0,00');
+                setRevPecasInput('');
                 setAjustesManuais('');
                 setListaAdicional('');
               }}
