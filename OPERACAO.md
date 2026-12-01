@@ -125,6 +125,8 @@ ela regravar um registro, esses campos novos podem se perder.
   (~17px = ~23px CSS com o zoom 0,75). Ao medir 1280px, simular com
   `document.body.style.paddingRight = '17px'` (v0.233). Data aparece mm/dd no headless (idioma
   en-US); no PC do usuário é dd/mm.
+- Largura de texto dentro de `<input>`: medir **no próprio campo** (`value = …` e `scrollWidth`),
+  não num `<span>` com as mesmas classes — o input renderiza com outro peso e dá ~16px a mais (v0.234).
 
 ## 5. Amostras de clientes
 

@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.234.0](#v23400) — 2026-12-01 — Revisões: nome na largura certa, modelo mais largo, PRÓXIMA REVISÃO em 1 linha (v0.234.0)
 - [v0.233.0](#v23300) — 2026-12-01 — Revisões: nome do cliente visível, hora do lembrete no tooltip, card HSV (v0.233.0)
 - [v0.232.0](#v23200) — 2026-12-01 — Peças na Revisão dentro do RESUMO LÍQUIDO + parcelas 6x em versão nova (v0.232.0)
 
@@ -391,6 +392,33 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23400"></a>
+## 2026-12-01 — Revisões: nome na largura certa, modelo mais largo, PRÓXIMA REVISÃO em 1 linha (v0.234.0)
+
+**Causa:** pedido do usuário: (1) nome do cliente só precisa mostrar ~18–19 letras ("CLAUDIO
+AIRTON GRI…"); sobra para o modelo (cortava em "HILUX CD DSL 4X…"); (2) 4 cartões da PRÓXIMA
+REVISÃO numa linha; (3) ordem HSV → PRÓXIMA REVISÃO → PASSAGENS; (4) área de texto do HSV 1
+linha mais baixa.
+**Feito (só `src/revisoes/RevisoesApp.tsx` + teste; nada compartilhado):** colunas 32 | **204**
+(nome; era 280) | **200** (modelo; era 158) | 180 | 166 | 176 = **958px**; grade
+`xl:grid-cols-[minmax(574px,1fr)_1012px]`. Cartões `grid-cols-2 xl:grid-cols-4`, valor
+`text-xl xl:text-lg`, margem `px-2 xl:px-1`, `gap-2 xl:gap-1.5` (abaixo de 1280 tudo como antes,
+2×2). Blocos PRÓXIMA REVISÃO e PASSAGENS trocados de lugar (mesmo código, copiar/recolher
+iguais). Textarea `h-[190px]` → `h-[161px]` (1 linha = 18px × leading 1,625 ≈ 29px).
+**Medidas (Chrome headless, massa fictícia, pior caso "112,2 km/dia", "07/01/2027",
+"21.883 km em 195 dias · último 120,5"):** valor dos cartões xl = 116/120/127px (4 numa linha
+pediria ~660px à esquerda → modelo com 114px, pior que antes); lg = 104/109/115px. Colunas sem
+folga: Revisão 164+16, Ações 158+16, Data 150+16. Em 1280 com barra (~1602px de grade):
+574 + 16 + 1012. A linha pequena do ritmo quebra em 2 linhas (cabe bem); "pelo ritmo" cabe.
+**Gotchas:** (a) medir texto num `<span>` avulso deu 168px para "CLAUDIO AIRTON GRI…", mas o
+`<input>` renderiza com peso 400 e mostrou só "CLAUDIO AIRTON G…" — medir **dentro do próprio
+campo** (`input.value = …; input.scrollWidth`) = 184px. (b) tentativa com esquerda 558px (modelo
+216) quebrou "112,2 km/dia" em 2 linhas em 1280 — voltou a 574. Título PASSAGENS não precisou mudar.
+**Validação:** capturas antes/depois 1280 (barra simulada)/1366/1920: sem rolagem horizontal,
+títulos em 1 linha, cartões na mesma linha, nome "CLAUDIO AIRTON GRI…", COROLLA XEI 2.0 FLEX
+inteiro, HILUX/YARIS perdem ~1 letra. Teste novo: ordem dos cards, `xl:grid-cols-4`, textarea,
+PASSAGENS copiar/recolher.
 
 <a id="v23300"></a>
 ## 2026-12-01 — Revisões: nome do cliente visível, hora do lembrete no tooltip, card HSV (v0.233.0)

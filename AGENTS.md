@@ -36,7 +36,7 @@ original é contrato).
 | **Orçamentos** | `src/components/OrcamentosApp.tsx` + `src/sistema/` | Lista de itens colada (card **CLAUDE**) ou PDF/print do sistema (card **SISTEMA**, pdf.js + OCR) → soma, desconto em peças, parcelas → prévia → **PNG** + histórico |
 | **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (7 layouts) → PNG |
 | **Dados** | `src/dados/` | Tabelas e notas de apoio em sub-abas (peças, O.S's…), com busca |
-| **Revisões** | `src/revisoes/` | Passagens do HSV (portal Toyota; card **HSV**) → projeção da próxima revisão (10 mil km / 12 meses) + lista com lembrete e WhatsApp |
+| **Revisões** | `src/revisoes/` | Passagens do HSV (portal Toyota; coluna esquerda: **HSV → PRÓXIMA REVISÃO → PASSAGENS**) → projeção da próxima revisão (10 mil km / 12 meses) + lista com lembrete e WhatsApp |
 | **Calendário** | `src/calendario/` | Grade do mês com os lembretes dos 3 históricos (só leitura, v0.199) |
 
 Lista das abas = `ABAS` em `src/App.tsx` (rótulos renomeáveis com duplo clique, `rotulos_v1`).

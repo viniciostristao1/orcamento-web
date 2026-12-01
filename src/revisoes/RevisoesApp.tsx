@@ -284,7 +284,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   return (
     <div className="ui-compacta pt-1 pb-16 text-slate-200">
       <div className="mx-auto space-y-6">
-        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(540px,1fr)_1046px] items-start">
+        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(574px,1fr)_1012px] items-start">
         <div className="min-w-0 space-y-6">
         <NeonCard
           title="HSV"
@@ -293,7 +293,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
           actions={<ClearButton onClick={() => { setTexto(''); setDados(null); }} label="Limpar passagens" />}
         >
           <textarea
-            className="campo-tema w-full h-[190px] p-6 text-lg font-mono leading-relaxed border border-slate-800 rounded-2xl focus:border-blue-500 outline-none transition-colors resize-none overflow-x-auto whitespace-pre scrollbar-hide"
+            className="campo-tema w-full h-[161px] p-6 text-lg font-mono leading-relaxed border border-slate-800 rounded-2xl focus:border-blue-500 outline-none transition-colors resize-none overflow-x-auto whitespace-pre scrollbar-hide"
             placeholder="Cole aqui as passagens copiadas do portal Toyota (Chassi, Veículo, Toyota 10 e a tabela Posição/Abertura/KM/OS...)"
             value={texto}
             wrap="off"
@@ -319,73 +319,29 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
               </p>
             )}
 
-            {passagensRecentes.length > 0 && (
-              <NeonCard title={passagensOrdenadas.length > 3 ? `PASSAGENS (ÚLTIMAS 3 DE ${passagensOrdenadas.length})` : `PASSAGENS (${passagensOrdenadas.length})`} borderColor="#f59e0b" compact collapsible defaultOpen={false}
-                actions={
-                  <button
-                    type="button"
-                    onClick={copiarPassagens}
-                    aria-label={copiadoPassagens ? 'Passagens copiadas' : 'Copiar passagens'}
-                    title={copiadoPassagens ? 'Passagens copiadas' : 'Copiar passagens (sem OS)'}
-                    className={`flex items-center justify-center p-3 rounded-xl border transition-all cursor-pointer active:scale-95 ${
-                      copiadoPassagens
-                        ? 'bg-green-600 border-green-700 text-white'
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-                    }`}
-                  >
-                    {copiadoPassagens ? <Check size={18} strokeWidth={3} /> : <Copy size={18} />}
-                  </button>
-                }
-              >
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left">
-                    <thead>
-                      <tr className="border-b border-slate-800">
-                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Data</th>
-                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right">KM</th>
-                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">OS</th>
-                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Revisão</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {passagensRecentes.map((p, i) => (
-                        <tr key={`${p.os}-${i}`} className="border-b border-slate-800/50 last:border-0">
-                          <td className="px-3 py-2 text-base font-bold text-slate-100 whitespace-nowrap">{p.abertura}</td>
-                          <td className="px-3 py-2 text-base font-bold text-slate-100 text-right whitespace-nowrap">
-                            {formatarKmPtBr(p.km)}
-                          </td>
-                          <td className="px-3 py-2 text-base text-slate-400 whitespace-nowrap">{p.os}</td>
-                          <td className="px-3 py-2 text-base text-slate-200">
-                            {limparDescricaoRevisao(p.descricao)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </NeonCard>
-            )}
-
+            {/* v0.234: ordem HSV → PRÓXIMA REVISÃO → PASSAGENS. */}
             {projecao && (
               <NeonCard
                 title="PRÓXIMA REVISÃO"
                 borderColor="emerald-500"
                 compact
               >
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="px-2 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                {/* v0.234: no xl os 4 cartões ficam numa linha (valor xl→lg e
+                    margem px-1 para caber; medido no Chrome, ver APRENDIZADOS). */}
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 xl:gap-1.5">
+                  <div className="px-2 xl:px-1 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">KM alvo</span>
-                    <span className="titulo-tema text-xl font-black text-slate-100">
+                    <span className="titulo-tema text-xl xl:text-lg font-black text-slate-100">
                       {formatarKmPtBr(projecao.kmAlvo)} km
                     </span>
                   </div>
-                  <div className="px-2 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                  <div className="px-2 xl:px-1 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Data limite</span>
-                    <span className="titulo-tema text-xl font-black text-slate-100">{projecao.dataLimite}</span>
+                    <span className="titulo-tema text-xl xl:text-lg font-black text-slate-100">{projecao.dataLimite}</span>
                   </div>
-                  <div className="px-2 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
+                  <div className="px-2 xl:px-1 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Ritmo médio</span>
-                    <span className="titulo-tema text-xl font-black text-slate-100">
+                    <span className="titulo-tema text-xl xl:text-lg font-black text-slate-100">
                       {projecao.kmPorDia !== null ? `${formatarKmPorDia(projecao.kmPorDia)} km/dia` : '—'}
                     </span>
                     {projecao.kmPorDia !== null && (
@@ -395,9 +351,9 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                       </span>
                     )}
                   </div>
-                  <div className="px-2 py-2 bg-emerald-600/10 rounded-2xl border border-emerald-500/30 text-center">
+                  <div className="px-2 xl:px-1 py-2 bg-emerald-600/10 rounded-2xl border border-emerald-500/30 text-center">
                     <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Previsão</span>
-                    <span className="titulo-tema text-xl font-black text-emerald-400">{projecao.dataPrevista}</span>
+                    <span className="titulo-tema text-xl xl:text-lg font-black text-emerald-400">{projecao.dataPrevista}</span>
                     <span className="block text-[10px] font-bold text-emerald-500">
                       {projecao.motivoPrevisao === 'ritmo' ? 'pelo ritmo' : 'pelo limite'}
                       {projecao.dataEstimadaPorRitmo && projecao.motivoPrevisao === 'limite'
@@ -469,6 +425,53 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   <Plus size={20} strokeWidth={3} />
                   {salvoAgora ? 'Salvo na lista!' : 'Adicionar à lista'}
                 </button>
+              </NeonCard>
+            )}
+
+            {passagensRecentes.length > 0 && (
+              <NeonCard title={passagensOrdenadas.length > 3 ? `PASSAGENS (ÚLTIMAS 3 DE ${passagensOrdenadas.length})` : `PASSAGENS (${passagensOrdenadas.length})`} borderColor="#f59e0b" compact collapsible defaultOpen={false}
+                actions={
+                  <button
+                    type="button"
+                    onClick={copiarPassagens}
+                    aria-label={copiadoPassagens ? 'Passagens copiadas' : 'Copiar passagens'}
+                    title={copiadoPassagens ? 'Passagens copiadas' : 'Copiar passagens (sem OS)'}
+                    className={`flex items-center justify-center p-3 rounded-xl border transition-all cursor-pointer active:scale-95 ${
+                      copiadoPassagens
+                        ? 'bg-green-600 border-green-700 text-white'
+                        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                    }`}
+                  >
+                    {copiadoPassagens ? <Check size={18} strokeWidth={3} /> : <Copy size={18} />}
+                  </button>
+                }
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-slate-800">
+                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Data</th>
+                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right">KM</th>
+                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">OS</th>
+                        <th className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Revisão</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {passagensRecentes.map((p, i) => (
+                        <tr key={`${p.os}-${i}`} className="border-b border-slate-800/50 last:border-0">
+                          <td className="px-3 py-2 text-base font-bold text-slate-100 whitespace-nowrap">{p.abertura}</td>
+                          <td className="px-3 py-2 text-base font-bold text-slate-100 text-right whitespace-nowrap">
+                            {formatarKmPtBr(p.km)}
+                          </td>
+                          <td className="px-3 py-2 text-base text-slate-400 whitespace-nowrap">{p.os}</td>
+                          <td className="px-3 py-2 text-base text-slate-200">
+                            {limparDescricaoRevisao(p.descricao)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </NeonCard>
             )}
           </>
@@ -658,15 +661,17 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             <div className="overflow-x-auto rounded-2xl border border-slate-800 xl:w-fit">
               {/* Largura FIXA (colunas medidas no Chrome, v0.233): sem vãos
                   entre colunas; a folga da tela vai para a coluna do HSV.
-                  Total 992px cabe em 1280 COM barra de rolagem vertical e
-                  deixa à esquerda os 540px que o título "PASSAGENS (ÚLTIMAS
-                  3 DE 12)" pede em 1 linha (medido: 532). No xl o nome ganha
-                  280px (a hora saiu de Ações); no lg as colunas encolhem. */}
-              <table className="w-full xl:w-[992px] table-fixed border-collapse text-left">
+                  Total 958px cabe em 1280 COM barra de rolagem vertical e
+                  deixa à esquerda 574px: os 4 cartões da PRÓXIMA REVISÃO
+                  numa linha com "112,2 km/dia" sem quebrar (558 quebrava)
+                  (v0.234). Nome 204px = mostra "CLAUDIO AIRTON GRI…" (184px
+                  medidos DENTRO do campo); o resto vai para o modelo (200px).
+                  No lg as colunas encolhem. */}
+              <table className="w-full xl:w-[958px] table-fixed border-collapse text-left">
                 <colgroup>
                   <col className="w-[32px]" />
-                  <col className="w-[150px] xl:w-[280px]" />
-                  <col className="w-[158px]" />
+                  <col className="w-[150px] xl:w-[204px]" />
+                  <col className="w-[158px] xl:w-[200px]" />
                   <col className="w-[180px]" />
                   <col className="w-[166px]" />
                   <col className="w-[176px]" />

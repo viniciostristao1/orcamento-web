@@ -119,18 +119,18 @@ describe('lista de previsões em tabela densa', () => {
       }
     }
     expect(grade).not.toBeNull();
-    // v0.233: coluna direita 1046px = tabela FIXA de 992px + bordas do card
+    // v0.234: coluna direita 1012px = tabela FIXA de 958px + bordas do card
     // (cabe em 1280 com barra de rolagem); a esquerda (HSV) fica com o resto,
-    // mínimo 540px (título "PASSAGENS (ÚLTIMAS 3 DE 12)" em 1 linha).
-    expect(grade!.className).toContain('xl:grid-cols-[minmax(540px,1fr)_1046px]');
+    // mínimo 574px (4 cartões da PRÓXIMA REVISÃO numa linha).
+    expect(grade!.className).toContain('xl:grid-cols-[minmax(574px,1fr)_1012px]');
     expect(tabela.className).toContain('table-fixed');
-    expect(tabela.className).toContain('xl:w-[992px]');
+    expect(tabela.className).toContain('xl:w-[958px]');
     // Largura de cada coluna no xl (a classe xl: vence a do lg quando existe).
     const larguraXl = (c: Element) =>
       Number((/xl:w-\[(\d+)px\]/.exec(c.className) ?? /w-\[(\d+)px\]/.exec(c.className))?.[1]);
     const larguras = [...tabela.querySelectorAll('col')].map(larguraXl);
-    expect(larguras).toEqual([32, 280, 158, 180, 166, 176]);
-    expect(larguras.reduce((a, b) => a + b, 0)).toBe(992);
+    expect(larguras).toEqual([32, 204, 200, 180, 166, 176]);
+    expect(larguras.reduce((a, b) => a + b, 0)).toBe(958);
     // Nome e modelo podem abreviar (reticências) com o texto inteiro no title.
     const nome = screen.getByLabelText('Nome do cliente 9BRBD48E8R2345678') as HTMLInputElement;
     expect(nome.className).toContain('text-ellipsis');
@@ -167,6 +167,39 @@ describe('lista de previsões em tabela densa', () => {
     expect(relogio.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(relogio);
     expect((screen.getByLabelText('Data e hora do lembrete') as HTMLInputElement).value).toBe('2027-09-20T09:00');
+  });
+
+  // v0.234: ordem HSV → PRÓXIMA REVISÃO → PASSAGENS; 4 cartões numa linha
+  // no xl; área de texto do HSV 1 linha mais baixa (190 → 161px).
+  it('coluna esquerda: HSV, PRÓXIMA REVISÃO e PASSAGENS nessa ordem; cartões em 1 linha', () => {
+    const texto = [
+      'Chassi: 9BRBD48E8R2345678',
+      'Veículo: YARIS HB XL PLUS CON AT\tKatashiki: NSP151L-HHXRGG',
+      'Posição', 'Abertura', 'KM', 'Distribuidor', 'OS', 'Sts', 'Item', 'Tipo', 'Descrição',
+      '2\t14/10/2026\t60306\t1 - OFICINA EXEMPLO LTDA\t100001\tF\t1\tCSP\tREVISAO 06 60000 X',
+      '3\t30/12/2025\t52260\t1 - OFICINA EXEMPLO LTDA\t100002\tF\t1\tCSP\t5 REVISAO 50 000 X',
+    ].join('\n');
+    irParaLista();
+    const area = screen.getByLabelText('Texto das passagens do portal Toyota');
+    expect(area.className).toContain('h-[161px]');
+    fireEvent.change(area, { target: { value: texto } });
+    fireEvent.click(screen.getByRole('button', { name: 'Processar revisões' }));
+    const hsv = screen.getByText('HSV');
+    const proxima = screen.getByText('PRÓXIMA REVISÃO');
+    const passagens = screen.getByText('PASSAGENS (2)');
+    expect(hsv.compareDocumentPosition(proxima) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(proxima.compareDocumentPosition(passagens) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Cartões: 2×2 abaixo do xl, 4 numa linha no xl (valor um tamanho menor).
+    const km = screen.getByText('KM alvo').parentElement as HTMLElement;
+    const grade = km.parentElement as HTMLElement;
+    expect(grade.className).toContain('grid-cols-2');
+    expect(grade.className).toContain('xl:grid-cols-4');
+    expect(grade.children).toHaveLength(4);
+    expect((km.querySelector('.titulo-tema') as HTMLElement).className).toContain('xl:text-lg');
+    // PASSAGENS continua com copiar e recolher.
+    expect(screen.getByRole('button', { name: 'Copiar passagens' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar PASSAGENS (2)' }));
+    expect(screen.getByText('100001')).toBeTruthy();
   });
 
   it('card de colar passagens se chama HSV (sistema da Toyota)', () => {

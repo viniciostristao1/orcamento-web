@@ -39,7 +39,9 @@
 - ORÇAMENTO DO SISTEMA **minimizável** (setinha no header; estado persistido com migração do formato antigo sem reset) (v0.227).
 - Botão "+" do CLAUDE limpa lista, revisão (aprovada + peças) e WhatsApp; desconto/parcelas ficam (só o manual restaura 5/6x) (v0.229).
 - ~~Tabela de Revisões em **largura fixa** (854px, colunas definidas, sem vãos); a folga da tela vai para COLAR PASSAGENS; nome do cliente e modelo podem abreviar com "…" (v0.231, 01/12/2026).~~ → larguras revistas na v0.233.
-- Aba Revisões: tabela em **largura fixa de 992px** (nome do cliente 280px), coluna esquerda (HSV) com o resto, **mínimo 540px** (títulos em 1 linha); sem rolagem horizontal em 1280+ mesmo com barra de rolagem; nome e modelo podem abreviar com "…" (v0.233, 01/12/2026).
+- ~~Aba Revisões: tabela em **largura fixa de 992px** (nome do cliente 280px), coluna esquerda (HSV) com o resto, **mínimo 540px** (títulos em 1 linha); sem rolagem horizontal em 1280+ mesmo com barra de rolagem; nome e modelo podem abreviar com "…" (v0.233, 01/12/2026).~~ → larguras revistas na v0.234.
+- Aba Revisões: nome do cliente com a largura que mostra **~18–19 letras** ("CLAUDIO AIRTON GRI…", coluna 204px); o resto vai para o modelo (200px); tabela fixa 958px; coluna esquerda mínimo 574px; sem rolagem horizontal em 1280+ com barra de rolagem (v0.234, 01/12/2026).
+- Coluna esquerda da aba Revisões na ordem **HSV → PRÓXIMA REVISÃO → PASSAGENS**; os 4 cartões da PRÓXIMA REVISÃO **numa linha** no desktop (valor um tamanho menor; 2×2 abaixo de 1280); área de texto do HSV 1 linha mais baixa (v0.234, 01/12/2026).
 - Hora do lembrete **não aparece** ao lado do relógio na lista de Revisões — fica no tooltip do botão e no editor (v0.233, 01/12/2026).
 - Card de colar passagens da aba Revisões se chama **HSV** = sistema da Toyota de onde vem o histórico (era "COLAR PASSAGENS"); "passagens" continua onde fala das passagens em si (v0.233, 01/12/2026).
 - ~~Grade da aba Revisões: coluna esquerda fixa (340px na v0.229.0, 350px na v0.230.0 para o título caber em 1 linha); tabela sem rolagem horizontal em telas de 1280px ou mais; data completa no campo (v0.229–v0.230).~~ → grade revista na v0.231.
