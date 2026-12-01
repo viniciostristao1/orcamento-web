@@ -8,6 +8,8 @@
 ### Funcionalidade
 - **"Novo orçamento manual" não limpa `ajustesManuais`, `revDesc`/`revDados`** — o registro novo sai com ajustes zerados, mas os campos em tela mantêm o valor anterior (só vale o digitado seguinte ao gerar). Observado em 30/11/2026 (v0.228); sem mexer por enquanto, a pedido do usuário.
 
+- **Números na fonte serifada (Fraunces, old-style) fora dos cartões** — levantados na v0.237, aguardando decisão do usuário: título do mês no Calendário ("DEZEMBRO 2026"); títulos "PASSAGENS (ÚLTIMAS 3 DE N)" e "LISTA DE PREVISÕES (N)" em Revisões. Só aparecem nos temas serifados.
+
 ### Manutenção (podem esperar)
 - **Atualizar dependências menores** — `npm outdated` em 30/11/2026: lucide-react 1.48→1.84,
   vite 8.3→8.4, oxlint 1.85→1.95, tailwind 4.3.3→4.3.5, react 19.3.0→19.3.1 etc. Sem urgência.
@@ -19,6 +21,7 @@
   usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 01/12/2026 (v0.237.0) — Números dos cartões do RESUMO LÍQUIDO e da PRÓXIMA REVISÃO saíam com serifa e dígitos old-style (Fraunces) nos temas serifados.
 - 01/12/2026 (v0.236.0) — Tire Flyer: borracha limpa também o CONTATO (histórico intacto); Calendário sem hora na etiqueta; CLAUDE com os 4 campos numa fileira (card 94px CSS mais baixo); coluna da direita 386 → 404px.
 - 01/12/2026 (v0.235.0) — Revisões: ritmo sem "último", cartões mais baixos, play na altura do Adicionar, coluna esquerda mais estreita; Calendário com contagem na legenda; Histórico no CLAUDE.
 - 01/12/2026 (v0.234.0) — Revisões: nome do cliente na largura pedida (~18–19 letras), modelo mais largo, cartões da PRÓXIMA REVISÃO numa linha, PASSAGENS abaixo, HSV 1 linha mais baixo.

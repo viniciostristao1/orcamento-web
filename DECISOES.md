@@ -46,6 +46,7 @@
 - Botão **Histórico** também no cabeçalho do CLAUDE, ao lado dos roxos (mesmo componente/ação do SISTEMA) (v0.235, 01/12/2026).
 - Tire Flyer: a borracha do DADOS DA TABELA limpa também o CONTATO (nome/placa e telefone), sem confirmação (como antes); o histórico do Tire Flyer nunca é apagado por ela; as borrachas de cada campo seguem iguais (v0.236, 01/12/2026).
 - Calendário: etiqueta do lembrete só com o nome; a hora fica no tooltip (v0.236, 01/12/2026).
+- Números dos cartões do RESUMO LÍQUIDO e da PRÓXIMA REVISÃO na fonte de CONTEÚDO do tema (sem serifa) com algarismos alinhados; títulos dos cards seguem na fonte de título (serifada nos temas Dark, Meia-noite, Latte, Creme, Duna). RESUMO com tabulares; PRÓXIMA REVISÃO proporcionais (tabulares estouravam a linha em 1280) (v0.237, 01/12/2026). Outros números na fonte de título (mês do Calendário, contagem em PASSAGENS / LISTA DE PREVISÕES) ficam como estão até o usuário decidir.
 - Orçamentos: WhatsApp + Revisão aprovada + Desconto + Parcelas numa fileira só no CLAUDE; placeholder do WhatsApp encurtado para "51 99999-9999" (cabe inteiro); coluna do CLAUDE −18px → direita 404px, prévia 0,45 (v0.236, 01/12/2026).
 - Coluna esquerda da aba Revisões na ordem **HSV → PRÓXIMA REVISÃO → PASSAGENS**; os 4 cartões da PRÓXIMA REVISÃO **numa linha** no desktop (valor um tamanho menor; 2×2 abaixo de 1280); área de texto do HSV 1 linha mais baixa (v0.234, 01/12/2026).
 - Hora do lembrete **não aparece** ao lado do relógio na lista de Revisões — fica no tooltip do botão e no editor (v0.233, 01/12/2026).

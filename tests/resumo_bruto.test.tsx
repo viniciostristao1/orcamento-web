@@ -41,6 +41,16 @@ describe('PNG mostra o bruto (peças só na margem interna)', () => {
     expect(screen.getByText('Total Peças')).toBeTruthy();
     expect(screen.getByText('Desc. (5%)')).toBeTruthy();
     expect(screen.getByText('Valor Líquido')).toBeTruthy();
+    // v0.237: números do RESUMO LÍQUIDO na fonte de conteúdo (sem serifa),
+    // alinhados e tabulares; o título do card continua na fonte de título.
+    for (const r of ['Total Peças', 'Total Serviços', 'Desc. (5%)', 'Valor Líquido']) {
+      const num = screen.getByText(r).parentElement!.querySelectorAll('span')[1];
+      expect(num.className).toContain('font-[family-name:var(--tema-fonte-conteudo)]');
+      expect(num.className).toContain('lining-nums');
+      expect(num.className).toContain('tabular-nums');
+      expect(num.className).not.toContain('titulo-tema');
+    }
+    expect(screen.getByText('RESUMO LÍQUIDO').className).toContain('titulo-tema');
   });
 });
 

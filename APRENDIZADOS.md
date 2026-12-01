@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
 - [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
 - [v0.235.0](#v23500) — 2026-12-01 — Revisões mais enxuta, contagem na legenda do Calendário, Histórico no CLAUDE (v0.235.0)
 - [v0.234.0](#v23400) — 2026-12-01 — Revisões: nome na largura certa, modelo mais largo, PRÓXIMA REVISÃO em 1 linha (v0.234.0)
@@ -394,6 +395,30 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23700"></a>
+## 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
+
+**Causa:** nos temas serifados (Dark, Meia-noite, Latte, Creme, Duna) os valores dos cartões do
+RESUMO LÍQUIDO e da PRÓXIMA REVISÃO usavam `.titulo-tema` (`font-family: var(--tema-fonte-titulo)`,
+`src/index.css`), que nesses temas é **Fraunces** — desenhada com algarismos **old-style** por
+padrão. A Fraunces embutida (@fontsource, subconjunto latin) só tem as features `liga`/`rvrn`:
+**não tem `lnum` nem `tnum`**, então `font-variant-numeric: lining-nums` não teria efeito.
+(Campo PEÇAS NA REVISÃO já era Inter: `input` usa `--tema-fonte-conteudo`.)
+**Feito:** nos 8 valores, `titulo-tema` → `font-[family-name:var(--tema-fonte-conteudo)]
+lining-nums` (Inter; Plus Jakarta Sans no Meia-noite) — classes Tailwind no próprio elemento,
+sem CSS compartilhado. RESUMO LÍQUIDO + `tabular-nums` (muda enquanto se digita Peças, e tem
+folga: cartões de 237px). PRÓXIMA REVISÃO **sem** tabular: na Inter 900 os tabulares alargam
+~8px por valor ("112,2 km/dia" 115 → 123px) e a linha dos 4 cartões estourou 17px em 1280 com
+barra (518 em 501) — inclusive no tema Azul, que antes cabia exato. Títulos dos cards seguem
+em `.titulo-tema`.
+**Validação:** Chrome headless, temas Dark/Meia-noite/Azul × 1280 (barra simulada)/1366/1920,
+valores de pior caso: sem rolagem horizontal; PRÓXIMA 501/501 em 1280, cartões 79px (Dark era
+94 com a linha pequena quebrando; Meia-noite 94 = antes); RESUMO 64–65px; fileira do CLAUDE
+igual à v0.236 (225/173/172/88 em 1280). Testes: classes dos valores nas duas áreas e título
+ainda em `.titulo-tema`.
+**Varredura (não mudado, pendência):** outros números em `.titulo-tema` = mês do Calendário
+("DEZEMBRO 2026"), "PASSAGENS (ÚLTIMAS 3 DE N)" e "LISTA DE PREVISÕES (N)".
 
 <a id="v23600"></a>
 ## 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)

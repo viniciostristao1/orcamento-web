@@ -332,21 +332,24 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                     a largura do próprio valor (min-content + nowrap) em vez de
                     4 partes iguais pelo maior — a coluna pode ser mais estreita.
                     Conteúdo centrado na vertical: cartões da mesma altura sem
-                    sobra embaixo. */}
+                    sobra embaixo. v0.237: valores na fonte de CONTEÚDO do tema +
+                    lining-nums (a Fraunces dos títulos dava dígitos old-style). SEM
+                    tabular-nums: na Inter os tabulares alargam ~8px por valor e a
+                    linha dos 4 estourava 17px em 1280 (valores fixos, não "dançam"). */}
                 <div className="grid grid-cols-2 xl:grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 xl:gap-1.5">
                   <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">KM alvo</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">
+                    <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">
                       {formatarKmPtBr(projecao.kmAlvo)} km
                     </span>
                   </div>
                   <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Data limite</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">{projecao.dataLimite}</span>
+                    <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">{projecao.dataLimite}</span>
                   </div>
                   <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Ritmo médio</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">
+                    <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">
                       {projecao.kmPorDia !== null ? `${formatarKmPorDia(projecao.kmPorDia)} km/dia` : '—'}
                     </span>
                     {projecao.kmPorDia !== null && (
@@ -357,7 +360,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   </div>
                   <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-emerald-600/10 rounded-2xl border border-emerald-500/30 text-center">
                     <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Previsão</span>
-                    <span className="titulo-tema text-xl xl:text-lg font-black whitespace-nowrap text-emerald-400">{projecao.dataPrevista}</span>
+                    <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums text-xl xl:text-lg font-black whitespace-nowrap text-emerald-400">{projecao.dataPrevista}</span>
                     <span className="block text-[10px] font-bold text-emerald-500">
                       {projecao.motivoPrevisao === 'ritmo' ? 'pelo ritmo' : 'pelo limite'}
                       {projecao.dataEstimadaPorRitmo && projecao.motivoPrevisao === 'limite'

@@ -56,6 +56,7 @@ O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 
 | Termo | Significado |
 |---|---|
+| **Fonte de título × conteúdo** | `--tema-fonte-titulo` (classe `.titulo-tema`, só títulos; Fraunces nos temas serifados — dígitos old-style, sem lnum/tnum na versão embutida) × `--tema-fonte-conteudo` (texto, campos e **números**: `font-[family-name:var(--tema-fonte-conteudo)]`, v0.237). Definidas por tema em `src/index.css`. |
 | **CLAUDE** (card) | Nome do card da aba Orçamentos onde se cola a lista de itens. **Não tem relação com o assistente Claude** — é só o rótulo que o usuário escolheu. |
 | **SISTEMA** (card) | Card que lê o PDF/print do orçamento do sistema da concessionária (`src/sistema/`). |
 | **Complementar** | Layout novo de PDF ("Orçamento de serviços complementares"), botão + azul do SISTEMA. Extração em `extrairComplementar`. |

@@ -197,8 +197,15 @@ describe('lista de previsões em tabela densa', () => {
     expect(grade.className).toContain('xl:grid-cols-[repeat(4,minmax(min-content,1fr))]');
     for (const c of grade.children) {
       expect((c as HTMLElement).className).toContain('justify-center');
-      expect((c.querySelector('.titulo-tema') as HTMLElement).className).toContain('whitespace-nowrap');
+      // v0.237: valor na fonte de conteúdo (sem serifa), algarismos alinhados,
+      // proporcionais (tabulares estouravam a linha em 1280); título segue serifado.
+      const v = c.querySelector('span.font-black.whitespace-nowrap') as HTMLElement;
+      expect(v.className).toContain('font-[family-name:var(--tema-fonte-conteudo)]');
+      expect(v.className).toContain('lining-nums');
+      expect(v.className).not.toContain('tabular-nums');
+      expect(v.className).not.toContain('titulo-tema');
     }
+    expect(screen.getByText('PRÓXIMA REVISÃO').className).toContain('titulo-tema');
     // v0.235: ritmo sem o "· último N"; só "N km em N dias".
     const ritmo = screen.getByText('Ritmo médio').parentElement as HTMLElement;
     expect(ritmo.textContent).toMatch(/km em \d+ dias$/);
@@ -208,7 +215,7 @@ describe('lista de previsões em tabela densa', () => {
     expect(play.className).toContain('h-11');
     expect(play.className).not.toContain('py-5');
     expect(grade.children).toHaveLength(4);
-    expect((km.querySelector('.titulo-tema') as HTMLElement).className).toContain('xl:text-lg');
+    expect((km.querySelector('span.font-black.whitespace-nowrap') as HTMLElement).className).toContain('xl:text-lg');
     // PASSAGENS continua com copiar e recolher.
     expect(screen.getByRole('button', { name: 'Copiar passagens' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar PASSAGENS (2)' }));

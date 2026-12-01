@@ -999,24 +999,28 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                       </button>
                     </div>
                   </div>
+                  {/* v0.237: números na fonte de CONTEÚDO do tema (sem serifa), com
+                      algarismos alinhados e tabulares. A fonte de título (Fraunces nos
+                      temas serifados) desenha dígitos old-style e a versão embutida não
+                      tem lnum/tnum — trocar a fonte é o único jeito de alinhar. */}
                   <div className="grid grid-cols-2 gap-2">
                     <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                       <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Peças</span>
-                      <span className="titulo-tema text-xl font-black text-slate-100">{formatCurrency(visivel.totalPecasGeral)}</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalPecasGeral)}</span>
                     </div>
                     <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
                       <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Serviços</span>
-                      <span className="titulo-tema text-xl font-black text-slate-100">{formatCurrency(visivel.totalServicosGeral)}</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalServicosGeral)}</span>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-emerald-900/40 text-center">
                       <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Desc. ({visivel.descontoPercentual}%)</span>
-                      <span className="titulo-tema text-xl font-black text-emerald-400">- {formatCurrency(visivel.valorDescontoTotal)}</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-emerald-400">- {formatCurrency(visivel.valorDescontoTotal)}</span>
                     </div>
                     <div className="px-3 py-2 bg-blue-600/10 rounded-2xl border border-blue-500/30 text-center">
                       <span className="text-[10px] font-black text-blue-400 uppercase block mb-0.5 underline">Valor Líquido</span>
-                      <span className="titulo-tema text-xl font-black text-blue-400">{formatCurrency(visivel.valorLiquidoFinal)}</span>
+                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-blue-400">{formatCurrency(visivel.valorLiquidoFinal)}</span>
                     </div>
                   </div>
                 </div>
