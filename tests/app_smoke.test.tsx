@@ -1963,7 +1963,7 @@ describe('App — smoke test (render + processar)', () => {
     let no = rs.parentElement;
     let naColunaDireita = false;
     while (no) {
-      if (no.className.includes('xl:w-[457px]')) { naColunaDireita = true; break; }
+      if (no.className.includes('xl:w-[404px]')) { naColunaDireita = true; break; }
       no = no.parentElement;
     }
     expect(naColunaDireita).toBe(true);

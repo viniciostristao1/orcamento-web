@@ -186,11 +186,12 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
 }) => {
   const printableRef = useRef<HTMLDivElement>(null);
   const [alturaDocumento, setAlturaDocumento] = useState(0);
-  // Escala fixa em 0,51 (só o visual): no desktop o holder tem 457px e o
-  // layout é travado em 896px (896 × 0,51 ≈ 457, preenche centrado); fora do
-  // xl, fluido + .51. Histórico: 0,43/386px até v0.235; 0,45/404px na v0.236–
-  // 0.237. Mudar junto com `.preview-orcamento` e o seletor de impressão no index.css.
-  const escala = 0.51;
+  // Escala fixa em 0,45 (só o visual): no desktop o holder tem 404px e o
+  // layout é travado em 896px (896 × 0,45 ≈ 403, preenche centrado); fora do
+  // xl, fluido + .45. Histórico: 0,43/386px até v0.235; 0,45/404px v0.236–0.237;
+  // 0,51/457px só na v0.238 (usuário pediu de volta, v0.239).
+  // Mudar junto com `.preview-orcamento` e o seletor de impressão no index.css.
+  const escala = 0.45;
 
   // Mede a altura real do documento para o preview (só o visual).
   // O PNG/impressão não mudam: transform não afeta o tamanho do nó e o
@@ -406,10 +407,10 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
       </div>
 
       {/* Printable Document Context: no desktop o layout é travado em 896px
-          e a escala fixa (.51) preenche o holder de 457px; fora do xl, tudo
-          como era (fluido + .51). */}
+          e a escala fixa (.45) preenche o holder de 404px; fora do xl, tudo
+          como era (fluido + .45). */}
       <div
-        className="preview-orcamento-holder w-full max-w-4xl mx-auto xl:w-[457px]"
+        className="preview-orcamento-holder w-full max-w-4xl mx-auto xl:w-[404px]"
         style={alturaDocumento ? { height: alturaDocumento * escala } : undefined}
       >
       <div className="preview-orcamento">

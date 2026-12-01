@@ -710,11 +710,11 @@ body {
   zoom: 0.75;
 }
 
-/* Preview do orçamento gerado na tela: 51% do tamanho (só o visual; 43% até a
-   v0.235, 45% na v0.236–0.237 — mudar junto com `escala` no QuoteTable).
+/* Preview do orçamento gerado na tela: 45% do tamanho (só o visual; 43% até a
+   v0.235, 51% só na v0.238 — mudar junto com `escala` no QuoteTable).
    O PNG continua no tamanho real e a impresão sai normal (ver @media print). */
 .preview-orcamento {
-  transform: scale(0.51);
+  transform: scale(0.45);
   transform-origin: top center;
 }
 
@@ -826,7 +826,7 @@ body {
   #grade-orcamentos {
     display: block;
   }
-  #grade-orcamentos .xl\:w-\[457px\] {
+  #grade-orcamentos .xl\:w-\[404px\] {
     width: 100%;
   }
   /* nada de fundo escuro na folha (o root do app ficaria pintado) */

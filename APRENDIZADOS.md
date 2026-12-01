@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 - [v0.238.0](#v23800) — 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)
 - [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
 - [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
@@ -396,6 +397,21 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23900"></a>
+## 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
+
+**Causa:** na v0.238 repassei a largura do MENU DADOS à prévia (404 → 457px, escala 0,45 →
+0,51). O usuário não queria a prévia maior: "quero o tamanho que estava antes, bem menor".
+**Feito:** grade `124px | 1fr | 404px`, pilha e holder 404px, escala 0,45 (QuoteTable +
+`.preview-orcamento` + seletor de impressão no index.css — as mesmas 3 trocas da v0.236, ao
+contrário). Menu fica em 124px; a sobra vai para o centro. PNG igual (documento travado em
+896px). **Lição:** "repasse à prévia" era uma sugestão do usuário com ressalva ("ou, se não
+fizer sentido, me diga a sua sugestão"); mudar o TAMANHO VISÍVEL da prévia deve ser dito
+antes, não só aplicado.
+**Validação:** Chrome headless 1280 (barra simulada)/1366/1920: sem rolagem horizontal; centro
+596/699/748px (ITENS DO ADICIONAL 744/881/947); 4 campos do CLAUDE em 260/200/172/88 (1280);
+prévia 404px; menu 124px.
 
 <a id="v23800"></a>
 ## 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)

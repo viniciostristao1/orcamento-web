@@ -675,7 +675,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
 
   return (
     <>
-      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[124px_minmax(0,1fr)_457px] gap-8">
+      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[124px_minmax(0,1fr)_404px] gap-8">
           {/* MENU DADOS: lateral esquerda, fixo no topo ao rolar. */}
           <aside className="min-w-0 xl:sticky xl:top-24 self-start print:hidden ui-compacta">
             <MenuDados onIr={onIrParaSubAba} onBuscar={onBuscarNosDados} />
@@ -887,9 +887,10 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
           {/* Coluna da direita: pilha com largura única. */}
           <div className="min-w-0">
             {/* Pilha com largura única (prévia = AJUSTES = RESUMO). v0.236:
-                386 → 404px (18px tirados da coluna do CLAUDE). v0.238: → 457px
-                (46px do MENU DADOS 170 → 124 + 7px da coluna do CLAUDE). */}
-            <div className="flex flex-col gap-4 min-w-0 xl:w-[457px]">
+                386 → 404px (18px tirados da coluna do CLAUDE). v0.238 subiu para
+                457px e o usuário pediu de volta os 404px (v0.239); o MENU DADOS
+                ficou em 124px e o centro (CLAUDE) ganhou a sobra. */}
+            <div className="flex flex-col gap-4 min-w-0 xl:w-[404px]">
             {/* Saída (botões + prévia) no topo da coluna direita. O id mantém
                 o scroll pós-gerar e as regras de impressão. */}
             <div id="result-section" className="min-w-0">

@@ -138,14 +138,14 @@ describe('fileira única do CLAUDE e coluna da direita', () => {
     expect(linha.contains(aviso)).toBe(false);
   });
 
-  // v0.238: MENU DADOS 170 → 124px e direita 404 → 457px (prévia 0,51).
-  it('grade: menu 124px e coluna da direita em 457px', () => {
+  // v0.238: MENU DADOS 170 → 124px; v0.239: direita volta a 404px (prévia 0,45).
+  it('grade: menu 124px e coluna da direita em 404px', () => {
     render(<App />);
     const grade = document.querySelector('#grade-orcamentos') as HTMLElement;
-    expect(grade.className).toContain('xl:grid-cols-[124px_minmax(0,1fr)_457px]');
+    expect(grade.className).toContain('xl:grid-cols-[124px_minmax(0,1fr)_404px]');
     gerar('Filtro\tR$ 50,00');
     const holder = document.querySelector('.preview-orcamento-holder') as HTMLElement;
-    expect(holder.className).toContain('xl:w-[457px]');
+    expect(holder.className).toContain('xl:w-[404px]');
   });
 });
 
