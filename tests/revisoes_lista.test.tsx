@@ -119,13 +119,18 @@ describe('lista de previsões em tabela densa', () => {
       }
     }
     expect(grade).not.toBeNull();
-    // v0.231: coluna direita 908px = tabela FIXA de 854px (medida no Chrome
-    // em 1280/1366/1920 sem rolagem) + bordas do card.
-    expect(grade!.className).toContain('xl:grid-cols-[minmax(350px,1fr)_908px]');
+    // v0.233: coluna direita 1046px = tabela FIXA de 992px + bordas do card
+    // (cabe em 1280 com barra de rolagem); a esquerda (HSV) fica com o resto,
+    // mínimo 540px (título "PASSAGENS (ÚLTIMAS 3 DE 12)" em 1 linha).
+    expect(grade!.className).toContain('xl:grid-cols-[minmax(540px,1fr)_1046px]');
     expect(tabela.className).toContain('table-fixed');
-    expect(tabela.className).toContain('xl:w-[854px]');
-    const larguras = [...tabela.querySelectorAll('col')].map((c) => Number(/w-\[(\d+)px\]/.exec(c.className)?.[1]));
-    expect(larguras.reduce((a, b) => a + b, 0)).toBe(854);
+    expect(tabela.className).toContain('xl:w-[992px]');
+    // Largura de cada coluna no xl (a classe xl: vence a do lg quando existe).
+    const larguraXl = (c: Element) =>
+      Number((/xl:w-\[(\d+)px\]/.exec(c.className) ?? /w-\[(\d+)px\]/.exec(c.className))?.[1]);
+    const larguras = [...tabela.querySelectorAll('col')].map(larguraXl);
+    expect(larguras).toEqual([32, 280, 158, 180, 166, 176]);
+    expect(larguras.reduce((a, b) => a + b, 0)).toBe(992);
     // Nome e modelo podem abreviar (reticências) com o texto inteiro no title.
     const nome = screen.getByLabelText('Nome do cliente 9BRBD48E8R2345678') as HTMLInputElement;
     expect(nome.className).toContain('text-ellipsis');
@@ -139,5 +144,34 @@ describe('lista de previsões em tabela densa', () => {
     }
     // Ações alinhada à direita.
     expect(screen.getByRole('columnheader', { name: 'Ações' }).className).toContain('text-right');
+  });
+
+  // v0.233: a hora saiu do lado do relógio (espaço foi para o nome); ela
+  // continua no tooltip do botão e no editor do lembrete.
+  it('lembrete: sem a hora solta em Ações; hora no tooltip e no editor', () => {
+    localStorage.setItem(
+      REVISOES_HISTORICO_KEY,
+      JSON.stringify([{
+        id: 'seed-0', criadoEm: new Date().toISOString(), chassi: CHASSIS[0], veiculo: 'HILUX CD DSL 4X4 SRV AT',
+        nome: 'CLIENTE TESTE 1', telefone: '51999990001', ultimaAbertura: '28/09/2026', ultimoKm: 30000,
+        kmAlvo: 40000, revisaoProxima: 4, dataPrevista: '28/09/2027', motivoPrevisao: 'limite',
+        ritmoKmPorDia: 25.4, chamado: false, lembreteEm: '2027-09-20T09:00', observacao: '', nota: '',
+      }]),
+    );
+    irParaLista();
+    const linha = document.querySelector('tr[data-revisao="seed-0"]') as HTMLElement;
+    const acoes = linha.querySelector('td:last-child') as HTMLElement;
+    expect(acoes.textContent).not.toContain('09:00');
+    const relogio = within(linha).getByLabelText('Lembrete');
+    expect(relogio.getAttribute('title')).toBe('Lembrete em 20/09/2027 09:00');
+    expect(relogio.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(relogio);
+    expect((screen.getByLabelText('Data e hora do lembrete') as HTMLInputElement).value).toBe('2027-09-20T09:00');
+  });
+
+  it('card de colar passagens se chama HSV (sistema da Toyota)', () => {
+    irParaLista();
+    expect(screen.getByText('HSV')).toBeTruthy();
+    expect(screen.queryByText('COLAR PASSAGENS')).toBeNull();
   });
 });

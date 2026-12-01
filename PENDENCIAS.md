@@ -19,6 +19,7 @@
   usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 01/12/2026 (v0.233.0) — Nome do cliente muito cortado na lista de Revisões ("CLECIO L…"): coluna de 118px → 280px; hora do lembrete saiu de Ações; card renomeado para HSV.
 - 01/12/2026 (v0.231.0) — Voto V/P/X no modo CLAUDE criava cópia em vez de marcar o original (agora marca o registro da tela). Tabela de Revisões rolava em 1280–1920 (agora largura fixa de 854px).
 - 30/11/2026 — Dados de clientes (PDFs, prints, nomes e CPF nos testes) removidos do repo
   público e de todo o histórico; `AGENTS.md` reescrito; criados `OPERACAO.md`, `DECISOES.md`,

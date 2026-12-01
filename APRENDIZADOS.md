@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [v0.233.0](#v23300) — 2026-12-01 — Revisões: nome do cliente visível, hora do lembrete no tooltip, card HSV (v0.233.0)
 - [v0.232.0](#v23200) — 2026-12-01 — Peças na Revisão dentro do RESUMO LÍQUIDO + parcelas 6x em versão nova (v0.232.0)
 
 - [v0.231.0](#v23100) — 2026-12-01 — Revisão aprovada e Peças trocam de lugar, voto sem cópia no CLAUDE, tabela de Revisões fixa (v0.231.0)
@@ -390,6 +391,31 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 - [2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)](#bloco-2026-09-24-scaffold-do-projeto-web-build-de-arquivo-unico-ba) — 2026-09-24 — Scaffold do projeto web + build de arquivo único (base do AI Studio)
 
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v23300"></a>
+## 2026-12-01 — Revisões: nome do cliente visível, hora do lembrete no tooltip, card HSV (v0.233.0)
+
+**Causa:** pedido do usuário: na LISTA DE PREVISÕES o nome do cliente aparecia muito cortado
+("CLECIO L…", coluna de 118px mostrava ~99px de texto); a hora ("09:00") ao lado do relógio
+ocupava espaço em Ações; a coluna esquerda era mais larga que o necessário; e o card
+"COLAR PASSAGENS" passa a se chamar **HSV** (sistema da Toyota de onde vem o histórico).
+**Feito (só `src/revisoes/RevisoesApp.tsx` + teste; nenhum CSS/componente compartilhado):**
+(1) hora removida de Ações — continua no `title` do `BotaoRelogio` ("Lembrete em dd/mm/aaaa
+hh:mm", já existia) e no editor; Ações 200 → 176px (conteúdo medido: 158px + padding).
+(2) tabela fixa 854 → **992px**, colunas 32 | **280** (nome; era 118) | 158 | 180 | 166 | 176;
+no lg (<1280) o nome fica em 150px. (3) grade `xl:grid-cols-[minmax(540px,1fr)_1046px]`: a
+esquerda fica com o resto, mínimo 540px. (4) título do card "HSV"; textos de "passagens" em si
+(card PASSAGENS (N), "Limpar passagens", placeholder) mantidos; DECISOES + glossário do AGENTS.
+**Por que 540/992 e não mais largo:** primeira tentativa (tabela 1064, esquerda mín. 420)
+mostrava o nome inteiro, mas quebrava o título "PASSAGENS (ÚLTIMAS 3 DE 4)" em 2 linhas em 1280
+(lição da v0.230). Medido no Chrome: o cabeçalho pede 520px (532px com "3 DE 12"). E 1280 no
+Windows tem barra de rolagem vertical (~23px CSS com o zoom 0,75), então 1280 entrega ~1602px à
+grade: 540 + 16 + 1046 = 1602. O modelo do veículo não ganhou largura (não coube sem quebrar o título).
+**Validação:** capturas antes/depois 1280/1366/1920 (+1280 com barra de 17px simulada) com massa
+fictícia: sem rolagem horizontal, títulos em 1 linha, nome "CLECIO LUIZ FICTICIO DA SILVA"
+inteiro (261px úteis; antes 99), cartões da PRÓXIMA REVISÃO com folga (valor 120px em cartão de
+239px no pior caso). Testes: larguras exatas da grade/colunas, hora fora de Ações e no tooltip/
+editor, card "HSV" sem "COLAR PASSAGENS".
 
 <a id="v23200"></a>
 ## 2026-12-01 — Peças na Revisão dentro do RESUMO LÍQUIDO + parcelas 6x em versão nova (v0.232.0)

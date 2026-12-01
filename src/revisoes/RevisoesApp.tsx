@@ -284,10 +284,10 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   return (
     <div className="ui-compacta pt-1 pb-16 text-slate-200">
       <div className="mx-auto space-y-6">
-        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(350px,1fr)_908px] items-start">
+        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(540px,1fr)_1046px] items-start">
         <div className="min-w-0 space-y-6">
         <NeonCard
-          title="COLAR PASSAGENS"
+          title="HSV"
           borderColor="blue-600"
           compact
           actions={<ClearButton onClick={() => { setTexto(''); setDados(null); }} label="Limpar passagens" />}
@@ -656,16 +656,20 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             </p>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-slate-800 xl:w-fit">
-              {/* Largura FIXA (colunas medidas no Chrome, v0.231): sem vãos
-                  entre colunas; a folga da tela vai para COLAR PASSAGENS. */}
-              <table className="w-full xl:w-[854px] table-fixed border-collapse text-left">
+              {/* Largura FIXA (colunas medidas no Chrome, v0.233): sem vãos
+                  entre colunas; a folga da tela vai para a coluna do HSV.
+                  Total 992px cabe em 1280 COM barra de rolagem vertical e
+                  deixa à esquerda os 540px que o título "PASSAGENS (ÚLTIMAS
+                  3 DE 12)" pede em 1 linha (medido: 532). No xl o nome ganha
+                  280px (a hora saiu de Ações); no lg as colunas encolhem. */}
+              <table className="w-full xl:w-[992px] table-fixed border-collapse text-left">
                 <colgroup>
                   <col className="w-[32px]" />
-                  <col className="w-[118px]" />
+                  <col className="w-[150px] xl:w-[280px]" />
                   <col className="w-[158px]" />
                   <col className="w-[180px]" />
                   <col className="w-[166px]" />
-                  <col className="w-[200px]" />
+                  <col className="w-[176px]" />
                 </colgroup>
                 <thead>
                   <tr className="border-b border-slate-800 bg-slate-950/60">
@@ -793,15 +797,12 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           <StickyNote size={18} />
                         </button>
                         <BotaoWhats telefone={item.telefone} />
-                      <BotaoRelogio
-                        lembreteEm={item.lembreteEm}
-                        onAbrir={() => setLembreteAberto(lembreteAberto === item.id ? null : item.id)}
-                      />
-                        {lembreteTxt && (
-                          <span className="text-[11px] font-bold text-amber-300">
-                            {lembreteTxt.split(' ')[1]}
-                          </span>
-                        )}
+                        {/* A hora do lembrete fica no tooltip do relógio
+                            ("Lembrete em dd/mm/aaaa hh:mm") e no editor. */}
+                        <BotaoRelogio
+                          lembreteEm={item.lembreteEm}
+                          onAbrir={() => setLembreteAberto(lembreteAberto === item.id ? null : item.id)}
+                        />
                         <button
                           type="button"
                           onClick={() => excluirItem(item.id, item.chassi)}
