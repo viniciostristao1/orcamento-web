@@ -72,7 +72,8 @@ Cópias locais (para voltar sem internet, em `/root/backups/`):
 - `Orcamento-v0.231.0.html` (baixada da Release v0.231.0 em 01/12/2026);
 - `Orcamento-v0.232.0.html` (baixada da Release v0.232.0 em 01/12/2026);
 - `Orcamento-v0.233.0.html` (baixada da Release v0.233.0 em 01/12/2026);
-- `Orcamento-v0.234.0.html` (baixada da Release v0.234.0 em 01/12/2026).
+- `Orcamento-v0.234.0.html` (baixada da Release v0.234.0 em 01/12/2026);
+- `Orcamento-v0.235.0.html` (baixada da Release v0.235.0 em 01/12/2026).
 Atualizar a cada Release: baixar o `Orcamento.html` da versão que sai de cena.
 
 ### 2a. Rápido — o usuário volta sozinho
@@ -129,6 +130,9 @@ ela regravar um registro, esses campos novos podem se perder.
   en-US); no PC do usuário é dd/mm.
 - Largura de texto dentro de `<input>`: medir **no próprio campo** (`value = …` e `scrollWidth`),
   não num `<span>` com as mesmas classes — o input renderiza com outro peso e dá ~16px a mais (v0.234).
+- Largura que um `<input>` PRECISA: `style.width='1px'`, pôr o valor e ler `scrollWidth` (inclui o
+  padding). Coluna `auto` de grade com `<input type=number w-full>` não fica na largura do rótulo —
+  o input tem mínimo próprio; usar largura fixa (v0.236).
 
 ## 5. Amostras de clientes
 
