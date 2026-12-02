@@ -1,0 +1,1 @@
+(() => { const e = [...document.querySelectorAll('span[title^="Revisão — "], span[title^="Orçamento — "]')]; return JSON.stringify({ scrollX: document.documentElement.scrollWidth - document.documentElement.clientWidth, n: e.length, ex: e.slice(0, 2).map(s => [s.textContent, s.title]), comHora: e.filter(s => /\d\d:\d\d/.test(s.textContent)).length }); })()

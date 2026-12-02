@@ -1,28 +1,159 @@
-# AGENTS — Gerador de Orçamentos (Toyota Weiand Lajeado)
+# AGENTS — Gerador de Orçamentos (Toyota Weiand Lajeado) — porta de entrada: regras + estado + referência
 
-> **Leia este arquivo primeiro** em toda tarefa deste projeto. Ele diz o que vale **hoje**.
-> Mapa dos outros documentos:
->
-> | Arquivo | Para quê |
-> |---|---|
-> | [`OPERACAO.md`](OPERACAO.md) | Publicar, **voltar versão (rollback)**, o que fazer em erro, limites do ambiente |
-> | [`DECISOES.md`](DECISOES.md) | Decisões do usuário que **continuam valendo** (1 linha cada) |
-> | [`PENDENCIAS.md`](PENDENCIAS.md) | O que está em aberto |
-> | [`APRENDIZADOS.md`](APRENDIZADOS.md) | Diário técnico de **cada versão** (anexar a cada entrega) |
-> | [`docs/AGENTS-legado-v0.204.md`](docs/AGENTS-legado-v0.204.md) | AGENTS antigo (changelog detalhado até a v0.204) — só consulta |
-> | `.claude/skills/publicar-orcamento/` | Skill **só do Claude Code** que executa o `OPERACAO.md` §1 com as checagens |
->
-> **Mais de uma IA trabalha neste projeto.** O procedimento oficial de entrega é o
-> **`OPERACAO.md`** — vale para qualquer agente. A skill é um atalho do Claude Code e espelha o
-> `OPERACAO.md`: quem mudar o procedimento atualiza **os dois** no mesmo commit. Antes de começar,
-> rodar `git pull` e ler as últimas entradas do `APRENDIZADOS.md` (outro agente pode ter publicado).
+**Este é o ÚNICO arquivo de entrada do projeto.** O `CLAUDE.md` da raiz só aponta para cá. Não existe
+`INICIO.md` (nunca existiu aqui). Padronizado em 2026-12-02 pelo molde do Primeiras Palavras
+(`/root/PROMPT_PADRAO_PROJETOS.md`); a numeração dos `§` mudou nessa data — **citações antigas de
+"AGENTS §N" no `APRENDIZADOS.md` falam do arquivo antigo** (preservado em
+[`docs/AGENTS-legado-v0.204.md`](docs/AGENTS-legado-v0.204.md) até a v0.204).
 
-Versão atual: ver `package.json` (`version`) = `src/utils/versao.ts` (`VERSAO`).
-Este arquivo foi revisado na **v0.226.0** (auditoria de estrutura, 30/11/2026).
+App **local** (um único `.html`, sem servidor e sem internet) para gerar orçamentos de oficina em
+PNG. Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 convenções · §3 verificação ·
+§4 versão/release · §5 Definition of Done · §6 canal externo · **§7 estado atual** · **§8 o projeto (referência)**.
 
----
+## 0. Ordem de leitura (sempre)
+1. **Este `AGENTS.md` inteiro** (§0–§8) — regras, estado atual (§7) e o que é o app (§8).
+2. `git pull` e as últimas entradas do [`APRENDIZADOS.md`](APRENDIZADOS.md) — **mais de uma IA trabalha
+   aqui**; outra sessão pode ter publicado (em 2026-12-01 o app saltou da v0.236 para a v0.241 entre sessões).
+3. [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md) — antes de rodar `typecheck`/`test`/`build`/navegador: a VPS é
+   compartilhada, um comando por vez, sem sub-agentes.
+4. [`OPERACAO.md`](OPERACAO.md) — publicar, **voltar versão (rollback)**, o que fazer em erro, limites do ambiente.
+5. [`.claude/skills/`](.claude/skills/) — **ler a descrição das 2 skills antes de agir** (tabela abaixo).
+6. [`DECISOES.md`](DECISOES.md) (o que o usuário decidiu e continua valendo) e [`PENDENCIAS.md`](PENDENCIAS.md).
+7. O código da aba que vai tocar (§8.3).
 
-## 1. O que é
+**Papéis dos docs:** `AGENTS.md` (regras + estado + referência) · `OPERACAO` (publicar/rollback/erros) ·
+`DECISOES` (decisões do usuário, 1 linha cada) · `PENDENCIAS` (em aberto/fechadas) · `APRENDIZADOS`
+(diário técnico de cada versão, topo = mais recente) · `PROTOCOLO_VPS` (como rodar na VPS) ·
+`docs/` (consulta). Sem `ATUALIZACOES.md` por decisão do usuário (2026-12-02): as notas de cada Release
+e o `APRENDIZADOS` cumprem esse papel.
+
+**Skills do projeto** (use-as — não refaça à mão; se uma skill divergir deste arquivo, **vale este
+arquivo** e a skill deve ser corrigida na hora):
+
+| Skill | Por que existe | Quando usar | Como operar (resumo) | Fonte da verdade |
+|---|---|---|---|---|
+| [`publicar-orcamento`](.claude/skills/publicar-orcamento/SKILL.md) | Publicar custa caro se errar (link fixo do usuário, dados no navegador dele) e a ordem importa | Só com o **"pode executar"** do usuário para aquela versão | 1) cópia da versão anterior em `/root/backups/` 2) typecheck → lint → suíte 1× 3) versão nos 2 lugares + build autocontido + docs 4) commit+push, `gh release create` com os 2 arquivos, HTTP 200 + selo no arquivo servido | §4, `OPERACAO.md` §1 |
+| [`medir-layout`](.claude/skills/medir-layout/SKILL.md) | Todo pedido de largura/altura exige medir no Chrome (jsdom não mede) e há armadilhas já vistas | "reduza a coluna", "cabe em 1280?", "sem rolagem", capturas antes/depois | 1) `free -h` 2) `npx vite --port 5199` em segundo plano 3) `scripts/capturar.mjs` em 1280 (com barra), 1366, 1920 4) medir (zoom 0,75) 5) parar o vite num comando separado | §3, `PROTOCOLO_VPS.md`, `OPERACAO.md` §4 |
+
+## 1. Regras de ouro (NÃO violar)
+- **Projeto isolado.** Só `/root/orcamento-web/` (e `/root/backups/` para as cópias de versão). NUNCA tocar em
+  `/root/trading*` nem em outro app.
+- **Publicar (Release) só com o "pode executar" do usuário, a cada versão** — a autorização vale para aquela
+  publicação; a próxima pede de novo. Antes: cópia da versão anterior em `/root/backups/`. **Sem rebase.**
+  Sem a ordem: commit **local** e parar. (Substitui a regra antiga "publicar sem perguntar".)
+- **Não mudar cálculo de dinheiro sem avisar antes**; o PNG fica bruto (§2).
+- **Repo PÚBLICO — dado de cliente nunca vai ao git**: nem PDF/print/PNG, nem nome/CPF/e-mail/telefone real
+  em teste, captura, documento ou script. Só dados fictícios. Amostras reais ficam em `amostras/` (ignorada).
+- **Sem segredo em arquivo, commit ou texto** (chaves, tokens, senhas). O app não usa nenhum.
+- **Verificação local segue o [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md)**: um comando pesado por vez, sem
+  sub-agentes, sem rodar o servidor de teste junto com a suíte.
+- **CSS compartilhado** (`src/index.css`, componentes usados por mais de uma aba): só mexer **avisando** o usuário
+  (as regras de cada pedido costumam limitar a mudança às abas indicadas).
+- **Usar as skills** da tabela do §0.
+- **Público do app = o consultor da oficina** (usuário leigo): texto e botões simples, tudo em português.
+
+## 2. Convenções de código
+- **Português (pt-BR)** em todo texto de UI e nos docs.
+- **TypeScript + React 19 + Tailwind v4**; `npm run typecheck` (`tsc -b`) cobre `src/` **e** `tests/`.
+  Lint = `oxlint` (só ERROS bloqueiam; warnings `set-state-in-effect` e `no-unused-vars` já existem).
+- **Lógica pura em `src/utils/` (e `calendario.ts`, `parseRevisoes.ts`, `extracao.ts`)**, sem React e sem
+  localStorage fora dos módulos de histórico/rascunho — é o que se testa sem tela.
+- **Testes** em `tests/`: arquivos de tela têm `// @vitest-environment jsdom` na 1ª linha; consultar por
+  `getByRole('button', { name })` → ícone-only precisa de `aria-label` + `title`. Quando um botão existe em
+  2 cards (ex.: **Histórico**), usar `getAllByRole(...)[0]`.
+- **Dados de teste e de captura: só fictícios** (ex.: `TST1A23`, `CLIENTE TESTE`).
+- Regras duras do produto e armadilhas conhecidas: abaixo (detalhes por versão no `APRENDIZADOS`).
+
+### Regras duras (não quebrar)
+
+- **Nunca apagar/sobrescrever dados do usuário** (localStorage). Migrações leem o formato antigo.
+- **Arquivo único e offline**: nada de CDN, fonte externa, imagem remota ou `fetch` em runtime.
+  Fontes = `@fontsource/*` (embutidas em base64).
+- **O PNG do cliente é contrato**: `#printable-quote` com layout travado em 896px; nada de `zoom`
+  em `body`/`main`; `zoom: .75` só por seção (`.ui-compacta`); prévia usa `transform: scale`,
+  **nunca** `zoom`.
+- **Tema não vaza para as saídas**: `#printable-quote` e `[data-saida='flyer']` resetam todos os
+  `--tema-*` e as fontes no `index.css`. Token novo usado na saída → adicionar no bloco de reset.
+- **Item desmarcado aparece riscado** no PNG (nunca `opacity` na `<tr>`); só a caixinha some
+  (`data-ui` + filtro do export + `@media print`).
+- **Dados do cliente (placa, nome, chassi, telefone) ficam só no histórico** — não vão para o PNG.
+- **Flyer** = 750px, export `pixelRatio: 2`; o layout clássico (`atual`) não muda.
+- **Botões ícone-only têm `aria-label` + `title`** (testes usam `getByRole('button', {name})`).
+- **Repo é PÚBLICO**: nunca commitar PDF, print ou PNG de cliente real, nem colar nome/CPF/
+  e-mail/telefone real em teste ou documento — usar dados fictícios. Amostras ficam em
+  `amostras/` (ignorada pelo git).
+
+### Armadilhas conhecidas
+
+- `html-to-image` reduz `font-size` 0,1px no clone → `exportarPng` usa `toSvg` + restaura fontes
+  + espera `document.fonts.ready` (v0.3.2, v0.226).
+- Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
+- Modo claro: classes Tailwind não remapeadas pelo `@theme inline` não seguem o tema.
+- Acento claro (bege/cobre…) exige texto escuro no botão primário `.bg-blue-600.text-white`.
+- jsdom ignora `display:none` das abas inativas → nomes acessíveis precisam ser únicos.
+- Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código.
+
+## 3. Verificação local (obrigatória — ver [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md))
+Um de cada vez, na pasta do projeto:
+```bash
+free -h                  # ~2 GB livres antes de começar
+npm run typecheck        # tsc -b (src/ E tests/) — zero erro
+npm run lint             # oxlint — zero ERRO (warnings existentes são aceitos)
+npm test                 # vitest run --testTimeout=20000; suíte inteira ~270–365 s com a VPS calma
+npm run build            # vite build → dist/index.html único (~17 MB, fora do git)
+grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet"' dist/index.html   # as duas dão 0
+```
+- Durante o trabalho: só os testes afetados, **sempre** `npx vitest run --testTimeout=20000 <arquivos>`
+  (o limite padrão de 5 s derruba teste de tela sob carga). Suíte inteira **uma vez** ao fim.
+- Se 1 teste de tela cair por tempo, rodar a suíte de novo **uma** vez; falhou de novo = bug (`OPERACAO.md` §3).
+- `npm run dev` não é verificação: para ver o app de verdade use a skill `medir-layout`.
+- Falta de memória/OOM: **parar e relatar**, não tentar de novo.
+
+## 4. Fluxo de versão/release
+- **Versão** em dois lugares **iguais**: `package.json` (`version`) e `src/utils/versao.ts` (`VERSAO`) — o
+  `tests/versao.test.ts` trava. Layout/funcionalidade = minor (0.242.0); correção = patch (0.241.1).
+- **Sem CI**: build à mão. Entrega = **Release** do GitHub com `Orcamento-vX.Y.Z.html` **e** a cópia estável
+  `Orcamento.html`. Link fixo do usuário (sempre a Release *latest*):
+  `https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html` — o usuário baixa
+  e **substitui o arquivo na mesma pasta** (senão perde o localStorage).
+- **Ordem de uma entrega** (passo a passo e comandos: [`OPERACAO.md`](OPERACAO.md) §1 ou a skill
+  `publicar-orcamento`): 1) autorização "pode executar" 2) cópia da versão anterior em `/root/backups/`
+  3) checagens (§3) 4) versão + build 5) registro (`APRENDIZADOS` + índice, `DECISOES`, `PENDENCIAS`, este
+  arquivo se mudou estrutura) 6) commit + push (sem rebase) 7) `gh release create` 8) HTTP 200 no link fixo **e**
+  selo `vX.Y.Z` no arquivo servido 9) mandar ao usuário versão, link, onde ficou a cópia e o que testar.
+- Mudança **só de documentação/skills/scripts**: commit + push, **sem** versão nova e **sem** Release.
+- **Rollback**: `OPERACAO.md` §2 (`gh release edit vBOA --latest`; nunca `reset --hard` em commit publicado).
+- Cópias locais das versões antigas: `/root/backups/Orcamento-vX.Y.Z.html` (lista no `OPERACAO.md` §2).
+
+## 5. Definition of Done (checklist)
+- [ ] Pedido atendido **só nas abas indicadas**; CSS compartilhado só com aviso (§1).
+- [ ] Testes novos/ajustados + os afetados passam; **suíte inteira 1×** antes de publicar (§3).
+- [ ] `typecheck` e `lint` sem erro; build autocontido (0 `<script src>`, 0 `<link stylesheet>`).
+- [ ] Versão nos 2 lugares (se for entrega) e `APRENDIZADOS` com entrada + índice.
+- [ ] `DECISOES`/`PENDENCIAS`/`OPERACAO` atualizados quando o pedido os afeta.
+- [ ] **§7 Estado atual atualizado** (data, versão, nº de testes, pendências).
+- [ ] Nenhum dado real de cliente no diff (`git diff | grep -nE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}|@(gmail|hotmail|yahoo|outlook)'` vazio).
+- [ ] `git status` limpo no fim; nenhum servidor/navegador de teste ficou rodando.
+- [ ] `tests/docs_padrao.test.ts` verde (CLAUDE.md, links, skills × tabela do §0).
+
+## 6. Canal externo / ponte
+**Não se aplica.** O projeto não usa a ponte com a Muse nem outro canal externo; a "memória" entre sessões é o
+`git log` + `APRENDIZADOS.md` (+ a ficha do projeto na memória do Claude Code).
+
+## 7. Estado atual (atualizar a cada versão — item do §5)
+_Só fatos conferidos._
+- **Data:** 2026-12-02.
+- **Versão:** v0.241.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.241.0, conferido com `gh release list`).
+- **Testes:** 507 testes em 42 arquivos, todos verdes (`npm test` rodado em 2026-12-02 na padronização, 274 s).
+- **Publicado:** v0.241.0 (01/12/2026). Nenhuma publicação nesta padronização (só documentação/skills/scripts/teste-guarda).
+- **Pendências abertas** (detalhe em [`PENDENCIAS.md`](PENDENCIAS.md)): "Novo orçamento manual" não limpa
+  `ajustesManuais`/`revDesc`/`revDados`; números em Fraunces fora dos cartões (aguarda decisão); Desconto vazio
+  vira NaN no GERAR; manutenção (dependências, cópias antigas no GitHub, APRENDIZADOS grande).
+- **Decisões em aberto:** as de `PENDENCIAS.md` (Fraunces). Padronização: sem `ATUALIZACOES.md` (decidido).
+- **Não conferido nesta padronização:** o selo do arquivo servido pelo link fixo (nada foi publicado).
+
+## 8. O projeto — referência
+### 8.1 O que é
 
 App **local** (um único arquivo `.html`, aberto com duplo clique no Chrome, **sem servidor,
 sem internet, sem IA**) para o consultor da oficina gerar **orçamentos** em PNG e mandar ao
@@ -56,7 +187,8 @@ documento (escala 0,45 — `escala` no QuoteTable **e** `.preview-orcamento` no 
 juntos; o documento interno é travado em **896px** para o PNG não mudar) + **AJUSTE (ID VALOR)** (o RESUMO LÍQUIDO saiu daqui na v0.241).
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 
-## 2. Glossário
+
+### 8.2 Glossário
 
 | Termo | Significado |
 |---|---|
@@ -76,7 +208,8 @@ O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 | **HSV** | Sistema da Toyota de onde o usuário copia o histórico de passagens do veículo; nome do card de colar da aba Revisões (era "COLAR PASSAGENS" até a v0.232). |
 | **Borracha** | Botão de limpar de cada card (cada uma limpa um conjunto específico de campos). |
 
-## 3. Mapa do código
+
+### 8.3 Mapa do código
 
 ```
 src/
@@ -113,62 +246,6 @@ dist/index.html                  build único (~17 MB, fora do git) — é o que
 meianoite, cobre, latte, creme, dark, duna. Adicionar tema = slug no `tema.ts` + bloco
 `[data-tema='x']` no `index.css` + entrada `OPCOES` em `ConfiguracoesTema.tsx`.
 
-## 4. Comandos
 
-```bash
-npm install          # dependências
-npm run dev          # servidor de desenvolvimento
-npm run typecheck    # tsc -b (cobre src/ E tests/ — tsconfig.app.json "include")
-npm run lint         # oxlint — só ERROS bloqueiam; warnings set-state-in-effect são aceitos
-npm test             # vitest run --testTimeout=20000 (~100 s; 1 teste de tela às vezes falha por carga)
-npm run build        # vite build → dist/index.html único
-```
-
-`npm run build` é só `vite build` de propósito (o typecheck roda separado).
-
-## 5. Fluxo de trabalho (vale para toda sessão)
-
-**Regra do usuário:** toda entrega de mudança no app termina em **commit + push + Release +
-link**, **sem perguntar** (só segurar se ele pedir para esperar). Mudança grande de layout:
-mostrar preview/mockup e esperar OK **antes** de implementar.
-
-1. **Plano** — entender o pedido; se mexe em layout grande ou em dado do usuário, mostrar antes.
-2. **Implementação** — respeitar as regras duras (§6).
-3. **Teste** — typecheck → lint → test → build (um de cada vez; a VPS é compartilhada).
-4. **Registro** — entrada nova no `APRENDIZADOS.md` (Causa / Feito / Validação) + índice no topo;
-   se for decisão nova do usuário, 1 linha no `DECISOES.md`; se fechar/abrir pendência, `PENDENCIAS.md`;
-   se mudar estrutura, comando ou fluxo, atualizar este arquivo.
-5. **Versão** — `package.json` **e** `src/utils/versao.ts` iguais (`tests/versao.test.ts` trava).
-6. **Commit + push + Release + link** — passo a passo em [`OPERACAO.md`](OPERACAO.md), ou rodar a
-   skill **`publicar-orcamento`**.
-
-Mudança só de documentação: commit + push, **sem** versão nova e **sem** Release.
-
-## 6. Regras duras (não quebrar)
-
-- **Nunca apagar/sobrescrever dados do usuário** (localStorage). Migrações leem o formato antigo.
-- **Arquivo único e offline**: nada de CDN, fonte externa, imagem remota ou `fetch` em runtime.
-  Fontes = `@fontsource/*` (embutidas em base64).
-- **O PNG do cliente é contrato**: `#printable-quote` com layout travado em 896px; nada de `zoom`
-  em `body`/`main`; `zoom: .75` só por seção (`.ui-compacta`); prévia usa `transform: scale`,
-  **nunca** `zoom`.
-- **Tema não vaza para as saídas**: `#printable-quote` e `[data-saida='flyer']` resetam todos os
-  `--tema-*` e as fontes no `index.css`. Token novo usado na saída → adicionar no bloco de reset.
-- **Item desmarcado aparece riscado** no PNG (nunca `opacity` na `<tr>`); só a caixinha some
-  (`data-ui` + filtro do export + `@media print`).
-- **Dados do cliente (placa, nome, chassi, telefone) ficam só no histórico** — não vão para o PNG.
-- **Flyer** = 750px, export `pixelRatio: 2`; o layout clássico (`atual`) não muda.
-- **Botões ícone-only têm `aria-label` + `title`** (testes usam `getByRole('button', {name})`).
-- **Repo é PÚBLICO**: nunca commitar PDF, print ou PNG de cliente real, nem colar nome/CPF/
-  e-mail/telefone real em teste ou documento — usar dados fictícios. Amostras ficam em
-  `amostras/` (ignorada pelo git).
-
-## 7. Armadilhas conhecidas (detalhes no APRENDIZADOS)
-
-- `html-to-image` reduz `font-size` 0,1px no clone → `exportarPng` usa `toSvg` + restaura fontes
-  + espera `document.fonts.ready` (v0.3.2, v0.226).
-- Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
-- Modo claro: classes Tailwind não remapeadas pelo `@theme inline` não seguem o tema.
-- Acento claro (bege/cobre…) exige texto escuro no botão primário `.bg-blue-600.text-white`.
-- jsdom ignora `display:none` das abas inativas → nomes acessíveis precisam ser únicos.
-- Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código.
+**Ambiente:** Node 20, Vite 8, React 19, Tailwind 4, vitest 4 + jsdom, oxlint, TypeScript ~6.0; fontes
+`@fontsource` embutidas. Headless Chrome para ver o app: ver `OPERACAO.md` §4 e a skill `medir-layout`.

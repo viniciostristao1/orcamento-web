@@ -10,6 +10,7 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 
 ## Índice de versões
 
+- [padronizacao-2026-12-02](#padronizacao-2026-12-02) — 2026-12-02 — Padronização de AGENTS/CLAUDE/PROTOCOLO_VPS/skills pelo molde do Primeiras Palavras (sem versão)
 - [v0.241.0](#v24100) — 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
@@ -401,6 +402,27 @@ O [índice de versões](#indice-de-versoes) lista todos os blocos.
 <!-- INDICE-VERSOES-FIM -->
 
 <!-- v0.240.0 e v0.241.0 saíram juntas no Release v0.241.0 (a v0.240.0 não teve Release própria). -->
+<a id="padronizacao-2026-12-02"></a>
+## 2026-12-02 — Padronização de AGENTS/CLAUDE/PROTOCOLO_VPS/skills (sem versão)
+
+**Causa:** pedido do usuário (`/root/PROMPT_PADRAO_PROJETOS.md`, molde = Primeiras Palavras): um único arquivo de
+entrada com numeração fixa, `CLAUDE.md` curto, protocolo da VPS e skills com tabela. Diagnóstico: o `AGENTS.md`
+mandava publicar "sem perguntar" (a regra real hoje é "pode executar" + cópia em `/root/backups/` + sem rebase),
+não havia `CLAUDE.md`/`PROTOCOLO_VPS.md`, e só 1 skill (sem tabela). Links e `INICIO.md`: nada a corrigir
+(`INICIO.md` nunca existiu aqui).
+**Feito (só documentação/skills/scripts/teste-guarda; nenhuma versão, nenhum Release):**
+`AGENTS.md` reorganizado em §0–§8 (conteúdo antigo preservado em §2/§8; **§N antigos do AGENTS citados neste diário
+falam do arquivo antigo**) com a regra de publicar corrigida, tabela de skills, DoD e §7 Estado atual;
+`CLAUDE.md` (12 linhas); `PROTOCOLO_VPS.md` (Node: 1 comando por vez, `timeout 590 npm test`, vite parado em
+comando separado); `README.md`, `OPERACAO.md` (portão "pode executar", passo 0 de cópia, selo no arquivo servido) e
+skill `publicar-orcamento` alinhados; **skill nova `medir-layout`** + `scripts/capturar.mjs` e `scripts/exemplos/`
+(os scripts de captura viviam no scratchpad temporário); `tests/docs_padrao.test.ts` (teste-guarda).
+**Regra para não repetir:** mexeu em skill, §N ou link → rodar `tests/docs_padrao.test.ts`; ele reprova CLAUDE.md
+longo, link/caminho quebrado, skill sem frontmatter/linha na tabela do §0 e `AGENTS §N` inexistente. Provado com
+um projeto-exemplo ruim no próprio teste. Sem `ATUALIZACOES.md` (decisão do usuário).
+**Validação:** typecheck sem erro; suíte inteira (ver nº no AGENTS §7); script de captura testado contra
+`dist/index.html` em 1280 (Orçamentos e Calendário).
+
 <a id="v24100"></a>
 ## 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
 

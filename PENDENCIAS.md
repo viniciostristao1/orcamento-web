@@ -36,5 +36,5 @@
 - 30/11/2026 — Dados de clientes (PDFs, prints, nomes e CPF nos testes) removidos do repo
   público e de todo o histórico; `AGENTS.md` reescrito; criados `OPERACAO.md`, `DECISOES.md`,
   este arquivo e a skill `publicar-orcamento`; título duplicado da v0.223.0 no APRENDIZADOS corrigido.
-- Pendências antigas do AGENTS (§8: "usuário testar no Chrome", "conferir index.css do AI
+- Pendências antigas do AGENTS antigo (§8: "usuário testar no Chrome", "conferir index.css do AI
   Studio") — obsoletas: o app está em uso real desde então.

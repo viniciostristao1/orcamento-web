@@ -1,17 +1,23 @@
 ---
 name: publicar-orcamento
-description: Publica uma versão nova do Gerador de Orçamentos (/root/orcamento-web) com todas as checagens — typecheck, lint, testes, build autocontido, versão sincronizada, APRENDIZADOS, docs, commit+push, Release com Orcamento.html e conferência do link fixo. Usar ao terminar uma mudança aprovada no app ("publica", "solta a versão", "manda o link") ou quando o fluxo do AGENTS.md chegar na entrega. Não usar para mudança só de documentação (essa é só commit+push).
+description: Publica uma versão nova do Gerador de Orçamentos (/root/orcamento-web) com todas as checagens — cópia da versão anterior em /root/backups/, typecheck, lint, suíte inteira 1×, build autocontido, versão sincronizada, APRENDIZADOS, docs, commit+push (sem rebase), Release com Orcamento.html e conferência do link fixo e do selo no arquivo servido. Usar SÓ quando o usuário disser "pode executar" para publicar aquela versão (ou pedir "publica", "solta a versão", "manda o link"). Não usar sem essa autorização (nesse caso: commit local e parar) nem para mudança só de documentação/skills/scripts (essa é só commit+push).
 ---
 
 # Publicar versão — Gerador de Orçamentos
 
-Fonte da verdade: `AGENTS.md` §5 e `OPERACAO.md` §1. Este roteiro executa os dois.
+Fonte da verdade: `AGENTS.md` §1 e §4, `OPERACAO.md` §1 e `PROTOCOLO_VPS.md`. Este roteiro executa os três.
 **Outra IA também trabalha no projeto** e não lê esta skill: se mudar algum passo aqui,
 mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git pull`.
-Regra do usuário: **toda entrega de mudança no app termina em commit + push + Release + link,
-sem perguntar** (só segurar se ele pediu para esperar). Nunca publicar com checagem vermelha.
+
+## Portão (autorização)
+- **Só publicar com o "pode executar" do usuário, para aquela versão** — a próxima pede de novo. Sem isso:
+  commit **local** e parar. (Substitui a regra antiga "publicar sem perguntar".)
+- **Sem rebase.** Nunca publicar com checagem vermelha. Checagens seguem o `PROTOCOLO_VPS.md` (uma por vez).
 
 ## 0. Pré-voo
+0. **Cópia da versão anterior** (antes de qualquer coisa): `gh release download vANTERIOR -p Orcamento.html
+   -O /root/backups/Orcamento-vANTERIOR.html --clobber`, conferir o selo (`grep -c "ANTERIOR" ...` = ≥1) e
+   acrescentar a linha na lista do `OPERACAO.md` §2. Dizer ao usuário **onde ficou**.
 1. `cd /root/orcamento-web && git status --short` — só o que deve entrar. Se aparecer PDF,
    PNG ou print de cliente fora de `ideias/`/`src/`: **parar** (repo público; amostras vão em `amostras/`).
 2. Última versão publicada: `gh release list -L 1`. A nova (`V`) tem que ser maior.
@@ -22,8 +28,8 @@ sem perguntar** (só segurar se ele pediu para esperar). Nunca publicar com chec
 ## 1. Checagens (uma de cada vez — VPS compartilhada)
 1. `npm run typecheck` — zero erro.
 2. `npm run lint` — zero **erro** (warnings `set-state-in-effect` são aceitos).
-3. `npm test` — tudo verde. Se falhar **um** teste de tela por timeout, rodar de novo **uma**
-   vez; se falhar de novo, é bug: parar e corrigir.
+3. `timeout 590 npm test` — suíte inteira **uma vez**, tudo verde. Se falhar **um** teste de tela por
+   timeout, rodar de novo **uma** vez; se falhar de novo, é bug: parar e corrigir.
 
 ## 2. Versão
 - `package.json` → `"version": "V"` e `src/utils/versao.ts` → `VERSAO = 'V'`.
@@ -39,10 +45,10 @@ sem perguntar** (só segurar se ele pediu para esperar). Nunca publicar com chec
   `## AAAA-MM-DD — título (vV)` com **Causa / Feito / Validação**) e linha no **Índice de versões**.
 - Decisão nova do usuário → 1 linha em `DECISOES.md`.
 - Pendência aberta/fechada → `PENDENCIAS.md`.
-- Mudou estrutura, aba, comando, chave do localStorage ou fluxo → atualizar `AGENTS.md`.
+- Mudou estrutura, aba, comando, chave do localStorage ou fluxo → atualizar `AGENTS.md` (e o **§7 Estado atual**).
 
 ## 5. Commit + push
-`git add -A && git commit -m "vV: <resumo curto>" && git push`
+`git add -A && git commit -m "vV: <resumo curto>" && git push` (**sem rebase**)
 (terminar a mensagem com a linha de atribuição do Claude quando houver.)
 
 ## 6. Release (sempre os DOIS arquivos)
@@ -54,8 +60,15 @@ gh release create vV /tmp/Orcamento-vV.html /tmp/Orcamento.html -t "Orçamentos 
 ## 7. Conferir e entregar
 - `curl -sIL -o /dev/null -w '%{http_code}\n' https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html` → `200`.
 - `gh release view vV --json assets -q '.assets[].name'` → os dois arquivos.
-- Responder ao usuário: versão, o que mudou (2–3 linhas), o **link fixo** acima e
-  "baixe e substitua o arquivo na mesma pasta (para manter os dados)".
+- **Selo no arquivo servido:** `curl -sL <link fixo> -o /tmp/servido.html && grep -c "V" /tmp/servido.html` ≥ 1.
+- `git status -sb` limpo e sincronizado; nenhum `vite`/`vitest`/`chrome-headless` rodando.
+- Responder ao usuário: versão, o **link fixo** acima ("baixe e substitua o arquivo na mesma pasta, para manter
+  os dados"), **onde ficou a cópia da versão anterior** e **o que testar**.
 
 ## Se algo der errado depois de publicar
 Ver `OPERACAO.md` §2 (rollback: `gh release edit vBOA --latest`) e §3 (tabela de erros).
+
+## Nunca
+- Publicar sem o "pode executar" daquela versão; rebase; publicar sem a cópia da versão anterior.
+- Subir só `Orcamento-vX.Y.Z.html` (falta o `Orcamento.html` estável → o link fixo quebra).
+- Mexer nos dados do usuário (localStorage) para "consertar" algo.

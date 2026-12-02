@@ -4,10 +4,12 @@ App local (arquivo `.html` único, sem servidor e sem internet) para gerar orça
 oficina, flyers de promoção de pneus, acompanhar contatos de WhatsApp e tabelas de apoio.
 O resultado é exportado como **PNG** e enviado ao cliente pelo WhatsApp.
 
-> Documentação de trabalho (leitura obrigatória antes de mexer no código):
-> [`AGENTS.md`](AGENTS.md) — o que é, mapa do código, regras e fluxo (ler primeiro).
+> **Comece por [`AGENTS.md`](AGENTS.md)** (único arquivo de entrada: regras, estado atual §7, mapa do código).
+> [`CLAUDE.md`](CLAUDE.md) — resumo carregado sozinho pelo Claude Code.
 > [`OPERACAO.md`](OPERACAO.md) — publicar, voltar versão e o que fazer em erro.
+> [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md) — como rodar as checagens sem derrubar a VPS compartilhada.
 > [`DECISOES.md`](DECISOES.md) · [`PENDENCIAS.md`](PENDENCIAS.md) · [`APRENDIZADOS.md`](APRENDIZADOS.md) (diário de cada versão).
+> Skills do projeto em `.claude/skills/` (`publicar-orcamento`, `medir-layout`); scripts em `scripts/`.
 
 ## Abas
 
@@ -25,7 +27,7 @@ npm install          # dependências
 npm run dev          # servidor de desenvolvimento
 npm run typecheck    # tsc -b (src/ e tests/)
 npm run lint         # oxlint
-npm test             # vitest run
+npm test             # vitest run (suíte inteira ~5 min; ver PROTOCOLO_VPS.md)
 npm run build        # gera dist/index.html (arquivo único entregue ao usuário)
 ```
 

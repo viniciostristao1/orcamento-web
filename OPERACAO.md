@@ -1,7 +1,8 @@
 # OPERAÇÃO — publicar, voltar versão e resolver erro
 
-> Manual prático. Regras e contexto estão no [`AGENTS.md`](AGENTS.md). A skill
-> `.claude/skills/publicar-orcamento/` executa a seção 1 com todas as checagens.
+> Manual prático. Regras e contexto estão no [`AGENTS.md`](AGENTS.md) (§1 e §4). A skill
+> `.claude/skills/publicar-orcamento/` executa a seção 1 com todas as checagens. Como rodar as
+> checagens sem derrubar a VPS: [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md).
 
 **Onde fica o quê**
 - Código: `/root/orcamento-web` → GitHub `viniciostristao1/orcamento-web` (**público**).
@@ -17,16 +18,25 @@
 
 ## 1. Publicar uma versão
 
+**Portão:** só publicar com o **"pode executar"** do usuário, para **aquela** versão (a próxima pede de
+novo). Sem isso: commit local e parar. **Sem rebase.** Antes de tudo, a **cópia da versão anterior** em
+`/root/backups/` (passo 0) — e dizer ao usuário onde ficou.
+
 Pré-requisito: mudança pronta, `git status` só com o que vai entrar.
 
 ```bash
 cd /root/orcamento-web
 V=0.227.0                                   # versão nova (maior que a última tag)
+ANT=0.226.0                                 # versão que sai de cena (a última publicada)
+
+# 0) cópia da versão anterior (e conferir o selo); registrar a linha na lista do §2
+gh release download v$ANT -p Orcamento.html -O /root/backups/Orcamento-v$ANT.html --clobber
+grep -c "$ANT" /root/backups/Orcamento-v$ANT.html          # >= 1
 
 # 1) checagens — um de cada vez (VPS compartilhada)
 npm run typecheck
 npm run lint                                 # só ERROS bloqueiam
-npm test                                     # ~100 s; se cair 1 teste de tela, rodar de novo 1 vez
+timeout 590 npm test                        # ~270–365 s; se cair 1 teste de tela, rodar de novo 1 vez
                                              # (ver §3). Se falhar de novo, NÃO publicar.
 
 # 2) versão nos dois lugares
@@ -49,12 +59,16 @@ cp dist/index.html /tmp/Orcamento.html
 gh release create v$V /tmp/Orcamento-v$V.html /tmp/Orcamento.html \
   -t "Orçamentos v$V" -n "<o que mudou, em linguagem do usuário>"
 
-# 7) conferir o link fixo (espera 200)
+# 7) conferir o link fixo (espera 200) E o selo no arquivo servido (espera >= 1)
 curl -sIL -o /dev/null -w '%{http_code}\n' \
   https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html
+curl -sL -o /tmp/servido.html \
+  https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html
+grep -c "$V" /tmp/servido.html
 ```
 
-8) Mandar ao usuário o **link fixo** + "baixe e substitua o arquivo na mesma pasta".
+8) Mandar ao usuário: **versão, link fixo** ("baixe e substitua o arquivo na mesma pasta"), **onde ficou a
+cópia** da versão anterior e **o que testar**. Confirmar `git status` limpo e nenhum `vite`/`vitest` rodando.
 
 Mudança **só de documentação**: commit + push, sem versão nova e sem Release.
 
@@ -120,7 +134,8 @@ ela regravar um registro, esses campos novos podem se perder.
 ## 4. Limites do ambiente (VPS)
 
 - A VPS é compartilhada com outros projetos (incluindo o auto-trader): checagens **uma de cada
-  vez**, sem sub-agentes, sem builds em paralelo.
+  vez**, sem sub-agentes, sem builds em paralelo — protocolo completo em [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md).
+  Medir/capturar layout: skill `medir-layout` (`scripts/capturar.mjs`).
 - Ver o app de verdade: existe Chromium headless do Playwright em
   `/root/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell`
   (usado para screenshots/CDP de validação). As fontes do Linux (DejaVu) diferem das do PC do
