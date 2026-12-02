@@ -43,7 +43,9 @@ mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git p
 ## 4. Documentação (antes do commit)
 - `APRENDIZADOS.md`: entrada nova no topo das entradas (`<a id="vXYZ00"></a>` +
   `## AAAA-MM-DD — título (vV)` com **Causa / Feito / Validação**) e linha no **Índice de versões**.
-- Decisão nova do usuário → 1 linha em `DECISOES.md`.
+  Passou de ~10 entradas / 700 linhas? **Arquive as mais antigas** (texto + `<a id>` + linha do índice) no arquivo
+  da faixa em `docs/aprendizados/`, depois de passar o que ainda vale para o `AGENTS.md` §2 ("Armadilhas que valem hoje").
+- Decisão nova do usuário → 1 linha em `DECISOES.md` (decisão revertida → mover a antiga para "Revogadas", no fim).
 - Pendência aberta/fechada → `PENDENCIAS.md`.
 - Mudou estrutura, aba, comando, chave do localStorage ou fluxo → atualizar `AGENTS.md` (e o **§7 Estado atual**).
 

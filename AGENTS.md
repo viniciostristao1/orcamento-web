@@ -3,7 +3,7 @@
 **Este é o ÚNICO arquivo de entrada do projeto.** O `CLAUDE.md` da raiz só aponta para cá. Não existe
 `INICIO.md` (nunca existiu aqui). Padronizado em 2026-12-02 pelo molde do Primeiras Palavras
 (`/root/PROMPT_PADRAO_PROJETOS.md`); a numeração dos `§` mudou nessa data — **citações antigas de
-"AGENTS §N" no `APRENDIZADOS.md` falam do arquivo antigo** (preservado em
+"AGENTS §N" no diário (`APRENDIZADOS.md` e `docs/aprendizados/`) falam do arquivo antigo** (preservado em
 [`docs/AGENTS-legado-v0.204.md`](docs/AGENTS-legado-v0.204.md) até a v0.204).
 
 App **local** (um único `.html`, sem servidor e sem internet) para gerar orçamentos de oficina em
@@ -12,7 +12,8 @@ PNG. Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 conve
 
 ## 0. Ordem de leitura (sempre)
 1. **Este `AGENTS.md` inteiro** (§0–§8) — regras, estado atual (§7) e o que é o app (§8).
-2. `git pull` e as últimas entradas do [`APRENDIZADOS.md`](APRENDIZADOS.md) — **mais de uma IA trabalha
+2. `git pull` e as **5 primeiras entradas** do [`APRENDIZADOS.md`](APRENDIZADOS.md) (só tem as versões recentes;
+   o histórico está em [`docs/aprendizados/`](docs/aprendizados/) — não precisa ler) — **mais de uma IA trabalha
    aqui**; outra sessão pode ter publicado (em 2026-12-01 o app saltou da v0.236 para a v0.241 entre sessões).
 3. [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md) — antes de rodar `typecheck`/`test`/`build`/navegador: a VPS é
    compartilhada, um comando por vez, sem sub-agentes.
@@ -22,8 +23,9 @@ PNG. Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 conve
 7. O código da aba que vai tocar (§8.3).
 
 **Papéis dos docs:** `AGENTS.md` (regras + estado + referência) · `OPERACAO` (publicar/rollback/erros) ·
-`DECISOES` (decisões do usuário, 1 linha cada) · `PENDENCIAS` (em aberto/fechadas) · `APRENDIZADOS`
-(diário técnico de cada versão, topo = mais recente) · `PROTOCOLO_VPS` (como rodar na VPS) ·
+`DECISOES` (decisões do usuário que valem hoje, 1 linha cada; as revogadas ficam no fim) · `PENDENCIAS`
+(em aberto/fechadas) · `APRENDIZADOS` (diário técnico **recente**, ≤ ~10 entradas, topo = mais recente; o
+que passa disso vai para `docs/aprendizados/`) · `PROTOCOLO_VPS` (como rodar na VPS) ·
 `docs/` (consulta). Sem `ATUALIZACOES.md` por decisão do usuário (2026-12-02): as notas de cada Release
 e o `APRENDIZADOS` cumprem esse papel.
 
@@ -83,15 +85,28 @@ arquivo** e a skill deve ser corrigida na hora):
   e-mail/telefone real em teste ou documento — usar dados fictícios. Amostras ficam em
   `amostras/` (ignorada pelo git).
 
-### Armadilhas conhecidas
-
-- `html-to-image` reduz `font-size` 0,1px no clone → `exportarPng` usa `toSvg` + restaura fontes
-  + espera `document.fonts.ready` (v0.3.2, v0.226).
-- Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
-- Modo claro: classes Tailwind não remapeadas pelo `@theme inline` não seguem o tema.
-- Acento claro (bege/cobre…) exige texto escuro no botão primário `.bg-blue-600.text-white`.
-- jsdom ignora `display:none` das abas inativas → nomes acessíveis precisam ser únicos.
-- Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código.
+### Armadilhas que valem hoje
+(Resumo do que custou caro; detalhes por versão no `APRENDIZADOS.md` e em `docs/aprendizados/`.)
+- **Medir layout só no Chrome** (jsdom não mede largura) → skill `medir-layout`. Em **1280 simule a barra de rolagem do
+  Windows** (`document.body.style.paddingRight='17px'`); o headless não a desenha e sem ela tudo "cabe" (v0.233).
+- **`.ui-compacta` = `zoom: .75`**: `getBoundingClientRect()/0.75` = px CSS; `clientWidth`/`offsetWidth` já são CSS.
+- **Texto num `<input>`: meça no próprio campo** (`style.width='1px'`, valor, `scrollWidth`); um `<span>` dá ~16px a menos.
+  Coluna `auto` de grade com `<input type=number w-full>` não obedece ao rótulo — usar largura fixa (v0.234, v0.236).
+- **Fonte por tema:** títulos em Fraunces (serifada, dígitos old-style, sem `lnum`/`tnum`) × conteúdo/números em Inter ou
+  Plus Jakarta; medir em mais de um tema (Dark/Meia-noite/Azul) e usar a fonte de conteúdo em números (v0.237).
+- **Prévia do orçamento:** `escala` (QuoteTable) e `.preview-orcamento` (index.css) mudam **juntos**; o documento interno
+  fica travado em 896px — é o que mantém o PNG igual. Não aumentar a prévia sem o usuário pedir (v0.238 → v0.239).
+- **PNG:** `html-to-image` reduz `font-size` 0,1px no clone → `exportarPng` usa `toSvg` + restaura fontes + espera
+  `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
+- **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
+  texto escuro em `.bg-blue-600.text-white`.
+- **Testes:** `npx vitest run --testTimeout=20000 <arquivos>` (o padrão de 5 s derruba teste de tela); jsdom ignora
+  `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
+- **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
+  a aba Revisões e a página fica em branco).
+- **Shell:** `pkill -f`/`pgrep -f` ou `grep "[v]ite --port"` no MESMO comando que iniciou o vite casa com o próprio shell e o
+  mata (exit 144) → parar o servidor num comando separado.
+- Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código; data sai mm/dd (en-US).
 
 ## 3. Verificação local (obrigatória — ver [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md))
 Um de cada vez, na pasta do projeto:
@@ -118,7 +133,7 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
   e **substitui o arquivo na mesma pasta** (senão perde o localStorage).
 - **Ordem de uma entrega** (passo a passo e comandos: [`OPERACAO.md`](OPERACAO.md) §1 ou a skill
   `publicar-orcamento`): 1) autorização "pode executar" 2) cópia da versão anterior em `/root/backups/`
-  3) checagens (§3) 4) versão + build 5) registro (`APRENDIZADOS` + índice, `DECISOES`, `PENDENCIAS`, este
+  3) checagens (§3) 4) versão + build 5) registro (`APRENDIZADOS` + índice — e arquivar o excedente —, `DECISOES`, `PENDENCIAS`, este
   arquivo se mudou estrutura) 6) commit + push (sem rebase) 7) `gh release create` 8) HTTP 200 no link fixo **e**
   selo `vX.Y.Z` no arquivo servido 9) mandar ao usuário versão, link, onde ficou a cópia e o que testar.
 - Mudança **só de documentação/skills/scripts**: commit + push, **sem** versão nova e **sem** Release.
@@ -129,7 +144,7 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 - [ ] Pedido atendido **só nas abas indicadas**; CSS compartilhado só com aviso (§1).
 - [ ] Testes novos/ajustados + os afetados passam; **suíte inteira 1×** antes de publicar (§3).
 - [ ] `typecheck` e `lint` sem erro; build autocontido (0 `<script src>`, 0 `<link stylesheet>`).
-- [ ] Versão nos 2 lugares (se for entrega) e `APRENDIZADOS` com entrada + índice.
+- [ ] Versão nos 2 lugares (se for entrega) e `APRENDIZADOS` com entrada + índice; passou de ~10 entradas/700 linhas → arquivar as mais antigas em `docs/aprendizados/`.
 - [ ] `DECISOES`/`PENDENCIAS`/`OPERACAO` atualizados quando o pedido os afeta.
 - [ ] **§7 Estado atual atualizado** (data, versão, nº de testes, pendências).
 - [ ] Nenhum dado real de cliente no diff (`git diff | grep -nE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}|@(gmail|hotmail|yahoo|outlook)'` vazio).
@@ -144,12 +159,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 _Só fatos conferidos._
 - **Data:** 2026-12-02.
 - **Versão:** v0.241.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.241.0, conferido com `gh release list`).
-- **Testes:** 507 testes em 42 arquivos, todos verdes (`npm test` rodado em 2026-12-02 na padronização, 274 s).
+- **Testes:** 507 testes em 42 arquivos, todos verdes (`npm test` rodado em 2026-12-02 na padronização, 274 s; repetida após o enxugamento do APRENDIZADOS: 507 verdes, 280 s).
 - **Publicado:** v0.241.0 (01/12/2026). Nenhuma publicação nesta padronização (só documentação/skills/scripts/teste-guarda).
-- **Pendências abertas** (detalhe em [`PENDENCIAS.md`](PENDENCIAS.md)): "Novo orçamento manual" não limpa
-  `ajustesManuais`/`revDesc`/`revDados`; números em Fraunces fora dos cartões (aguarda decisão); Desconto vazio
-  vira NaN no GERAR; manutenção (dependências, cópias antigas no GitHub, APRENDIZADOS grande).
-- **Decisões em aberto:** as de `PENDENCIAS.md` (Fraunces). Padronização: sem `ATUALIZACOES.md` (decidido).
+- **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido nesta padronização:** o selo do arquivo servido pelo link fixo (nada foi publicado).
 
 ## 8. O projeto — referência
@@ -175,16 +187,16 @@ Lista das abas = `ABAS` em `src/App.tsx` (rótulos renomeáveis com duplo clique
 Header: logo, selo `vX.Y.Z`, notas gerais, sino de lembretes, cadeado (senha local),
 engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as sub-abas de Dados).
 
-**Layout atual da aba Orçamentos** (v0.220–0.238): grade `124px | centro | 404px` no desktop (menu 170px até a v0.237; direita 386px até a v0.235, 404px desde a v0.236; a v0.238 tentou 457px e foi desfeita na v0.239). MENU DADOS (`MenuDados.tsx`) só existe nesta aba.
-Centro: **CLAUDE** no topo (cabeçalho: + e novo manual roxos, **Histórico** — `BotaoHistorico`, o mesmo do SISTEMA, v0.235 —, borracha; WhatsApp do cliente + Revisão aprovada + Parcelas numa fileira só — v0.236 (Desconto saiu na v0.240), colunas
-`minmax(212px,1.3fr) | minmax(164px,1fr) | 88px`, 2 por linha abaixo de `md`; lista colada), depois o **RESUMO LÍQUIDO** (v0.241: entre o CLAUDE e o SISTEMA, na coluna do centro; TOTAL PEÇAS, TOTAL SERVIÇOS, DESC. e VALOR LÍQUIDO numa linha — `sm:grid-cols-4`) e o **SISTEMA** abaixo. **Peças na Revisão** fica no card RESUMO LÍQUIDO
-(1º item, com o **Desconto em Peças (%)** estreito à direita na mesma linha — v0.240; Peças recalcula na hora — `trocarPecasDaRevisao`, v0.232).
-**DESC. e VALOR LÍQUIDO só aparecem depois do play** "Calcular desconto" (abaixo dos cartões; traço "—" antes; esmaecidos +
-"Desatualizado — recalcular" quando peças/itens/revisão/% mudam; `descCalc` + `calcularDesconto` no OrcamentosApp). O play aplica o
-% no resumo e no registro da tela (`atualizarDescontoHistorico`); a fórmula é a de sempre (`recalcularComSelecao`). TOTAL PEÇAS/SERVIÇOS são ao vivo.
-O campo de desconto só existe com documento na tela (como Peças na Revisão). Direita: fileira de botões + **prévia** do
-documento (escala 0,45 — `escala` no QuoteTable **e** `.preview-orcamento` no index.css, mudar
-juntos; o documento interno é travado em **896px** para o PNG não mudar) + **AJUSTE (ID VALOR)** (o RESUMO LÍQUIDO saiu daqui na v0.241).
+**Layout atual da aba Orçamentos** (estado em v0.241; histórico de larguras no `APRENDIZADOS`/`docs/aprendizados/`).
+Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx`.
+
+| Coluna | O que mora nela (de cima para baixo) | Detalhes que importam |
+|---|---|---|
+| Esquerda, 124px | **MENU DADOS** (`MenuDados.tsx`, fixo no topo ao rolar) | Só existe nesta aba |
+| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; fileira WhatsApp + Revisão aprovada + Parcelas (`minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`, 2 por linha abaixo de `md`); lista colada |
+| Centro, RESUMO LÍQUIDO | 1º item **Peças na Revisão** com **Desconto em Peças (%)** estreito à direita; 4 cartões numa linha (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO — `sm:grid-cols-4`) | Peças recalcula na hora (`trocarPecasDaRevisao`). **DESC. e VALOR LÍQUIDO só aparecem depois do play "Calcular desconto"** (traço "—" antes; esmaecidos + "Desatualizado — recalcular" quando peças/itens/revisão/% mudam — `descCalc`/`calcularDesconto`); o play grava o % no registro da tela (`atualizarDescontoHistorico`); fórmula de sempre (`recalcularComSelecao`). O campo de desconto só existe com documento na tela |
+| Direita, 404px | Fileira de botões → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
+
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 
 

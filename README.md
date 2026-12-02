@@ -8,7 +8,7 @@ O resultado é exportado como **PNG** e enviado ao cliente pelo WhatsApp.
 > [`CLAUDE.md`](CLAUDE.md) — resumo carregado sozinho pelo Claude Code.
 > [`OPERACAO.md`](OPERACAO.md) — publicar, voltar versão e o que fazer em erro.
 > [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md) — como rodar as checagens sem derrubar a VPS compartilhada.
-> [`DECISOES.md`](DECISOES.md) · [`PENDENCIAS.md`](PENDENCIAS.md) · [`APRENDIZADOS.md`](APRENDIZADOS.md) (diário de cada versão).
+> [`DECISOES.md`](DECISOES.md) · [`PENDENCIAS.md`](PENDENCIAS.md) · [`APRENDIZADOS.md`](APRENDIZADOS.md) (diário das versões recentes; histórico em [`docs/aprendizados/`](docs/aprendizados/)).
 > Skills do projeto em `.claude/skills/` (`publicar-orcamento`, `medir-layout`); scripts em `scripts/`.
 
 ## Abas

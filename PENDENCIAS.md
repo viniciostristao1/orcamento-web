@@ -19,10 +19,9 @@
 - **Cópias antigas no GitHub** — depois da limpeza do histórico (30/11/2026), commits antigos
   ainda podem abrir por link direto (SHA) até o GitHub fazer a limpeza interna. Para apagar na
   hora: pedir ao Suporte do GitHub ("remove cached views / sensitive data") citando o repo.
-- **`APRENDIZADOS.md` grande** (~350 KB) — dividir por faixa de versões só se ficar difícil de
-  usar; o índice no topo resolve por enquanto.
 
 ## Fechadas
+- 02/12/2026 — `APRENDIZADOS.md` enxugado (6.594 → ~200 linhas; histórico em `docs/aprendizados/`), `DECISOES.md` com seção "Revogadas", AGENTS com "Armadilhas que valem hoje" e tabela do layout de Orçamentos.
 - 01/12/2026 (v0.241.0) — RESUMO LÍQUIDO movido para o centro (entre CLAUDE e SISTEMA), 4 cartões numa linha.
 - 01/12/2026 (v0.240.0) — Desconto em Peças (%) foi do CLAUDE para o RESUMO LÍQUIDO + play que calcula DESC. e VALOR LÍQUIDO.
 - 01/12/2026 (v0.239.0) — Prévia do orçamento de volta a 404px (a v0.238 a tinha aumentado para 457px); o centro ficou com a sobra do MENU DADOS.

@@ -48,7 +48,8 @@ npm run build
 grep -c '<script[^>]*src=' dist/index.html
 grep -c '<link[^>]*rel="stylesheet"' dist/index.html
 
-# 4) registro: entrada nova no APRENDIZADOS.md (+ linha no índice do topo)
+# 4) registro: entrada nova no APRENDIZADOS.md (+ linha no índice do topo); passou de ~10 entradas/700 linhas →
+#    arquivar as mais antigas em docs/aprendizados/ (regra no topo do APRENDIZADOS.md)
 
 # 5) commit + push
 git add -A && git commit -m "v$V: <resumo>" && git push

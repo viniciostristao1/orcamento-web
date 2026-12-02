@@ -62,6 +62,18 @@ export function verificarPadrao(raiz: string): string[] {
       if (!secoes.has(m[1])) erros.push(`${f}: cita AGENTS §${m[1]} que não existe`);
     }
   }
+  // diário enxuto: APRENDIZADOS.md só com as entradas recentes (o resto vai para docs/aprendizados/)
+  if (tem('APRENDIZADOS.md') && ler('APRENDIZADOS.md').split('\n').length > 700) {
+    erros.push('APRENDIZADOS.md passou de 700 linhas: arquive as entradas antigas em docs/aprendizados/');
+  }
+  // DECISOES: decisão revogada fica só na seção "Revogadas" (fim do arquivo), nunca riscada no meio
+  if (tem('DECISOES.md')) {
+    const d = ler('DECISOES.md');
+    const i = d.indexOf('## Revogadas');
+    const antes = i < 0 ? d : d.slice(0, i);
+    if (i < 0) erros.push('DECISOES.md sem a seção "Revogadas"');
+    if (/^- ~~/m.test(antes)) erros.push('DECISOES.md tem decisão riscada fora da seção "Revogadas"');
+  }
   return erros;
 }
 
@@ -78,6 +90,8 @@ describe('padrão de documentação (AGENTS/CLAUDE/skills)', () => {
       mkdirSync(join(tmp, '.claude', 'skills', 'pasta-a'), { recursive: true });
       writeFileSync(join(tmp, '.claude', 'skills', 'pasta-a', 'SKILL.md'), '---\nname: outro\ndescription: d\n---\n');
       writeFileSync(join(tmp, 'OPERACAO.md'), 'ver AGENTS §9\n');
+      writeFileSync(join(tmp, 'APRENDIZADOS.md'), Array(701).fill('x').join('\n'));
+      writeFileSync(join(tmp, 'DECISOES.md'), '- ~~velha~~\n');
       const erros = verificarPadrao(tmp);
       expect(erros.join('\n')).toMatch(/CLAUDE.md passa de 15 linhas/);
       expect(erros.join('\n')).toMatch(/não aponta para o AGENTS.md/);
@@ -86,6 +100,9 @@ describe('padrão de documentação (AGENTS/CLAUDE/skills)', () => {
       expect(erros.join('\n')).toMatch(/name "outro" ≠ pasta "pasta-a"/);
       expect(erros.join('\n')).toMatch(/sem link na tabela do AGENTS/);
       expect(erros.join('\n')).toMatch(/cita AGENTS §9/);
+      expect(erros.join('\n')).toMatch(/APRENDIZADOS.md passou de 700 linhas/);
+      expect(erros.join('\n')).toMatch(/DECISOES.md sem a seção "Revogadas"/);
+      expect(erros.join('\n')).toMatch(/riscada fora/);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
