@@ -142,6 +142,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
       return;
     }
     const parsed = parseTextoRevisoes(texto);
+    setSalvoAgora(null);
     setDados(parsed);
     if (parsed.passagens.length === 0) {
       alert('Nenhuma passagem encontrada no texto — confira se colou a tabela com Data e KM.');
@@ -149,6 +150,9 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   };
 
   const projecao = dados ? projetarProxima(dados.passagens) : null;
+  // v0.246: chassi que já está na lista → avisa ANTES de clicar (o Adicionar atualiza esse item, não cria outro).
+  const chassiAtual = (dados?.chassi ?? '').trim().toUpperCase();
+  const jaNaLista = chassiAtual ? lista.find((r) => (r.chassi ?? '').trim().toUpperCase() === chassiAtual) : undefined;
   const passagensOrdenadas = dados ? ordenarPorData(dados.passagens) : [];
   // Só as 3 últimas (a previsão usa o histórico completo).
   const passagensRecentes = [...passagensOrdenadas].reverse().slice(0, 3);
@@ -331,6 +335,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             onChange={(e) => {
               const novo = e.target.value;
               setTexto(novo);
+              setSalvoAgora(null); // texto novo: some o "Salvo…" do botão (e o aviso de chassi repetido volta a valer)
               // v0.245: depois de processado, o cartão PRÓXIMA REVISÃO acompanha o texto. Antes, colar o cliente
               // seguinte sem apertar o play mantinha o chassi do anterior e o "Adicionar" regravava o veículo antigo.
               if (dados) setDados(novo.trim() ? parseTextoRevisoes(novo) : null);
@@ -459,6 +464,17 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                     )}
                   </div>
                 </div>
+                {jaNaLista && !salvoAgora && (
+                  <p
+                    role="status"
+                    data-chassi-repetido="1"
+                    className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 px-4 py-2 text-sm font-bold text-amber-200"
+                  >
+                    ⚠ Este chassi já está na lista ({jaNaLista.chamado ? 'CONTATADOS' : 'PRÓXIMAS'}
+                    {jaNaLista.dataPrevista ? ` · previsão ${jaNaLista.dataPrevista}` : ''}
+                    {jaNaLista.nome?.trim() ? ` · ${jaNaLista.nome.trim()}` : ' · sem nome'}). Clicar vai ATUALIZAR esse item — não cria outro.
+                  </p>
+                )}
                 <button
                   onClick={salvarNaLista}
                   type="button"
@@ -467,7 +483,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   className="w-full mt-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl shadow-2xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer text-sm uppercase tracking-widest"
                 >
                   <Plus size={20} strokeWidth={3} />
-                  {salvoAgora ?? 'Adicionar à lista'}
+                  {salvoAgora ?? (jaNaLista ? 'Atualizar na lista' : 'Adicionar à lista')}
                 </button>
               </NeonCard>
             )}

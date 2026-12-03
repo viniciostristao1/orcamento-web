@@ -26,6 +26,7 @@ import {
 import { dataDoRegistro, formatarLembrete } from '../utils/lembretes';
 import { filtrarPorCor, type CorCliente, type FiltroCor } from '../utils/corCliente';
 import { MarcadorCor, SeloCor, classeBordaCor } from './CorCliente';
+import { ESTILO_APROVACAO } from './QuoteTable';
 import { BotaoRelogio, EditorLembrete } from './LembreteRelogio';
 import { formatCurrency, recalcularComSelecao, resumoAprovacao } from '../utils/quoteLogic';
 import BotaoWhats from './BotaoWhats';
@@ -398,7 +399,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
               key={r.id}
               data-hist-id={r.id}
               data-destaque={destaqueId === r.id ? '1' : undefined}
-              className={`border rounded-2xl p-4 bg-slate-950/40 transition-colors ${classeBordaCor(r.cor)} ${
+              className={`border rounded-2xl p-4 bg-slate-950/40 transition-colors ${classeBordaCor(r.cor)} ${r.aprovacao ? ESTILO_APROVACAO[r.aprovacao].listra : ''} ${
                 destaqueId === r.id ? 'ring-2 ring-amber-400/70' : ''
               } ${r.chamado ? 'opacity-50 saturate-50' : ''}`}
             >
@@ -458,6 +459,18 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
                     >
                       {r.nome ? r.nome : '(sem nome)'}
                     </button>
+                  )}
+                  {/* v0.246: estado marcado bem visível (o V/P/X do cartão só acendia o botão). */}
+                  {r.aprovacao && (
+                    <span
+                      data-aprovacao={r.aprovacao}
+                      className={`ml-3 inline-flex items-center rounded-md px-2.5 py-0.5 align-middle text-xs font-black uppercase tracking-widest ${ESTILO_APROVACAO[r.aprovacao].chip}`}
+                    >
+                      {ESTILO_APROVACAO[r.aprovacao].rotulo}
+                      {r.aprovacao === 'parcial' && typeof r.numItens === 'number' && r.numItens > 0
+                        ? ` · ${Math.max(0, r.numItens - (r.naoRealizados?.length ?? 0))} de ${r.numItens}`
+                        : ''}
+                    </span>
                   )}
                 </span>
                 <div className="flex items-center gap-2">

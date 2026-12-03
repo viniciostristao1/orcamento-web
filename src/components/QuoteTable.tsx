@@ -1,12 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { QuoteSummary } from '../types';
 import { calcularPrevia, construirPrevia, ehLinhaVazia, formatCurrency, numeroExibicaoPrevia, parseBrazilianNumber, previaVazia, type PreviaOrcamento } from '../utils/quoteLogic';
-import { Printer, Image as ImageIcon, Check, Minus, X, Plus, RotateCcw } from 'lucide-react';
+import { Printer, Image as ImageIcon, Check, Minus, X, Plus, RotateCcw, ClipboardCopy } from 'lucide-react';
 import { exportarPng } from '../utils/exportImage';
 import { abrirWhats, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from './BotaoWhats';
+import { montarTextoOrcamento } from '../utils/textoOrcamento';
 
 export type AprovacaoVoto = 'aprovado' | 'parcial' | 'naoAprovado';
+
+/** Cores e rótulos do estado marcado (faixa sobre a prévia + anel ao redor; o PNG não muda). */
+export const ESTILO_APROVACAO: Record<AprovacaoVoto, { rotulo: string; faixa: string; anel: string; chip: string; listra: string }> = {
+  aprovado: { rotulo: 'Aprovado', faixa: 'bg-green-600/25 border-green-500 text-green-300', anel: 'ring-green-500/70', chip: 'bg-green-600 text-white', listra: 'shadow-[inset_6px_0_0_0_#22c55e]' },
+  parcial: { rotulo: 'Parcial', faixa: 'bg-amber-500/25 border-amber-400 text-amber-300', anel: 'ring-amber-400/70', chip: 'bg-amber-500 text-slate-950', listra: 'shadow-[inset_6px_0_0_0_#f59e0b]' },
+  naoAprovado: { rotulo: 'Não aprovado', faixa: 'bg-red-600/25 border-red-500 text-red-300', anel: 'ring-red-500/70', chip: 'bg-red-600 text-white', listra: 'shadow-[inset_6px_0_0_0_#ef4444]' },
+};
 
 /** Texto clicável que vira campo editável no lugar (Enter/blur confirma, Esc cancela). */
 const CelulaTexto: React.FC<{
@@ -213,6 +221,10 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
   // Calculadora da prévia: adicional = marcados não excluídos; total = revisão
   // + adicional; parcela = total / N arredondada para cima no centavo.
   const calc = calcularPrevia(prev, selecionados, numParcelas);
+  // "Parcial · X de Y itens" na faixa: linhas visíveis com conteúdo (excluídas e vazias não contam).
+  const itensVisiveis = prev.itens.filter((i) => !i.excluido && !ehLinhaVazia(i));
+  const itensConsiderados = itensVisiveis.length;
+  const itensMarcados = itensVisiveis.filter((i) => selecionados.has(i.id)).length;
 
   // Impressão: em vez de re-renderizar o HTML na largura do papel (o que mudava
   // a proporção das colunas e quebrava linhas diferentes), geramos a MESMA
@@ -299,13 +311,38 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
     }
   };
 
+  // v0.246: copia o orçamento como texto (colar em e-mail/WhatsApp/sistema). O botão vira ✓ por 2 s.
+  const [textoCopiado, setTextoCopiado] = useState(false);
+  // Estado mais novo depois do blur (o commit da célula em edição re-renderiza durante a espera).
+  const ultimoEstadoRef = useRef({ prev, selecionados, numParcelas, data: summary.currentTime });
+  ultimoEstadoRef.current = { prev, selecionados, numParcelas, data: summary.currentTime };
+  const copiarComoTexto = async () => {
+    await confirmarEdicaoAberta();
+    const e = ultimoEstadoRef.current;
+    const texto = montarTextoOrcamento(e.prev, e.selecionados, e.numParcelas, e.data);
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      // Sem permissão do navegador: cai no método antigo (campo temporário + copiar).
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+    }
+    setTextoCopiado(true);
+    window.setTimeout(() => setTextoCopiado(false), 2000);
+  };
+
   return (
     <div
       className="w-full space-y-6 animate-in fade-in zoom-in-95 duration-700"
       data-impressao={imagemImpressao ? 'imagem' : undefined}
     >
       {/* Action Buttons */}
-      <div className="flex flex-wrap justify-center gap-4 print:hidden ui-compacta">
+      <div className="flex flex-wrap justify-center gap-3 print:hidden ui-compacta">
         {/* Ações do documento (o "Novo orçamento manual" mora no CLAUDE). */}
 
         <button
@@ -326,6 +363,21 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           className="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
         >
           <ImageIcon size={24} className="group-hover:scale-110 transition-transform" />
+        </button>
+
+        {/* v0.246: copia o orçamento como texto (itens, resumo financeiro e não aprovados), sem dados do cliente. */}
+        <button
+          type="button"
+          onClick={copiarComoTexto}
+          aria-label="Copiar como texto"
+          title={textoCopiado ? 'Copiado!' : 'Copiar o orçamento como texto (para colar em e-mail, WhatsApp ou sistema)'}
+          className="flex items-center justify-center bg-sky-600 hover:bg-sky-500 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
+        >
+          {textoCopiado ? (
+            <Check size={24} strokeWidth={3} />
+          ) : (
+            <ClipboardCopy size={24} className="group-hover:scale-110 transition-transform" />
+          )}
         </button>
 
         {/* WhatsApp do cliente: abre só a conversa (sem texto). Apagado sem telefone. */}
@@ -406,11 +458,27 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
         </button>
       </div>
 
+      {/* v0.246: faixa colorida com o estado marcado (só na tela: fora do PNG e da impressão). */}
+      {aprovacao && (
+        <div
+          data-ui="1"
+          data-aprovacao={aprovacao}
+          role="status"
+          className={`print:hidden ui-compacta flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-2 text-lg font-black uppercase tracking-widest ${ESTILO_APROVACAO[aprovacao].faixa}`}
+        >
+          {aprovacao === 'aprovado' ? <Check size={22} strokeWidth={3} /> : aprovacao === 'parcial' ? <Minus size={22} strokeWidth={3} /> : <X size={22} strokeWidth={3} />}
+          <span>
+            {ESTILO_APROVACAO[aprovacao].rotulo}
+            {aprovacao === 'parcial' && itensConsiderados > 0 ? ` · ${itensMarcados} de ${itensConsiderados} itens` : ''}
+          </span>
+        </div>
+      )}
+
       {/* Printable Document Context: no desktop o layout é travado em 896px
           e a escala fixa (.45) preenche o holder de 404px; fora do xl, tudo
           como era (fluido + .45). */}
       <div
-        className="preview-orcamento-holder w-full max-w-4xl mx-auto xl:w-[404px]"
+        className={`preview-orcamento-holder w-full max-w-4xl mx-auto xl:w-[404px] ${aprovacao ? `rounded-xl ring-4 ${ESTILO_APROVACAO[aprovacao].anel}` : ''}`}
         style={alturaDocumento ? { height: alturaDocumento * escala } : undefined}
       >
       <div className="preview-orcamento">

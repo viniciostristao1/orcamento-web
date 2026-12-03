@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 - [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
 - [v0.243.0](#v24300) — 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
@@ -35,6 +36,24 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24600"></a>
+## 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
+
+**Causa:** pedidos do usuário: (1) "Adição mais recente" deveria pôr em cima o último adicionado; (2) aviso de chassi repetido nas
+Revisões; (3) botão "Copiar como texto" do orçamento; (4) indicativo mais visível de aprovado/parcial/reprovado.
+**Feito:** (1) `RevisaoAgendada.adicionadoEm` (ms; renovado a cada Adicionar, inclusive no mesmo chassi, que antes mantinha a ordem pelo
+`criadoEm`); a ordenação usa `adicionadoEm ?? criadoEm`. (2) `RevisoesApp.tsx`: caixa âmbar `data-chassi-repetido` antes do botão
+(aba, previsão, nome) e rótulo "Atualizar na lista"; `processar()` e o texto colado limpam o "Salvo…" do botão. (3) `src/utils/textoOrcamento.ts`
+(`montarTextoOrcamento`, pura; espelha o PNG: itens marcados numerados como na tela, Valor Total Adicional, Resumo Financeiro, bloco
+"Itens não aprovados" + Total Geral, data/validade; **sem nome/telefone/placa**) + botão `ClipboardCopy` em `QuoteTable.tsx` (lê o estado
+depois do blur da célula em edição; cai em `execCommand('copy')` se o navegador negar); gap da fileira 16→12px para caber 8 botões em 404px.
+(4) `ESTILO_APROVACAO` (QuoteTable): faixa `role=status data-aprovacao` sobre a prévia ("Parcial · X de Y itens") + anel colorido no holder
+(`data-ui`, fora do `#printable-quote` e do PNG); no Histórico, etiqueta com o estado + listra lateral (`shadow-[inset_6px_0_0_0_…]`).
+**Medidas (Chrome, 1280 com barra):** os 8 botões na mesma linha (topos iguais), sem rolagem horizontal.
+**Validação:** `tests/texto_orcamento.test.ts` (3), `tests/novidades_v246.test.tsx` (4), `tests/revisoes_adicionar.test.tsx` (+1: ordem); suíte 527 verdes.
+**Gotchas:** `fireEvent.change` com o mesmo valor não dispara `onChange` (por isso `processar()` também limpa o "Salvo…"); eventos `storage` em teste
+pedem `act` + `waitFor`; a suíte inteira passou de 590 s numa VPS ocupada (rodar em segundo plano, sem `timeout` curto).
 
 <a id="v24500"></a>
 ## 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)

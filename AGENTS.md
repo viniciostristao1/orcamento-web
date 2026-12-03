@@ -100,7 +100,7 @@ arquivo** e a skill deve ser corrigida na hora):
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 519 testes em 45 arquivos, todos verdes (`npm test` em 2026-12-03, 305 s, antes de publicar a v0.245.0).
+- **Testes:** 527 testes em 47 arquivos, todos verdes (`npm test` em 2026-12-03, rodado em segundo plano — passou de 590 s com a VPS ocupada; antes de publicar a v0.246.0).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -160,9 +160,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-03.
-- **Versão:** v0.245.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.245.0 — conferir com `gh release list`).
+- **Versão:** v0.246.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.246.0 — conferir com `gh release list`).
 - **Testes:** 519 testes em 45 arquivos, todos verdes (`npm test` em 2026-12-03, 305 s, antes de publicar a v0.245.0).
-- **Publicado:** v0.245.0 (03/12/2026). Cópia da v0.244.0 em `/root/backups/Orcamento-v0.244.0.html`.
+- **Publicado:** v0.246.0 (03/12/2026). Cópia da v0.245.0 em `/root/backups/Orcamento-v0.245.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
 
@@ -197,7 +197,7 @@ Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx` — centro
 | Esquerda, 124px | **MENU DADOS** (`MenuDados.tsx`, fixo no topo ao rolar) | Só existe nesta aba |
 | Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; botão **Voltar ao último orçamento** (`Undo2`, v0.245: reabre o mais recente do histórico) entre Histórico e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
 | Centro, RESUMO LÍQUIDO | 1º item **Peças na Revisão** com **Desconto em Peças (%)** estreito à direita; 4 cartões numa linha (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO — `sm:grid-cols-4`) | Peças recalcula na hora (`trocarPecasDaRevisao`). **DESC. e VALOR LÍQUIDO só aparecem depois do play "Calcular desconto"** (traço "—" antes; esmaecidos + "Desatualizado — recalcular" quando peças/itens/revisão/% mudam — `descCalc`/`calcularDesconto`); o play grava o % no registro da tela (`atualizarDescontoHistorico`); fórmula de sempre (`recalcularComSelecao`). O campo de desconto só existe com documento na tela |
-| Direita, 404px | Fileira de botões → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
+| Direita, 404px | Fileira de 8 botões (imprimir, imagem, **copiar como texto**, WhatsApp, V/P/X, voltar à original; gap 12px) → faixa colorida do estado V/P/X (só na tela) → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
 
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
 

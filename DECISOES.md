@@ -26,6 +26,10 @@
 - **Nome do cliente** tem campo no card CLAUDE (antes do WhatsApp) e aparece no histórico no lugar de "(sem nome)"; não sai no PNG (v0.242, 03/12/2026).
 - **Nome do cliente editável no histórico** (clicar em "(sem nome)" ou no nome; não muda a data) (v0.243, 03/12/2026).
 - **Botão "Voltar ao último orçamento"** (ícone voltar) no card CLAUDE: reabre o mais recente do histórico (v0.245, 03/12/2026).
+- **"Adição mais recente/antiga" (Revisões)** seguem o ÚLTIMO clique em Adicionar à lista — reatualizar o mesmo chassi sobe ao topo (v0.246, 03/12/2026).
+- **Revisões: aviso de chassi repetido** antes de clicar ("já está na lista… vai ATUALIZAR") e botão "Atualizar na lista" (v0.246, 03/12/2026).
+- **Botão "Copiar como texto"** do orçamento (itens, resumo financeiro e não aprovados; nunca dados do cliente) (v0.246, 03/12/2026).
+- **Estado aprovado/parcial/não aprovado bem visível:** faixa colorida sobre a prévia + anel; etiqueta e listra no cartão do Histórico; nada disso no PNG (v0.246, 03/12/2026).
 - **Revisões — Adicionar à lista**: o item adicionado/atualizado aparece na lista mesmo fora da DATA INICIAL/aba (em âmbar) e o botão diz o que aconteceu; falha de gravação avisa (v0.245, 03/12/2026).
 - OXI fica **literal** nos registros novos (v0.223).
 - Peças na Revisão é parte da Revisão Aprovada (margem interna: alimenta Total Peças/Desconto/Valor Líquido da tela); o PNG mostra o bruto (revisão + adicional), sem linha de peças nem desconto. Essa combinação (peças maior que a revisão) é incoerente. (v0.228; reconfirmada em 01/12/2026 — o campo único foi revogado antes de publicar)
