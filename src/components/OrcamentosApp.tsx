@@ -4,7 +4,7 @@ import { temTelefoneValido } from '../utils/telefone';
 import { QuoteSummary } from '../types';
 import NeonCard from './NeonCard';
 import QuoteTable, { type AprovacaoVoto } from './QuoteTable';
-import { FilePlus, Percent, Eraser, Plus, Play } from 'lucide-react';
+import { FilePlus, Percent, Eraser, Plus, Play, Undo2 } from 'lucide-react';
 import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
 import BotaoHistorico from './BotaoHistorico';
@@ -604,6 +604,27 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   };
 
   /** Botão "+": abre um orçamento manual limpo (só o item 1, vazio). */
+  // v0.245: traz de volta o último orçamento gerado (o mais recente do histórico):
+  // campos do CLAUDE, itens e prévia. Útil depois da borracha / de um novo manual.
+  // Só pergunta se houver lista digitada na tela que ainda não virou orçamento.
+  const voltarAoUltimo = () => {
+    const mostra = (msg: string) => {
+      if (timerAviso.current) window.clearTimeout(timerAviso.current);
+      setAvisoRapido(msg);
+      timerAviso.current = window.setTimeout(() => setAvisoRapido(null), 3500);
+    };
+    const historico = listarHistorico();
+    const ultimoReg = historico[0];
+    if (!ultimoReg) { mostra('Ainda não há orçamento no histórico'); return; }
+    const idTela = registroAbertoRef.current?.id ?? idUltimoRef.current;
+    const naTela = historico.find((r) => r.id === idTela);
+    const digitado = listaAdicional.trim();
+    if (digitado && digitado !== (naTela?.listaAdicional ?? '').trim()
+      && !window.confirm('Há uma lista digitada na tela que ainda não virou orçamento. Trazer o último orçamento e descartar essa lista?')) return;
+    abrirDoHistorico(ultimoReg);
+    mostra('Último orçamento recuperado');
+  };
+
   const novoOrcamentoManual = () => {
     // Tudo já está salvo (histórico + último + rascunho): abre direto. Só
     // avisa quando havia documento com conteúdo em tela; vazio não avisa.
@@ -771,6 +792,15 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   </button>
                   {/* v0.235: mesmo botão/ação do Histórico do SISTEMA. */}
                   <BotaoHistorico onClick={onAbrirHistorico} />
+                  <button
+                    type="button"
+                    onClick={voltarAoUltimo}
+                    aria-label="Voltar ao último orçamento"
+                    title="Voltar ao último orçamento (traz de volta os dados e o documento do último gerado)"
+                    className="flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
+                  >
+                    <Undo2 size={18} />
+                  </button>
                   <ClearButton
                     onClick={() => {
                       // Zera revisão, peças e ajuste; desconto, parcelas, placa,
