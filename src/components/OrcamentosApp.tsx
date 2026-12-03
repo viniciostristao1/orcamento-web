@@ -733,8 +733,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
           <aside className="min-w-0 xl:sticky xl:top-24 self-start print:hidden ui-compacta">
             <MenuDados onIr={onIrParaSubAba} onBuscar={onBuscarNosDados} />
           </aside>
-          <div className="min-w-0 space-y-6 print:hidden ui-compacta">
-            {/* CLAUDE no topo da coluna (acima do sistema). */}
+          <div className="min-w-0 space-y-6 print:hidden ui-compacta-centro">
+            {/* v0.242: coluna do centro a 90% do tamanho anterior (zoom .675 = .75 × .9). CLAUDE no topo da coluna (acima do sistema). */}
             <NeonCard
               title="CLAUDE"
               borderColor="blue-600"
@@ -792,7 +792,19 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     Parcelas na largura do rótulo (70px → 88px). v0.240: o Desconto
                     em Peças (%) foi para o RESUMO LÍQUIDO (era a 3ª coluna, 172px).
                     Em tela pequena volta a 2 por linha. WhatsApp não sai no PNG. */}
-                <div className="grid grid-cols-2 md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_88px] gap-2">
+                <div className="grid grid-cols-2 md:grid-cols-[minmax(150px,1.3fr)_minmax(212px,1.3fr)_minmax(164px,1fr)_88px] gap-2">
+                  <div className="space-y-1 col-span-2 md:col-span-1">
+                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Nome do cliente</label>
+                    <input
+                      type="text"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value.toUpperCase())}
+                      placeholder="NOME"
+                      maxLength={60}
+                      aria-label="Nome do cliente"
+                      className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 text-xl font-black text-white focus:border-emerald-500 outline-none"
+                    />
+                  </div>
                   <div className="space-y-1">
                     <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">WhatsApp do cliente</label>
                     <input
