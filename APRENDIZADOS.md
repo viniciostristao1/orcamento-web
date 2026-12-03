@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.242.0](#v24200) — 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
 - [padronizacao-2026-12-02](#padronizacao-2026-12-02) — 2026-12-02 — Padronização de AGENTS/CLAUDE/PROTOCOLO_VPS/skills pelo molde do Primeiras Palavras (sem versão)
 - [v0.241.0](#v24100) — 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
@@ -34,6 +35,23 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
 - [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24200"></a>
+## 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
+
+**Causa:** pedido do usuário: (1) coluna do centro (CLAUDE / RESUMO LÍQUIDO / SISTEMA) a 90% do tamanho; (2) campo
+**Nome do cliente** antes do WhatsApp, porque todo orçamento feito pelo CLAUDE aparecia como "(sem nome)" no histórico.
+**Feito:** (1) classe nova `.ui-compacta-centro { zoom: .675 }` (= .75 × .9) só na coluna do centro de `OrcamentosApp.tsx`;
+MENU DADOS e coluna da direita seguem em `.ui-compacta` (.75). (2) O estado `nome` já existia (era do card SISTEMA e já ia
+para o registro/histórico); só faltava o campo no CLAUDE — mesmo estado, então os dois cards mostram o mesmo nome.
+Fileira do CLAUDE agora `minmax(150px,1.3fr) | minmax(212px,1.3fr) | minmax(164px,1fr) | 88px` (abaixo de `md`, o Nome ocupa as 2 colunas).
+Nome vira maiúsculo, `maxLength` 60, não sai no PNG.
+**Medidas (1280 com barra):** grade `124 | 596 | 404`; campos Nome 260, WhatsApp 260, Revisão 200, Parcelas 88 (CSS px);
+sem rolagem horizontal. Nome longo ("MARIA APARECIDA DA SILVA" pede 327) rola dentro do campo; o valor é gravado inteiro.
+**Validação:** `tests/nome_cliente_claude.test.tsx` (nome antes do WhatsApp, vai ao histórico em maiúsculas, some o
+"(sem nome)"); `voto_registro.test.tsx` atualizado para a fileira de 4 campos.
+**Gotcha:** quem medir a coluna do centro usa zoom **0,675** (`getBoundingClientRect()/0.675`), não 0,75. Orçamentos antigos
+gerados sem nome continuam "(sem nome)" (não há de onde tirar o nome).
 
 <!-- v0.240.0 e v0.241.0 saíram juntas no Release v0.241.0 (a v0.240.0 não teve Release própria). -->
 <a id="padronizacao-2026-12-02"></a>

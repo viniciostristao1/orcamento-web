@@ -89,7 +89,7 @@ arquivo** e a skill deve ser corrigida na hora):
 (Resumo do que custou caro; detalhes por versão no `APRENDIZADOS.md` e em `docs/aprendizados/`.)
 - **Medir layout só no Chrome** (jsdom não mede largura) → skill `medir-layout`. Em **1280 simule a barra de rolagem do
   Windows** (`document.body.style.paddingRight='17px'`); o headless não a desenha e sem ela tudo "cabe" (v0.233).
-- **`.ui-compacta` = `zoom: .75`**: `getBoundingClientRect()/0.75` = px CSS; `clientWidth`/`offsetWidth` já são CSS.
+- **`.ui-compacta` = `zoom: .75`** (MENU DADOS, coluna da direita e demais abas); **a coluna do centro da aba Orçamentos usa `.ui-compacta-centro` = `zoom: .675`** (v0.242): `getBoundingClientRect()/zoom` = px CSS; `clientWidth`/`offsetWidth` já são CSS.
 - **Texto num `<input>`: meça no próprio campo** (`style.width='1px'`, valor, `scrollWidth`); um `<span>` dá ~16px a menos.
   Coluna `auto` de grade com `<input type=number w-full>` não obedece ao rótulo — usar largura fixa (v0.234, v0.236).
 - **Fonte por tema:** títulos em Fraunces (serifada, dígitos old-style, sem `lnum`/`tnum`) × conteúdo/números em Inter ou
@@ -100,7 +100,7 @@ arquivo** e a skill deve ser corrigida na hora):
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** `npx vitest run --testTimeout=20000 <arquivos>` (o padrão de 5 s derruba teste de tela); jsdom ignora
+- **Testes:** 508 testes em 43 arquivos, todos verdes (`npm test` em 2026-12-03, 311 s, antes de publicar a v0.242.0).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -157,12 +157,12 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-02.
-- **Versão:** v0.241.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.241.0, conferido com `gh release list`).
-- **Testes:** 507 testes em 42 arquivos, todos verdes (`npm test` rodado em 2026-12-02 na padronização, 274 s; repetida após o enxugamento do APRENDIZADOS: 507 verdes, 280 s).
-- **Publicado:** v0.241.0 (01/12/2026). Nenhuma publicação nesta padronização (só documentação/skills/scripts/teste-guarda).
+- **Data:** 2026-12-03.
+- **Versão:** v0.242.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.242.0 — conferir com `gh release list`).
+- **Testes:** 508 testes em 43 arquivos, todos verdes (`npm test` em 2026-12-03, 311 s, antes de publicar a v0.242.0).
+- **Publicado:** v0.242.0 (03/12/2026). Cópia da v0.241.0 em `/root/backups/Orcamento-v0.241.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
-- **Não conferido nesta padronização:** o selo do arquivo servido pelo link fixo (nada foi publicado).
+- **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
 
 ## 8. O projeto — referência
 ### 8.1 O que é
@@ -193,7 +193,7 @@ Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx`.
 | Coluna | O que mora nela (de cima para baixo) | Detalhes que importam |
 |---|---|---|
 | Esquerda, 124px | **MENU DADOS** (`MenuDados.tsx`, fixo no topo ao rolar) | Só existe nesta aba |
-| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; fileira WhatsApp + Revisão aprovada + Parcelas (`minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`, 2 por linha abaixo de `md`); lista colada |
+| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
 | Centro, RESUMO LÍQUIDO | 1º item **Peças na Revisão** com **Desconto em Peças (%)** estreito à direita; 4 cartões numa linha (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO — `sm:grid-cols-4`) | Peças recalcula na hora (`trocarPecasDaRevisao`). **DESC. e VALOR LÍQUIDO só aparecem depois do play "Calcular desconto"** (traço "—" antes; esmaecidos + "Desatualizado — recalcular" quando peças/itens/revisão/% mudam — `descCalc`/`calcularDesconto`); o play grava o % no registro da tela (`atualizarDescontoHistorico`); fórmula de sempre (`recalcularComSelecao`). O campo de desconto só existe com documento na tela |
 | Direita, 404px | Fileira de botões → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
 

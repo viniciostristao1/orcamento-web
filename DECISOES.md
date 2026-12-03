@@ -23,6 +23,7 @@
 - V / P / X de aprovação salvam no histórico sem mudar a data do registro (v0.105–v0.111); desde a v0.231 marcam **o registro que está na tela** (conteúdo congelado da geração; contato só preenche o que estava vazio), nunca criam cópia.
 - PDF/print do sistema sempre passa por **revisão** antes de virar orçamento (v0.84).
 - Nº do orçamento é chave única no histórico (v0.207).
+- **Nome do cliente** tem campo no card CLAUDE (antes do WhatsApp) e aparece no histórico no lugar de "(sem nome)"; não sai no PNG (v0.242, 03/12/2026).
 - OXI fica **literal** nos registros novos (v0.223).
 - Peças na Revisão é parte da Revisão Aprovada (margem interna: alimenta Total Peças/Desconto/Valor Líquido da tela); o PNG mostra o bruto (revisão + adicional), sem linha de peças nem desconto. Essa combinação (peças maior que a revisão) é incoerente. (v0.228; reconfirmada em 01/12/2026 — o campo único foi revogado antes de publicar)
 - Card "APROVADO E DESCONTO" removido (v0.224); o **Desconto em Peças (%)** mora no RESUMO LÍQUIDO (v0.240) e **Revisão aprovada + Parcelas** no CLAUDE.
@@ -31,6 +32,7 @@
 
 ## Interface
 - Interface a **75%** (`zoom .75` por seção) — o usuário usava o Chrome a 75% (v0.3.0).
+- **Coluna do centro da aba Orçamentos a 90% da interface** (`zoom .675`; CLAUDE/RESUMO LÍQUIDO/SISTEMA) — esquerda e direita seguem a 75% (v0.242, 03/12/2026).
 - **Calendário estreito no desktop** (container 60% da largura, quadrados compactos; só na aba Calendário) (v0.230.0).
 - Botões **ícone-only** com `aria-label` + `title` (v0.8.0).
 - Tema vale **só para a interface**; PNG e flyer não mudam com tema (v0.5).
