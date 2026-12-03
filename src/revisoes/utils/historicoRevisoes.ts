@@ -12,6 +12,9 @@ import { parseDataPtBr } from './parseRevisoes';
 export interface RevisaoAgendada {
   id: string;
   criadoEm: string;
+  /** Quando o "Adicionar à lista" foi clicado pela última vez (ms; v0.246). Reclicar no mesmo chassi atualiza o item e
+   * renova este momento — é ele que manda na ordem "Adição mais recente/antiga". Ausente em registro antigo → vale `criadoEm`. */
+  adicionadoEm?: number;
   /** Chassi do veículo (17 caracteres, maiúsculas). */
   chassi: string;
   veiculo: string;
@@ -208,6 +211,10 @@ export function tempoAdicaoRevisao(criadoEm: string): number {
   return Number.isFinite(t) ? t : 0;
 }
 
+/** Momento (ms) em que o item foi adicionado/atualizado pela última vez; 0 se ilegível. */
+const momentoAdicao = (r: RevisaoAgendada): number =>
+  typeof r.adicionadoEm === 'number' && Number.isFinite(r.adicionadoEm) ? r.adicionadoEm : tempoAdicaoRevisao(r.criadoEm);
+
 /**
  * Ordena a lista no modo escolhido (pura, não muta o original).
  * Sem lembrete/data vai ao fim nos dois sentidos.
@@ -235,15 +242,15 @@ export function ordenarListaRevisoes(
       break;
     case 'adicao-recente':
       copia.sort((a, b) => {
-        const ta = tempoAdicaoRevisao(a.criadoEm) || Number.NEGATIVE_INFINITY;
-        const tb = tempoAdicaoRevisao(b.criadoEm) || Number.NEGATIVE_INFINITY;
+        const ta = momentoAdicao(a) || Number.NEGATIVE_INFINITY;
+        const tb = momentoAdicao(b) || Number.NEGATIVE_INFINITY;
         return tb - ta;
       });
       break;
     case 'adicao-antiga':
       copia.sort((a, b) => {
-        const ta = tempoAdicaoRevisao(a.criadoEm) || Number.POSITIVE_INFINITY;
-        const tb = tempoAdicaoRevisao(b.criadoEm) || Number.POSITIVE_INFINITY;
+        const ta = momentoAdicao(a) || Number.POSITIVE_INFINITY;
+        const tb = momentoAdicao(b) || Number.POSITIVE_INFINITY;
         return ta - tb;
       });
       break;
@@ -257,10 +264,11 @@ export function ordenarListaRevisoes(
  * agora vencem quando preenchidos (vazio mantém o anterior).
  */
 export function adicionarAhistoricoRevisoes(
-  novo: Omit<RevisaoAgendada, 'id' | 'criadoEm'>,
+  novo: Omit<RevisaoAgendada, 'id' | 'criadoEm' | 'adicionadoEm'>,
   storage: Storage = localStorage,
 ): RevisaoAgendada[] {
   const lista = listarHistoricoRevisoes(storage);
+  const agora = Date.now();
   const chave = (novo.chassi ?? '').trim().toUpperCase();
   const idx = lista.findIndex((r) => (r.chassi ?? '').trim().toUpperCase() === chave && chave !== '');
   if (idx >= 0) {
@@ -275,6 +283,7 @@ export function adicionarAhistoricoRevisoes(
       nota: novo.nota ?? atual.nota,
       id: atual.id,
       criadoEm: atual.criadoEm,
+      adicionadoEm: agora,
     };
     const out = [atualizado, ...lista.slice(0, idx), ...lista.slice(idx + 1)];
     gravar(out, storage);
@@ -286,6 +295,7 @@ export function adicionarAhistoricoRevisoes(
     chassi: chave || novo.chassi.trim().toUpperCase(),
     id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()),
     criadoEm: new Date().toLocaleString('pt-BR'),
+    adicionadoEm: agora,
   };
   const out = [rec, ...lista];
   gravar(out, storage);

@@ -122,4 +122,31 @@ describe('Adicionar à lista (aba Revisões)', () => {
     expect(String(alerta.mock.calls[0][0])).toContain('NÃO foi possível gravar');
     expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).not.toContain('Salvo');
   });
+
+  // v0.246: "Adição mais recente" põe em cima o ÚLTIMO item adicionado/atualizado (reclicar no mesmo chassi também renova).
+  it('ordem "Adição mais recente": o último adicionado, ou reatualizado, vai para o topo', async () => {
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const base = { veiculo: 'YARIS', nome: '', telefone: '', ultimaAbertura: '28/09/2026', ultimoKm: 30000, kmAlvo: 40000, revisaoProxima: 4, dataPrevista: '28/09/2027', motivoPrevisao: 'limite', ritmoKmPorDia: 25.4, chamado: false, lembreteEm: null, observacao: '', nota: '' };
+    localStorage.setItem(REVISOES_HISTORICO_KEY, JSON.stringify([
+      { ...base, id: 'a', chassi: 'AAAAAAAAAAAAAAAAA', criadoEm: '01/11/2026 10:00:00' },
+      { ...base, id: 'b', chassi: 'BBBBBBBBBBBBBBBBB', criadoEm: '02/11/2026 10:00:00' },
+    ]));
+    localStorage.setItem('revisoes_ordem_lista_v1', 'adicao-recente');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    const ordem = () => [...document.querySelectorAll('tr[data-revisao]')].map((tr) => tr.getAttribute('data-revisao'));
+    expect(ordem()).toEqual(['b', 'a']);
+    processar('9BRBD48E8R2345678');
+    adicionar(); // novo
+    const novoId = salvos()[0] && (JSON.parse(localStorage.getItem(REVISOES_HISTORICO_KEY) ?? '[]') as { id: string }[])[0].id;
+    expect(ordem()[0]).toBe(novoId);
+    await new Promise((r) => setTimeout(r, 5));
+    processar('AAAAAAAAAAAAAAAAA');
+    adicionar(); // reatualiza o "a" (já existia, é mais antigo): deve subir para o topo
+    expect(ordem()).toEqual(['a', novoId, 'b']);
+    // "Adição antiga" inverte
+    fireEvent.click(screen.getByRole('button', { name: 'Ordenar lista' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ordenar por Adição antiga' }));
+    expect(ordem()).toEqual(['b', novoId, 'a']);
+  });
 });
