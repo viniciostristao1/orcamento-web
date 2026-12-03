@@ -63,6 +63,13 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
   const [salvoAgora, setSalvoAgora] = useState<string | null>(null);
+  // Item da lista com o MESMO chassi do que acabou de ser processado (play ou texto colado). Decidido nesse
+  // instante — não ao vivo —, senão o aviso reaparecia sobre o próprio item recém-adicionado. Some ao adicionar/limpar.
+  const [repetidoId, setRepetidoId] = useState<string | null>(null);
+  const acharRepetido = (chassiTexto: string | undefined): string | null => {
+    const c = (chassiTexto ?? '').trim().toUpperCase();
+    return c ? lista.find((r) => (r.chassi ?? '').trim().toUpperCase() === c)?.id ?? null : null;
+  };
   // Item que acabou de ser adicionado/atualizado: aparece na lista MESMO fora do filtro de data/aba/busca
   // (v0.245 — antes ele "sumia": ficava escondido pela DATA INICIAL ou por CONTATADOS e parecia que não salvou).
   // Solta sozinho quando a data, a busca ou a aba mudam.
@@ -143,6 +150,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
     }
     const parsed = parseTextoRevisoes(texto);
     setSalvoAgora(null);
+    setRepetidoId(acharRepetido(parsed.chassi));
     setDados(parsed);
     if (parsed.passagens.length === 0) {
       alert('Nenhuma passagem encontrada no texto — confira se colou a tabela com Data e KM.');
@@ -151,8 +159,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
 
   const projecao = dados ? projetarProxima(dados.passagens) : null;
   // v0.246: chassi que já está na lista → avisa ANTES de clicar (o Adicionar atualiza esse item, não cria outro).
-  const chassiAtual = (dados?.chassi ?? '').trim().toUpperCase();
-  const jaNaLista = chassiAtual ? lista.find((r) => (r.chassi ?? '').trim().toUpperCase() === chassiAtual) : undefined;
+  const jaNaLista = repetidoId ? lista.find((r) => r.id === repetidoId) : undefined;
   const passagensOrdenadas = dados ? ordenarPorData(dados.passagens) : [];
   // Só as 3 últimas (a previsão usa o histórico completo).
   const passagensRecentes = [...passagensOrdenadas].reverse().slice(0, 3);
@@ -261,6 +268,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
     }
     setNome('');
     setTelefone('');
+    setRepetidoId(null);
     // Traz o item para a vista: vai para a aba dele e fica na lista mesmo fora do filtro de data.
     const abaDoItem = item.chamado ? 'contatados' : 'proximas';
     setBusca('');
@@ -325,7 +333,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
           title="HSV"
           borderColor="blue-600"
           compact
-          actions={<ClearButton onClick={() => { setTexto(''); setDados(null); }} label="Limpar passagens" />}
+          actions={<ClearButton onClick={() => { setTexto(''); setDados(null); setRepetidoId(null); }} label="Limpar passagens" />}
         >
           <textarea
             className="campo-tema w-full h-[161px] p-6 text-lg font-mono leading-relaxed border border-slate-800 rounded-2xl focus:border-blue-500 outline-none transition-colors resize-none overflow-x-auto whitespace-pre scrollbar-hide"
@@ -338,7 +346,11 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
               setSalvoAgora(null); // texto novo: some o "Salvo…" do botão (e o aviso de chassi repetido volta a valer)
               // v0.245: depois de processado, o cartão PRÓXIMA REVISÃO acompanha o texto. Antes, colar o cliente
               // seguinte sem apertar o play mantinha o chassi do anterior e o "Adicionar" regravava o veículo antigo.
-              if (dados) setDados(novo.trim() ? parseTextoRevisoes(novo) : null);
+              if (dados) {
+                const parsedNovo = novo.trim() ? parseTextoRevisoes(novo) : null;
+                setDados(parsedNovo);
+                setRepetidoId(acharRepetido(parsedNovo?.chassi));
+              }
             }}
             aria-label="Texto das passagens do portal Toyota"
           />

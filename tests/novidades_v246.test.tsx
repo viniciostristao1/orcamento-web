@@ -105,4 +105,28 @@ describe('Revisões: aviso de chassi repetido', () => {
     processar('8AJBA3FS0S2345679');
     expect(document.querySelector('[data-chassi-repetido]')).toBeNull();
   });
+
+  // Relato: depois de adicionar um chassi NOVO, o aviso de "repetido" aparecia uns segundos depois sobre o próprio item
+  // recém-incluído (o aviso olhava a lista ao vivo). Agora só vale na hora do play / texto colado.
+  it('adicionar um chassi novo NÃO faz o aviso de repetido aparecer depois (nem com o tempo)', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.spyOn(window, 'alert').mockImplementation(() => {});
+      render(<App />);
+      fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+      processar('9BRBD48E8R2345678');
+      expect(document.querySelector('[data-chassi-repetido]')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Adicionar previsão à lista' }));
+      expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('Salvo na lista!');
+      expect(document.querySelector('[data-chassi-repetido]')).toBeNull();
+      act(() => { vi.advanceTimersByTime(6000); }); // passa o "Salvo…" do botão
+      expect(document.querySelector('[data-chassi-repetido]')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('Adicionar à lista');
+      // apertar o play de novo com o MESMO chassi (agora já na lista): aí sim avisa
+      fireEvent.click(screen.getByRole('button', { name: 'Processar revisões' }));
+      expect(document.querySelector('[data-chassi-repetido]')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
