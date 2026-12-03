@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
 - [v0.243.0](#v24300) — 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
 - [v0.242.0](#v24200) — 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
 - [padronizacao-2026-12-02](#padronizacao-2026-12-02) — 2026-12-02 — Padronização de AGENTS/CLAUDE/PROTOCOLO_VPS/skills pelo molde do Primeiras Palavras (sem versão)
@@ -36,6 +37,20 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
 - [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24400"></a>
+## 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
+
+**Causa:** pedido do usuário: reduzir a LARGURA da coluna do centro (CLAUDE / RESUMO LÍQUIDO / SISTEMA) para ~85% da atual,
+com as outras colunas iguais e a sobra de espaço nos dois lados da tela. (Diferente da v0.242, que reduziu o zoom.)
+**Feito (`OrcamentosApp.tsx`):** grade `xl:grid-cols-[124px_minmax(0,.85fr)_404px] xl:justify-center`. Truque do CSS grid:
+quando a soma das `fr` é < 1, as faixas `fr` pegam só essa fração do espaço livre — o centro fica com 85% do que tinha — e o
+`justify-content:center` reparte a sobra entre esquerda e direita. Nada de largura em px nem `max-w` no centro.
+**Medidas (px reais, com `.ui-compacta-centro` .675):** centro 596 → 507 (1280 com barra), ~594 (1366), ~636 (1920); sem rolagem
+horizontal; fileira Nome|WhatsApp|Revisão|Parcelas 212/212/164/88 em 1280; 4 cartões do RESUMO a 169 (1280), sem corte
+(pior caso "88.888,88 / 51.526,79"); margem esquerda ≈ direita.
+**Validação:** `tests/voto_registro.test.tsx` (classe da grade); captura no Chrome em 1280/1366/1920.
+**Gotcha:** o caminho `w-[85%]` no próprio centro deixava a sobra só à direita — o pedido era centralizar o conjunto.
 
 <a id="v24300"></a>
 ## 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)

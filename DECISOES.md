@@ -35,6 +35,7 @@
 - Interface a **75%** (`zoom .75` por seção) — o usuário usava o Chrome a 75% (v0.3.0).
 - **Janela dos Históricos (Orçamentos e Tire Flyer) quase da altura da tela** — `max-h calc((100vh-4rem)/0.75)` na casca `HistoricoBase` (v0.243, 03/12/2026).
 - **Coluna do centro da aba Orçamentos a 90% da interface** (`zoom .675`; CLAUDE/RESUMO LÍQUIDO/SISTEMA) — esquerda e direita seguem a 75% (v0.242, 03/12/2026).
+- **Coluna do centro com 85% da largura anterior; MENU DADOS e prévia iguais; conjunto centralizado** (sobra dos dois lados) — `minmax(0,.85fr)` + `justify-center` (v0.244, 03/12/2026).
 - **Calendário estreito no desktop** (container 60% da largura, quadrados compactos; só na aba Calendário) (v0.230.0).
 - Botões **ícone-only** com `aria-label` + `title` (v0.8.0).
 - Tema vale **só para a interface**; PNG e flyer não mudam com tema (v0.5).
