@@ -11,7 +11,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 **Histórico (só consulta, enxugado em 2026-12-02):**
-[`v0.200–v0.235`](docs/aprendizados/v0.200-v0.235.md) · [`v0.100–v0.199`](docs/aprendizados/v0.100-v0.199.md) · [`v0.0–v0.99`](docs/aprendizados/v0.000-v0.099.md)
+[`v0.236–v0.238`](docs/aprendizados/v0.236-v0.238.md) · [`v0.200–v0.235`](docs/aprendizados/v0.200-v0.235.md) · [`v0.100–v0.199`](docs/aprendizados/v0.100-v0.199.md) · [`v0.0–v0.99`](docs/aprendizados/v0.000-v0.099.md)
 
 **Entradas antigas que ainda valem a pena (arquivadas):**
 - [v0.226.0](docs/aprendizados/v0.200-v0.235.md#v22600) — PNG: resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready)
@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 - [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
 - [v0.243.0](#v24300) — 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
 - [v0.242.0](#v24200) — 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
@@ -33,10 +34,31 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.241.0](#v24100) — 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
-- [v0.238.0](#v23800) — 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)
-- [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
-- [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24500"></a>
+## 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
+
+**Causa (1):** pedido do usuário: botão (ícone voltar) no CLAUDE para recuperar os dados do último orçamento.
+**Causa (2):** relato "contato sem nome/número não vai para a lista e depois, com nome e telefone, também não". Reproduzido em
+`tests/revisoes_adicionar.test.tsx`. Achados reais: (a) colar o texto do cliente seguinte SEM apertar o ▶ mantinha `dados`
+(chassi) do anterior → o Adicionar regravava o veículo antigo com o nome/telefone novos e o novo nunca entrava; (b) o item entra
+mesmo sem nome/telefone, mas fica ESCONDIDO quando a **DATA INICIAL** (gravada no navegador) é maior que a previsão, ou quando o
+chassi já estava em **CONTATADOS** (o Adicionar preserva `chamado`) — parecia "não salvou"; (c) `gravar()` engolia erro de
+cota do localStorage e o botão dizia "Salvo na lista!" mesmo sem gravar. O passo a passo do usuário (borracha → colar → ▶ → nome
+e telefone) NÃO cai em (a); (b)/(c) são as hipóteses que dependem dos dados dele — não deu para confirmar qual foi.
+**Feito:** (1) `voltarAoUltimo` em `OrcamentosApp.tsx`: reabre `listarHistorico()[0]` via `abrirDoHistorico` (sem registro novo); se há
+lista digitada que não é a do registro na tela, `confirm` antes de descartar; sem histórico, aviso. Ícone `Undo2` entre Histórico e
+a borracha. (2) `RevisoesApp.tsx`: texto colado re-processa o cartão enquanto já há dados (a); após gravar, o item vai para a aba
+dele, limpa a busca e fica na lista **mesmo fora da data/aba** (estado `recente`, linha em âmbar, rola até ela; solta ao mudar
+data/aba/busca) (b); confere em `localStorage` se gravou e, se não, `alert` "NÃO foi possível gravar… memória cheia" com o uso
+aproximado (c). O botão agora diz: "Salvo na lista!", "Atualizado na lista!", "Atualizado — está em CONTATADOS" ou "Salvo — fora da
+DATA INICIAL (mostrado em âmbar)".
+**Não mudei:** Adicionar com nome e telefone vazios continua entrando (decisão do usuário pendente).
+**Validação:** `tests/voltar_ultimo.test.tsx` (4) e `tests/revisoes_adicionar.test.tsx` (6, 2 deles falhavam antes).
+**Arquivo:** v0.236–v0.238 movidas para `docs/aprendizados/v0.236-v0.238.md` (regra das ~10 entradas).
+**Gotcha:** o aria-label "Nome do cliente" existe nas abas Orçamentos e Revisões ao mesmo tempo (a inativa fica `hidden` mas montada) —
+em teste de Revisões usar o placeholder.
 
 <a id="v24400"></a>
 ## 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
@@ -173,85 +195,3 @@ antes, não só aplicado.
 **Validação:** Chrome headless 1280 (barra simulada)/1366/1920: sem rolagem horizontal; centro
 596/699/748px (ITENS DO ADICIONAL 744/881/947); 4 campos do CLAUDE em 260/200/172/88 (1280);
 prévia 404px; menu 124px.
-
-<a id="v23800"></a>
-## 2026-12-01 — Play do Tire Flyer na altura do GERAR, MENU DADOS estreito, prévia maior (v0.238.0)
-
-**Causa:** (1) play do Tire Flyer (`py-5` + ícone 28 = 68px CSS / 51px na tela) mais alto que o
-"GERAR ORÇAMENTO" (`py-3` + linha 24 = 48 / 36); (2) MENU DADOS com 170px e itens curtos — vazio à
-direita.
-**Feito:** (1) `src/components/alturaBotoes.ts` → `ALTURA_BOTAO_GERAR = 'h-12'`, usada nos dois
-(`py-*` removido) → 48/36 em ambos. Play do HSV continua `h-11` = 44/33 = "Adicionar à lista"
-(não mexido). (2) MenuDados é usado só em `OrcamentosApp` → mudança só na grade da aba:
-`xl:grid-cols-[170px_…_404px]` → `[124px_…_457px]`. Maior item = BUSCAR + lupa: 69 de texto +
-12 de gap + 14 da lupa + 28 de padding = 123 CSS; nav com p-3 + borda = 149 CSS (~112 reais) →
-124 reais (165 CSS, ~16 de respiro). Itens com 40–44px de altura (iguais). A sobra (46px) + 7px
-da coluna do CLAUDE (550 → **543** em 1280 com barra; mínimo medido ~533) foram para a direita:
-404 → **457px**, escala da prévia 0,45 → **0,51** (896 × 0,51 = 457) no QuoteTable e no
-`.preview-orcamento` + seletor de impressão do index.css (regras só desta aba). PNG igual
-(documento travado em 896px).
-**Validação:** Chrome headless 1280 (barra simulada)/1366/1920: sem rolagem horizontal; menu
-124px, nenhum rótulo cortado (PEÇAS, O.S'S, SENHAS, MEMÓRIA, CASOS, E-MAILS, SERVIÇOS — massa
-fictícia); campo de busca aberto 128px CSS; CLAUDE 543/646/695px com os 4 campos numa linha
-(220/169/172/88 em 1280); prévia 457px; GERAR e play do flyer 36px na tela. 1 teste caiu
-na 1ª rodada dos arquivos afetados e passou ao repetir. **Causa:** esses arquivos foram rodados
-com `npx vitest run` (limite padrão de 5 s), não com o `npm test` (`--testTimeout=20000`) — um
-teste pesado de tela passou de 5 s com a VPS carregada (relógio, não estado nem ordem). Antes de
-publicar, a suíte completa rodou **3 vezes seguidas: 499/499 nas 3** (282 s, 264 s, 270 s).
-Regra nova no OPERACAO §3.
-
-<a id="v23700"></a>
-## 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
-
-**Causa:** nos temas serifados (Dark, Meia-noite, Latte, Creme, Duna) os valores dos cartões do
-RESUMO LÍQUIDO e da PRÓXIMA REVISÃO usavam `.titulo-tema` (`font-family: var(--tema-fonte-titulo)`,
-`src/index.css`), que nesses temas é **Fraunces** — desenhada com algarismos **old-style** por
-padrão. A Fraunces embutida (@fontsource, subconjunto latin) só tem as features `liga`/`rvrn`:
-**não tem `lnum` nem `tnum`**, então `font-variant-numeric: lining-nums` não teria efeito.
-(Campo PEÇAS NA REVISÃO já era Inter: `input` usa `--tema-fonte-conteudo`.)
-**Feito:** nos 8 valores, `titulo-tema` → `font-[family-name:var(--tema-fonte-conteudo)]
-lining-nums` (Inter; Plus Jakarta Sans no Meia-noite) — classes Tailwind no próprio elemento,
-sem CSS compartilhado. RESUMO LÍQUIDO + `tabular-nums` (muda enquanto se digita Peças, e tem
-folga: cartões de 237px). PRÓXIMA REVISÃO **sem** tabular: na Inter 900 os tabulares alargam
-~8px por valor ("112,2 km/dia" 115 → 123px) e a linha dos 4 cartões estourou 17px em 1280 com
-barra (518 em 501) — inclusive no tema Azul, que antes cabia exato. Títulos dos cards seguem
-em `.titulo-tema`.
-**Validação:** Chrome headless, temas Dark/Meia-noite/Azul × 1280 (barra simulada)/1366/1920,
-valores de pior caso: sem rolagem horizontal; PRÓXIMA 501/501 em 1280, cartões 79px (Dark era
-94 com a linha pequena quebrando; Meia-noite 94 = antes); RESUMO 64–65px; fileira do CLAUDE
-igual à v0.236 (225/173/172/88 em 1280). Testes: classes dos valores nas duas áreas e título
-ainda em `.titulo-tema`.
-**Varredura (não mudado, pendência):** outros números em `.titulo-tema` = mês do Calendário
-("DEZEMBRO 2026"), "PASSAGENS (ÚLTIMAS 3 DE N)" e "LISTA DE PREVISÕES (N)".
-
-<a id="v23600"></a>
-## 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
-
-**Causa:** 4 pedidos do usuário: (1) borracha do DADOS DA TABELA limpar também o CONTATO, sem
-tocar no histórico; (2) etiqueta do calendário sem "09:00 ·"; (3) WhatsApp + Revisão aprovada +
-Desconto + Parcelas numa fileira no CLAUDE; (4) coluna do CLAUDE um pouco mais estreita, largura
-para a direita.
-**Feito:** (1) `TireFlyerApp.handleClear` zera `contato`/`telefone` além do texto (nada de
-confirmação/desfazer — a borracha nunca teve); rótulo "Limpar tabela e contato"; histórico
-(`flyer_historico_v1`) não é lido nem gravado. (2) `CalendarioApp`: o texto da etiqueta é
-`l.rotulo`; o `title` continua "Tipo — hh:mm · nome". (3) uma grade só:
-`grid-cols-2 md:grid-cols-[minmax(212px,1.3fr)_minmax(164px,1fr)_172px_88px]`, rótulos
-`whitespace-nowrap`; o aviso "Telefone incompleto" saiu da célula (fica abaixo da fileira, senão
-quebraria em várias linhas na coluna estreita). Placeholder do WhatsApp "Cole o número: 51
-99999-9999" (precisava de ~360px) → "51 99999-9999" (188px). (4) grade `170 | 1fr | 386` →
-`170 | 1fr | 404`; pilha e holder da prévia 404px; escala da prévia 0,43 → **0,45** (896 × 0,45 =
-403) no QuoteTable e no `.preview-orcamento` do index.css (+ seletor de impressão
-`.xl\:w-\[404px\]`) — regras só da aba Orçamentos. O PNG não muda (documento travado em 896px;
-transform não afeta o nó exportado).
-**Medidas (CSS px, dentro do zoom 0,75, medidas no próprio campo):** "(51) 99999-0000" pede 209,
-"51 99999-0000" 193, "12.345,67" + borracha 161; rótulos: WhatsApp 156, Revisão 139, "DESCONTO EM
-PEÇAS (%)" **170** (quem prende a 3ª coluna), Parcelas 70. Mínimo da fileira 660 + 50 de padding
-do card = **710 CSS = ~533px reais** de coluna. Em 1280 com barra a coluna do CLAUDE ficou em
-**550px** (era 568) → sobram ~17px; o limite de redução total é ~35px.
-**Gotcha:** coluna `auto` com `<input type=number w-full>` não fica na largura do rótulo (o input
-tem largura mínima própria, deu 195px) — por isso Desconto/Parcelas têm largura fixa.
-**Validação:** Chrome headless 1280 (barra simulada)/1366/1920: sem rolagem horizontal, os 4
-campos na mesma altura, card CLAUDE 609 → **515** CSS px, ITENS DO ADICIONAL 683/820/885px; prévia
-403px. Tire Flyer: depois de processar e limpar, os 3 campos vazios e o histórico idêntico
-(mesma string). Calendário: 25 etiquetas, nenhuma com hora no texto. Testes novos:
-`flyer_limpar.test.tsx`, etiqueta sem hora, fileira única/404px.

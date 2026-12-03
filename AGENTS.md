@@ -100,13 +100,14 @@ arquivo** e a skill deve ser corrigida na hora):
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 509 testes em 43 arquivos, todos verdes (`npm test` em 2026-12-03, 473 s, antes de publicar a v0.244.0).
+- **Testes:** 519 testes em 45 arquivos, todos verdes (`npm test` em 2026-12-03, 305 s, antes de publicar a v0.245.0).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
 - **Shell:** `pkill -f`/`pgrep -f` ou `grep "[v]ite --port"` no MESMO comando que iniciou o vite casa com o próprio shell e o
   mata (exit 144) → parar o servidor num comando separado.
 - **Janelas dos Históricos** (`HistoricoBase.tsx`, `.ui-compacta`): altura = `max-h-[calc((100vh-4rem)/0.75)]` — `vh` dentro do zoom .75 rende só 75%, por isso o `/0.75` (v0.243). Cartão do histórico: o nome (ou "(sem nome)") é botão que abre o editor, sem mudar a data. Captura com `scripts/capturar.mjs`: limpar `orcamentos_historico_v1` antes (o registro `o1` semeado é incompleto e derruba o modal).
+- **Revisões · Adicionar à lista** (`RevisoesApp.tsx`): o item gravado entra na lista mesmo fora da DATA INICIAL/aba (estado `recente`) — a DATA INICIAL é **gravada no navegador** e já escondeu itens novos; `gravar()` de `historicoRevisoes.ts` engole erro de cota, por isso a tela confere em `localStorage` depois de gravar (v0.245).
 - Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código; data sai mm/dd (en-US).
 
 ## 3. Verificação local (obrigatória — ver [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md))
@@ -159,9 +160,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-03.
-- **Versão:** v0.244.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.244.0 — conferir com `gh release list`).
-- **Testes:** 509 testes em 43 arquivos, todos verdes (`npm test` em 2026-12-03, 473 s, antes de publicar a v0.244.0).
-- **Publicado:** v0.244.0 (03/12/2026). Cópia da v0.243.0 em `/root/backups/Orcamento-v0.243.0.html`.
+- **Versão:** v0.245.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.245.0 — conferir com `gh release list`).
+- **Testes:** 519 testes em 45 arquivos, todos verdes (`npm test` em 2026-12-03, 305 s, antes de publicar a v0.245.0).
+- **Publicado:** v0.245.0 (03/12/2026). Cópia da v0.244.0 em `/root/backups/Orcamento-v0.244.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
 
@@ -194,7 +195,7 @@ Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx` — centro
 | Coluna | O que mora nela (de cima para baixo) | Detalhes que importam |
 |---|---|---|
 | Esquerda, 124px | **MENU DADOS** (`MenuDados.tsx`, fixo no topo ao rolar) | Só existe nesta aba |
-| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
+| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; botão **Voltar ao último orçamento** (`Undo2`, v0.245: reabre o mais recente do histórico) entre Histórico e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
 | Centro, RESUMO LÍQUIDO | 1º item **Peças na Revisão** com **Desconto em Peças (%)** estreito à direita; 4 cartões numa linha (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO — `sm:grid-cols-4`) | Peças recalcula na hora (`trocarPecasDaRevisao`). **DESC. e VALOR LÍQUIDO só aparecem depois do play "Calcular desconto"** (traço "—" antes; esmaecidos + "Desatualizado — recalcular" quando peças/itens/revisão/% mudam — `descCalc`/`calcularDesconto`); o play grava o % no registro da tela (`atualizarDescontoHistorico`); fórmula de sempre (`recalcularComSelecao`). O campo de desconto só existe com documento na tela |
 | Direita, 404px | Fileira de botões → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
 

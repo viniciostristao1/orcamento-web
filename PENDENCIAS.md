@@ -12,6 +12,10 @@
 
 - **Campo "Desconto em Peças (%)" vazio vira NaN** — `parseFloat('')` no `onChange`; se der GERAR ORÇAMENTO com ele vazio, o resumo sai com "NaN". O play do v0.240 fica desabilitado nesse caso, mas o GERAR não tem trava. Visto em 01/12/2026; não mexido (cálculo de dinheiro).
 
+- **Revisões: "Adicionar à lista" com nome e telefone vazios** — hoje o item entra sem nome/telefone (uma linha "sem nome"). Decidir com o usuário se o botão deve exigir os dois campos. Visto em 03/12/2026 (v0.245).
+
+- **Revisões: causa exata do relato "não entra na lista"** — o usuário relatou (03/12/2026) que mesmo após borracha → colar → ▶ → nome e telefone o item não aparecia. Na v0.245 ficou visível/avisado (fora da DATA INICIAL, em CONTATADOS, memória cheia). Se continuar, pedir o texto do aviso que o botão mostra.
+
 ### Manutenção (podem esperar)
 - **Atualizar dependências menores** — `npm outdated` em 30/11/2026: lucide-react 1.48→1.84,
   vite 8.3→8.4, oxlint 1.85→1.95, tailwind 4.3.3→4.3.5, react 19.3.0→19.3.1 etc. Sem urgência.

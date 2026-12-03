@@ -63,6 +63,10 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
   const [salvoAgora, setSalvoAgora] = useState<string | null>(null);
+  // Item que acabou de ser adicionado/atualizado: aparece na lista MESMO fora do filtro de data/aba/busca
+  // (v0.245 — antes ele "sumia": ficava escondido pela DATA INICIAL ou por CONTATADOS e parecia que não salvou).
+  // Solta sozinho quando a data, a busca ou a aba mudam.
+  const [recente, setRecente] = useState<{ id: string; data: string; aba: 'proximas' | 'contatados' } | null>(null);
   // Lista de previsões (chassi + data): recarrega no sino/storage também.
   const [lista, setLista] = useState<RevisaoAgendada[]>(listarHistoricoRevisoes);
   // Ordem da lista (menu no header: escolha direta; gravada no navegador).
@@ -168,16 +172,18 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
     dataIni === snapDestaque.data &&
     busca.trim() === snapDestaque.busca;
   const itemDestaquePin = pinDestaque ? listaOrdenada.find((r) => r.id === destaqueId) : undefined;
+  const pinRecente = !!recente && dataIni === recente.data && abaLista === recente.aba && busca.trim() === '';
+  const itemRecentePin = pinRecente ? listaPorAba.find((r) => r.id === recente.id) : undefined;
+  const pins = [itemDestaquePin, itemRecentePin].filter((r): r is RevisaoAgendada => !!r);
+  const pinsFora = pins.filter((p) => !listaVisivelBase.some((b) => b.id === p.id));
   const listaVisivel =
-    itemDestaquePin && !listaVisivelBase.some((r) => r.id === itemDestaquePin.id)
+    pinsFora.length > 0
       ? listaOrdenada.filter(
-          (r) => listaVisivelBase.some((b) => b.id === r.id) || r.id === itemDestaquePin.id,
+          (r) => listaVisivelBase.some((b) => b.id === r.id) || pinsFora.some((p) => p.id === r.id),
         )
       : listaVisivelBase;
   // Contador "X de Y": o Y acompanha o pin (item fora do período conta junto).
-  const totalContador =
-    listaPorPeriodo.length +
-    (itemDestaquePin && !listaPorPeriodo.some((r) => r.id === itemDestaquePin.id) ? 1 : 0);
+  const totalContador = listaPorPeriodo.length + pinsFora.filter((p) => !listaPorPeriodo.some((r) => r.id === p.id)).length;
 
   // Troca a data inicial (pt-BR) e persiste no navegador; vazio limpa
   // o filtro (sem limite). Inválida não salva.
@@ -237,13 +243,32 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
       observacao: '',
     });
     setLista(out);
+    const item = out.find((r) => (r.chassi ?? '').trim().toUpperCase() === chassi);
+    // O navegador pode recusar a gravação (memória cheia): antes o aviso dizia "Salvo" e o item sumia ao recarregar.
+    if (!item || !listarHistoricoRevisoes().some((r) => r.id === item.id && r.nome === item.nome && r.telefone === item.telefone)) {
+      let usoMb = '';
+      try {
+        let chars = 0;
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) ?? ''; chars += k.length + (localStorage.getItem(k) ?? '').length; }
+        usoMb = ` (hoje o app guarda cerca de ${(chars / 1e6).toFixed(1)} milhão de caracteres; o limite do navegador é ~5)`;
+      } catch { /* ignora */ }
+      alert(`NÃO foi possível gravar esta previsão: a memória do navegador está cheia${usoMb}.\n\nFaça o backup (engrenagem) e apague históricos antigos (Histórico → lixeira) ou passe o que já foi contatado para fora.`);
+      return;
+    }
     setNome('');
     setTelefone('');
-    // Diz o que aconteceu e, se o item não aparece na aba/filtro atual, onde ele está.
-    const item = out.find((r) => (r.chassi ?? '').trim().toUpperCase() === chassi);
+    // Traz o item para a vista: vai para a aba dele e fica na lista mesmo fora do filtro de data.
+    const abaDoItem = item.chamado ? 'contatados' : 'proximas';
+    setBusca('');
+    setAbaLista(abaDoItem);
+    setRecente({ id: item.id, data: dataIni, aba: abaDoItem });
+    window.setTimeout(() => {
+      document.querySelector(`[data-revisao="${item.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 80);
+    // Diz o que aconteceu e se o item estava fora do filtro.
     let aviso = jaExistia ? 'Atualizado na lista!' : 'Salvo na lista!';
-    if (item?.chamado && abaLista !== 'contatados') aviso = 'Atualizado — está em CONTATADOS';
-    else if (item && filtrarPorPeriodo([item], dataIni, '').length === 0) aviso = 'Salvo — fora da DATA INICIAL';
+    if (item.chamado) aviso = 'Atualizado — está em CONTATADOS';
+    else if (filtrarPorPeriodo([item], dataIni, '').length === 0) aviso = 'Salvo — fora da DATA INICIAL (mostrado em âmbar)';
     setSalvoAgora(aviso);
     window.setTimeout(() => setSalvoAgora(null), 3500);
   };
@@ -709,7 +734,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                 </thead>
                 <tbody>
               {listaVisivel.map((item) => {
-                const destacado = destaqueId === item.id;
+                const destacado = destaqueId === item.id || (pinRecente && recente?.id === item.id);
                 const lembreteTxt = formatarLembrete(item.lembreteEm);
                 return (
                   <React.Fragment key={item.id}>

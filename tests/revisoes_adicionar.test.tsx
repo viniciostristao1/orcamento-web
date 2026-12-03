@@ -77,4 +77,49 @@ describe('Adicionar à lista (aba Revisões)', () => {
     adicionar();
     expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('CONTATADOS');
   });
+
+  // Item adicionado fora do filtro de data (DATA INICIAL fica gravada no navegador): antes sumia da lista.
+  it('DATA INICIAL maior que a previsão: o item recém-adicionado aparece mesmo assim', () => {
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    localStorage.setItem('revisoes_ultima_busca_v1', '01/01/2030');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    processar('9BRBD48E8R2345678');
+    adicionar();
+    expect(salvos()).toHaveLength(1);
+    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('fora da DATA INICIAL');
+    // mudar a data solta o item (volta a respeitar o filtro)
+    fireEvent.change(screen.getByLabelText(/data inicial/i), { target: { value: '2031-01-01' } });
+    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(0);
+  });
+
+  it('já estava em CONTATADOS: abre a aba CONTATADOS e mostra o item', () => {
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    processar('9BRBD48E8R2345678');
+    adicionar();
+    localStorage.setItem(REVISOES_HISTORICO_KEY, JSON.stringify(salvos().map((r) => ({ ...r, chamado: true }))));
+    adicionar();
+    expect(screen.getByRole('tab', { name: /Contatados/ }).getAttribute('aria-selected')).toBe('true');
+    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(1);
+  });
+
+  // Memória do navegador cheia: gravar falhava calado e o botão dizia "Salvo na lista!".
+  it('memória cheia: avisa que NÃO gravou (e não diz "Salvo")', () => {
+    const alerta = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    processar('9BRBD48E8R2345678');
+    const original = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k === REVISOES_HISTORICO_KEY) throw new DOMException('cheio', 'QuotaExceededError');
+      return original.call(this, k, v);
+    });
+    adicionar();
+    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(String(alerta.mock.calls[0][0])).toContain('NÃO foi possível gravar');
+    expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).not.toContain('Salvo');
+  });
 });
