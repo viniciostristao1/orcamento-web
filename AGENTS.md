@@ -100,12 +100,13 @@ arquivo** e a skill deve ser corrigida na hora):
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 508 testes em 43 arquivos, todos verdes (`npm test` em 2026-12-03, 311 s, antes de publicar a v0.242.0).
+- **Testes:** 509 testes em 43 arquivos, todos verdes (`npm test` em 2026-12-03, 348 s, antes de publicar a v0.243.0).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
 - **Shell:** `pkill -f`/`pgrep -f` ou `grep "[v]ite --port"` no MESMO comando que iniciou o vite casa com o próprio shell e o
   mata (exit 144) → parar o servidor num comando separado.
+- **Janelas dos Históricos** (`HistoricoBase.tsx`, `.ui-compacta`): altura = `max-h-[calc((100vh-4rem)/0.75)]` — `vh` dentro do zoom .75 rende só 75%, por isso o `/0.75` (v0.243). Cartão do histórico: o nome (ou "(sem nome)") é botão que abre o editor, sem mudar a data. Captura com `scripts/capturar.mjs`: limpar `orcamentos_historico_v1` antes (o registro `o1` semeado é incompleto e derruba o modal).
 - Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código; data sai mm/dd (en-US).
 
 ## 3. Verificação local (obrigatória — ver [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md))
@@ -158,9 +159,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-03.
-- **Versão:** v0.242.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.242.0 — conferir com `gh release list`).
+- **Versão:** v0.243.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.243.0 — conferir com `gh release list`).
 - **Testes:** 508 testes em 43 arquivos, todos verdes (`npm test` em 2026-12-03, 311 s, antes de publicar a v0.242.0).
-- **Publicado:** v0.242.0 (03/12/2026). Cópia da v0.241.0 em `/root/backups/Orcamento-v0.241.0.html`.
+- **Publicado:** v0.243.0 (03/12/2026). Cópia da v0.242.0 em `/root/backups/Orcamento-v0.242.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
 
@@ -187,7 +188,7 @@ Lista das abas = `ABAS` em `src/App.tsx` (rótulos renomeáveis com duplo clique
 Header: logo, selo `vX.Y.Z`, notas gerais, sino de lembretes, cadeado (senha local),
 engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as sub-abas de Dados).
 
-**Layout atual da aba Orçamentos** (estado em v0.241; histórico de larguras no `APRENDIZADOS`/`docs/aprendizados/`).
+**Layout atual da aba Orçamentos** (estado em v0.243; histórico de larguras no `APRENDIZADOS`/`docs/aprendizados/`).
 Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx`.
 
 | Coluna | O que mora nela (de cima para baixo) | Detalhes que importam |

@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.243.0](#v24300) — 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
 - [v0.242.0](#v24200) — 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
 - [padronizacao-2026-12-02](#padronizacao-2026-12-02) — 2026-12-02 — Padronização de AGENTS/CLAUDE/PROTOCOLO_VPS/skills pelo molde do Primeiras Palavras (sem versão)
 - [v0.241.0](#v24100) — 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
@@ -35,6 +36,23 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.237.0](#v23700) — 2026-12-01 — Números dos cartões sem serifa e com algarismos alinhados (v0.237.0)
 - [v0.236.0](#v23600) — 2026-12-01 — Borracha do Tire Flyer limpa o CONTATO, calendário sem hora, CLAUDE numa fileira (v0.236.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24300"></a>
+## 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
+
+**Causa:** pedido do usuário: (1) poder adicionar o nome depois, no histórico, em orçamento gerado sem nome; (2) janela do
+Histórico "um pouco pequena" — depois pediu o mesmo no Histórico do Tire Flyer.
+**Feito:** (1) `atualizarNomeHistorico(id, nome)` em `historico.ts` (só troca `nome`: maiúsculo, espaços colapsados, 60 chars;
+`id`/`criadoEm` intactos). Em `HistoryModal.tsx` o "(sem nome)" do cartão virou botão (editor com Enter/✓/Esc, mesmo padrão do
+chassi); nome existente também é clicável para corrigir; apagar volta a "(sem nome)". A placa passou a aparecer na 2ª linha
+mesmo sem nome. (2) `HistoricoBase.tsx` (casca dos dois históricos): `max-h-[93vh]` → `max-h-[calc((100vh-4rem)/0.75)]`.
+**Por quê:** a casca é `.ui-compacta` (zoom .75); o `93vh` entra DENTRO do zoom e rendia ≈70% da tela. Dividir por 0,75
+compensa; `4rem` = o respiro `sm:p-8` do overlay.
+**Medidas (Chrome, viewport 1366×900):** janela 836px (topo 32, base 868) nos dois históricos (antes ≈70% da tela).
+**Validação:** `tests/nome_cliente_claude.test.tsx` (adicionar, corrigir, apagar nome no histórico; mesmo `id`/`criadoEm`; 1 registro).
+**Gotchas:** o registro de teste semeado por `scripts/capturar.mjs` (`o1`) é incompleto e derruba o Histórico — limpar
+`orcamentos_historico_v1` antes de abrir o modal numa captura. Regerar na tela um registro cujo nome foi editado no histórico
+não duplica (a comparação `soChassi` ignora a diferença que vem do histórico).
 
 <a id="v24200"></a>
 ## 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
