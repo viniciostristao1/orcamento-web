@@ -28,6 +28,7 @@
 - **Botão "Voltar ao último orçamento"** (ícone voltar) no card CLAUDE: reabre o mais recente do histórico (v0.245, 03/12/2026).
 - **"Adição mais recente/antiga" (Revisões)** seguem o ÚLTIMO clique em Adicionar à lista — reatualizar o mesmo chassi sobe ao topo (v0.246, 03/12/2026).
 - **Revisões: aviso de chassi repetido** antes de clicar ("já está na lista… vai ATUALIZAR") e botão "Atualizar na lista" (v0.246, 03/12/2026).
+- **Aviso de chassi repetido só na hora do play (ou texto colado)** — nunca reaparece depois de adicionar (v0.247, 03/12/2026).
 - **Botão "Copiar como texto"** do orçamento (itens, resumo financeiro e não aprovados; nunca dados do cliente) (v0.246, 03/12/2026).
 - **Estado aprovado/parcial/não aprovado bem visível:** faixa colorida sobre a prévia + anel; etiqueta e listra no cartão do Histórico; nada disso no PNG (v0.246, 03/12/2026).
 - **Revisões — Adicionar à lista**: o item adicionado/atualizado aparece na lista mesmo fora da DATA INICIAL/aba (em âmbar) e o botão diz o que aconteceu; falha de gravação avisa (v0.245, 03/12/2026).

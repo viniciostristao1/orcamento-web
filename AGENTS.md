@@ -100,7 +100,7 @@ arquivo** e a skill deve ser corrigida na hora):
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 527 testes em 47 arquivos, todos verdes (`npm test` em 2026-12-03, rodado em segundo plano — passou de 590 s com a VPS ocupada; antes de publicar a v0.246.0).
+- **Testes:** 528 testes em 47 arquivos, todos verdes (`npm test` em 2026-12-03, em segundo plano, antes de publicar a v0.247.0).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -160,9 +160,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-03.
-- **Versão:** v0.246.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.246.0 — conferir com `gh release list`).
-- **Testes:** 519 testes em 45 arquivos, todos verdes (`npm test` em 2026-12-03, 305 s, antes de publicar a v0.245.0).
-- **Publicado:** v0.246.0 (03/12/2026). Cópia da v0.245.0 em `/root/backups/Orcamento-v0.245.0.html`.
+- **Versão:** v0.247.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.247.0 — conferir com `gh release list`).
+- **Testes:** 528 testes em 47 arquivos, todos verdes (`npm test` em 2026-12-03, em segundo plano, antes de publicar a v0.247.0).
+- **Publicado:** v0.247.0 (03/12/2026). Cópia da v0.246.0 em `/root/backups/Orcamento-v0.246.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
 

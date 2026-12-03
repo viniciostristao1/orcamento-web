@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.247.0](#v24700) — 2026-12-03 — Aviso de chassi repetido só na hora do play (v0.247.0)
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 - [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
@@ -36,6 +37,17 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24700"></a>
+## 2026-12-03 — Aviso de chassi repetido só na hora do play (v0.247.0)
+
+**Causa:** relato do usuário: colava um chassi NOVO, adicionava, e uns segundos depois aparecia "chassi repetido" — o próprio item recém-incluído.
+O aviso da v0.246 comparava o chassi do HSV com a lista AO VIVO; ao gravar, o chassi passava a estar na lista e, quando o "Salvo…" do botão
+sumia (3,5 s), o aviso aparecia.
+**Feito (`RevisoesApp.tsx`):** `repetidoId` (estado) é decidido SÓ no play (`processar`) e ao colar texto novo com o cartão já processado
+(`acharRepetido`); zera ao adicionar e em "Limpar passagens". Banner e rótulo "Atualizar na lista" leem esse id, não a lista ao vivo.
+**Validação:** `tests/novidades_v246.test.tsx` (+1, com relógio falso: novo chassi → sem aviso mesmo após 6 s; play de novo no mesmo chassi → avisa). Falhava antes.
+**Gotcha:** aviso que depende de "existe na lista?" nunca pode ser calculado durante o render depois de gravar — o item gravado SE TORNA o repetido.
 
 <a id="v24600"></a>
 ## 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
