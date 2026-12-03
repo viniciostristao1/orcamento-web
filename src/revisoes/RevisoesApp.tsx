@@ -62,7 +62,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   // Nome/telefone do cliente (abaixo da projeção): entram na lista ao salvar.
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
-  const [salvoAgora, setSalvoAgora] = useState(false);
+  const [salvoAgora, setSalvoAgora] = useState<string | null>(null);
   // Lista de previsões (chassi + data): recarrega no sino/storage também.
   const [lista, setLista] = useState<RevisaoAgendada[]>(listarHistoricoRevisoes);
   // Ordem da lista (menu no header: escolha direta; gravada no navegador).
@@ -220,6 +220,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
       alert('Chassi não encontrado no texto — confira se colou o cabeçalho com "Chassi:".');
       return;
     }
+    const jaExistia = lista.some((r) => (r.chassi ?? '').trim().toUpperCase() === chassi);
     const out = adicionarAhistoricoRevisoes({
       chassi,
       veiculo: dados.veiculo ?? '',
@@ -238,8 +239,13 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
     setLista(out);
     setNome('');
     setTelefone('');
-    setSalvoAgora(true);
-    window.setTimeout(() => setSalvoAgora(false), 2500);
+    // Diz o que aconteceu e, se o item não aparece na aba/filtro atual, onde ele está.
+    const item = out.find((r) => (r.chassi ?? '').trim().toUpperCase() === chassi);
+    let aviso = jaExistia ? 'Atualizado na lista!' : 'Salvo na lista!';
+    if (item?.chamado && abaLista !== 'contatados') aviso = 'Atualizado — está em CONTATADOS';
+    else if (item && filtrarPorPeriodo([item], dataIni, '').length === 0) aviso = 'Salvo — fora da DATA INICIAL';
+    setSalvoAgora(aviso);
+    window.setTimeout(() => setSalvoAgora(null), 3500);
   };
 
   const excluirItem = (id: string, chassi: string) => {
@@ -297,7 +303,13 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             placeholder="Cole aqui as passagens copiadas do portal Toyota (Chassi, Veículo, Toyota 10 e a tabela Posição/Abertura/KM/OS...)"
             value={texto}
             wrap="off"
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+              const novo = e.target.value;
+              setTexto(novo);
+              // v0.245: depois de processado, o cartão PRÓXIMA REVISÃO acompanha o texto. Antes, colar o cliente
+              // seguinte sem apertar o play mantinha o chassi do anterior e o "Adicionar" regravava o veículo antigo.
+              if (dados) setDados(novo.trim() ? parseTextoRevisoes(novo) : null);
+            }}
             aria-label="Texto das passagens do portal Toyota"
           />
           {/* v0.235: mesma altura do "Adicionar à lista" (44px = h-11). */}
@@ -430,7 +442,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   className="w-full mt-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl shadow-2xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer text-sm uppercase tracking-widest"
                 >
                   <Plus size={20} strokeWidth={3} />
-                  {salvoAgora ? 'Salvo na lista!' : 'Adicionar à lista'}
+                  {salvoAgora ?? 'Adicionar à lista'}
                 </button>
               </NeonCard>
             )}

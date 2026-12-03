@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import App from '../src/App';
+import { REVISOES_HISTORICO_KEY } from '../src/revisoes/utils/historicoRevisoes';
+
+Element.prototype.scrollIntoView = Element.prototype.scrollIntoView ?? (() => {});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+const TEXTO = (chassi: string) => [
+  `Chassi: ${chassi}`,
+  'Veículo: YARIS HB XL PLUS CON AT\tKatashiki: NSP151L-HHXRGG',
+  'Posição', 'Abertura', 'KM', 'Distribuidor', 'OS', 'Sts', 'Item', 'Tipo', 'Descrição',
+  '2\t14/10/2026\t60306\t1 - OFICINA EXEMPLO LTDA\t100001\tF\t1\tCSP\tREVISAO 06 60000 X',
+  '3\t30/12/2025\t52260\t1 - OFICINA EXEMPLO LTDA\t100002\tF\t1\tCSP\t5 REVISAO 50 000 X',
+].join('\n');
+
+const salvos = () => JSON.parse(localStorage.getItem(REVISOES_HISTORICO_KEY) ?? '[]') as { chassi: string; nome: string; telefone: string }[];
+const processar = (chassi: string) => {
+  fireEvent.change(screen.getByLabelText('Texto das passagens do portal Toyota'), { target: { value: TEXTO(chassi) } });
+  fireEvent.click(screen.getByRole('button', { name: 'Processar revisões' }));
+};
+const adicionar = () => fireEvent.click(screen.getByRole('button', { name: 'Adicionar previsão à lista' }));
+
+describe('Adicionar à lista (aba Revisões)', () => {
+  it('sem nome e sem telefone, depois com nome e telefone: o item aparece e é atualizado', () => {
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    processar('9BRBD48E8R2345678');
+    adicionar(); // vazio: hoje entra na lista sem nome e sem telefone
+    expect(salvos().map((r) => [r.nome, r.telefone])).toEqual([['', '']]);
+    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(1);
+    fireEvent.change(screen.getByPlaceholderText(/Nome do cliente — ex/), { target: { value: 'FULANO TESTE' } });
+    fireEvent.change(screen.getByPlaceholderText(/WhatsApp — ex/), { target: { value: '51999990001' } });
+    adicionar();
+    expect(salvos().map((r) => [r.nome, r.telefone])).toEqual([['FULANO TESTE', '51999990001']]);
+    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(1);
+  });
+
+  // Causa do relato "não vai para a lista": colar o texto do cliente seguinte SEM apertar o ▶ mantinha os dados
+  // do cliente anterior; o "Adicionar" regravava o veículo antigo (com o nome/telefone novos) e o novo nunca entrava.
+  it('colar outro cliente sem apertar o play: o Adicionar grava o NOVO chassi e não mexe no anterior', () => {
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    processar('9BRBD48E8R2345678');
+    fireEvent.change(screen.getByPlaceholderText(/Nome do cliente — ex/), { target: { value: 'PRIMEIRO' } });
+    adicionar();
+    // próximo cliente: só cola (sem Processar)
+    fireEvent.change(screen.getByLabelText('Texto das passagens do portal Toyota'), { target: { value: TEXTO('8AJBA3FS0S2345679') } });
+    fireEvent.change(screen.getByPlaceholderText(/Nome do cliente — ex/), { target: { value: 'SEGUNDO' } });
+    fireEvent.change(screen.getByPlaceholderText(/WhatsApp — ex/), { target: { value: '51999990002' } });
+    adicionar();
+    const lista = salvos().map((r) => [r.chassi, r.nome, r.telefone]);
+    expect(lista).toContainEqual(['8AJBA3FS0S2345679', 'SEGUNDO', '51999990002']);
+    expect(lista).toContainEqual(['9BRBD48E8R2345678', 'PRIMEIRO', '']);
+    expect(lista).toHaveLength(2);
+  });
+
+  it('o botão diz o que aconteceu: salvo, atualizado, ou onde o item está', () => {
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revisões' }));
+    processar('9BRBD48E8R2345678');
+    adicionar();
+    expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('Salvo na lista!');
+    adicionar();
+    expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('Atualizado na lista!');
+    // marca como contatado e adiciona de novo: avisa que está em CONTATADOS (a aba aberta é Próximas)
+    const todos = salvos().map((r) => ({ ...r, chamado: true }));
+    localStorage.setItem(REVISOES_HISTORICO_KEY, JSON.stringify(todos));
+    adicionar();
+    expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('CONTATADOS');
+  });
+});
