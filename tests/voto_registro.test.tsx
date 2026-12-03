@@ -143,7 +143,8 @@ describe('fileira única do CLAUDE e coluna da direita', () => {
   it('grade: menu 124px e coluna da direita em 404px', () => {
     render(<App />);
     const grade = document.querySelector('#grade-orcamentos') as HTMLElement;
-    expect(grade.className).toContain('xl:grid-cols-[124px_minmax(0,1fr)_404px]');
+    expect(grade.className).toContain('xl:grid-cols-[124px_minmax(0,.85fr)_404px]');
+    expect(grade.className).toContain('xl:justify-center'); // v0.244: centro a 85% e o conjunto centralizado
     gerar('Filtro\tR$ 50,00');
     const holder = document.querySelector('.preview-orcamento-holder') as HTMLElement;
     expect(holder.className).toContain('xl:w-[404px]');
