@@ -298,7 +298,6 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
     <>
       <HistoricoBase
         titulo="HISTÓRICO"
-        alto
         onFechar={onFechar}
         acoesExtras={
           <>
