@@ -6,6 +6,7 @@ import {
   atualizarAprovacaoHistorico,
   atualizarChamadoHistorico,
   atualizarChassiHistorico,
+  atualizarNomeHistorico,
   atualizarCorHistorico,
   atualizarLembreteHistorico,
   atualizarNaoRealizadosHistorico,
@@ -57,6 +58,9 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
   // Registro com o editor de chassi aberto (digita e confirma sem mudar a data).
   const [chassiEditando, setChassiEditando] = useState<string | null>(null);
   const [chassiTexto, setChassiTexto] = useState('');
+  // Registro com o editor de nome aberto (idem: não muda a data).
+  const [nomeEditando, setNomeEditando] = useState<string | null>(null);
+  const [nomeTexto, setNomeTexto] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -72,6 +76,8 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
       setItensDe(null);
       setChassiEditando(null);
       setChassiTexto('');
+      setNomeEditando(null);
+      setNomeTexto('');
     }
   }, [aberto]);
 
@@ -177,6 +183,18 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
     setChassiTexto('');
   };
 
+  // Grava o nome do cliente do registro (adiciona ou corrige), sem mudar a data.
+  const handleNome = (id: string, valor: string) => {
+    setLista(atualizarNomeHistorico(id, valor));
+    setItensDe((atualRec) => {
+      if (!atualRec || atualRec.id !== id) return atualRec;
+      const v = valor.trim().replace(/\s+/g, ' ').toUpperCase().slice(0, 60);
+      return { ...atualRec, nome: v ? v : undefined };
+    });
+    setNomeEditando(null);
+    setNomeTexto('');
+  };
+
   // V/P/X direto no cartão (sem "Abrir orçamento"): V aprova TUDO (limpa os
   // desmarcados e vai para Aprovados); P marca parcial com os itens como estão
   // (vai para Parcial); X reprova TUDO (risca todos e vai para Não Aprovados).
@@ -280,6 +298,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
     <>
       <HistoricoBase
         titulo="HISTÓRICO"
+        alto
         onFechar={onFechar}
         acoesExtras={
           <>
@@ -394,21 +413,52 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
                       <span className="bg-violet-600 text-white text-xs rounded px-1.5 py-0.5">Manual</span>
                     </>
                   )}
-                  {r.nome ? (
+                  <span className="text-slate-600"> · </span>
+                  {nomeEditando === r.id ? (
                     <>
-                      <span className="text-slate-600"> · </span>
-                      <span className="text-sky-300">{r.nome}</span>
-                    </>
-                  ) : r.placa ? (
-                    <>
-                      <span className="text-slate-600"> · </span>
-                      <span className="text-amber-300">{r.placa}</span>
+                      <input
+                        autoFocus
+                        type="text"
+                        value={nomeTexto}
+                        onChange={(e) => setNomeTexto(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleNome(r.id, nomeTexto);
+                          if (e.key === 'Escape') { setNomeEditando(null); setNomeTexto(''); }
+                        }}
+                        placeholder="NOME DO CLIENTE"
+                        maxLength={60}
+                        aria-label="Nome do cliente"
+                        className="w-56 campo-tema border border-sky-600 rounded-lg px-2 py-0.5 text-sm font-bold text-white uppercase outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleNome(r.id, nomeTexto)}
+                        aria-label="Salvar nome"
+                        title="Salvar nome (sem mudar a data)"
+                        className="p-1 text-green-400 hover:text-green-300 cursor-pointer"
+                      >
+                        <Check size={14} strokeWidth={3} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setNomeEditando(null); setNomeTexto(''); }}
+                        aria-label="Cancelar edição do nome"
+                        title="Cancelar"
+                        className="p-1 text-slate-500 hover:text-slate-300 cursor-pointer"
+                      >
+                        <X size={14} strokeWidth={3} />
+                      </button>
                     </>
                   ) : (
-                    <>
-                      <span className="text-slate-600"> · </span>
-                      <span className="text-slate-600">(sem nome)</span>
-                    </>
+                    <button
+                      type="button"
+                      onClick={() => { setNomeEditando(r.id); setNomeTexto(r.nome ?? ''); }}
+                      aria-label={r.nome ? 'Editar nome do cliente' : 'Adicionar nome do cliente'}
+                      title={r.nome ? 'Editar nome (sem mudar a data)' : 'Adicionar nome (sem mudar a data)'}
+                      className={`uppercase tracking-widest cursor-pointer ${r.nome ? 'text-sky-300 hover:text-sky-100' : 'text-slate-600 hover:text-sky-300'}`}
+                    >
+                      {r.nome ? r.nome : '(sem nome)'}
+                    </button>
                   )}
                 </span>
                 <div className="flex items-center gap-2">
@@ -498,7 +548,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
                 <span className={lembreteFmt ? 'text-amber-300' : 'text-slate-600'} title={lembreteFmt ? `Lembrete em ${lembreteFmt}` : 'Sem lembrete'}>
                   {lembreteFmt ?? '—'}
                 </span>
-                {r.nome && r.placa ? (
+                {r.placa ? (
                   <>
                     <span className="text-slate-600"> · </span>
                     <span className="text-amber-300">{r.placa}</span>

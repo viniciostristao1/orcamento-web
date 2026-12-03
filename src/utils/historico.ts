@@ -244,6 +244,19 @@ export function atualizarChassiHistorico(id: string, chassi: string): OrcamentoS
 };
 
 /**
+ * Grava (adiciona ou corrige) o nome do cliente do registro, direto no histórico.
+ * Só troca `nome` — `id`, `criadoEm` e o resto ficam intactos (não muda a data).
+ */
+export function atualizarNomeHistorico(id: string, nome: string): OrcamentoSalvo[] {
+  const valor = (nome ?? '').trim().replace(/\s+/g, ' ').toUpperCase().slice(0, 60);
+  const out = listarHistorico().map((r) =>
+    r.id === id ? { ...r, nome: valor ? valor : undefined } : r,
+  );
+  gravar(out);
+  return out;
+}
+
+/**
  * Marca/desmarca os itens não aprovados (parcial) direto no histórico.
  * Só troca `naoRealizados` (+ totais, quando informados) — `id`, `criadoEm` e
  * `dataDoc` ficam intactos (não muda a data do orçamento).
