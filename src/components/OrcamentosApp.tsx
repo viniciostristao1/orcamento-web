@@ -21,7 +21,13 @@ import { ALTURA_BOTAO_GERAR } from './alturaBotoes';
 const EXEMPLO_LISTA = `1\tFiltro de ar\tR$ 195,90\n2\tLimpeza de bicos\tR$ 725,95\n3\tRetifica discos\tR$ 150,00`;
 
 /** Resumo vivo sob cada campo (conta, soma, ignoradas e inválidas com motivo). */
-const ResumoLista: React.FC<{ res: ResultadoLista }> = ({ res }) => {
+/** Trecho da linha crua (o aviso mostra QUAL linha é, não só o número). */
+const trechoDaLinha = (texto: string, linha: number): string => {
+  const t = (texto.split('\n')[linha - 1] ?? '').replace(/\s+/g, ' ').trim();
+  return t.length > 42 ? `${t.slice(0, 40)}…` : t;
+};
+
+const ResumoLista: React.FC<{ res: ResultadoLista; texto?: string }> = ({ res, texto = '' }) => {
   if (res.itens.length === 0 && res.invalidas.length === 0) return null;
   return (
     <div className="space-y-0.5">
@@ -33,7 +39,7 @@ const ResumoLista: React.FC<{ res: ResultadoLista }> = ({ res }) => {
       </p>
       {res.invalidas.slice(0, 6).map((p) => (
         <p key={p.linha} className="text-sm font-bold text-red-400">
-          Linha {p.linha}: {p.motivo}
+          Linha {p.linha}: {p.motivo}{texto ? ` — “${trechoDaLinha(texto, p.linha)}”` : ''}
         </p>
       ))}
       {res.invalidas.length > 6 && (
@@ -185,7 +191,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       return;
     }
     // Linhas com problema não descartam em silêncio: lista e pede confirmação.
-    const probs = resA.invalidas.map((p) => `Linha ${p.linha}: ${p.motivo}`);
+    const probs = resA.invalidas.map((p) => `Linha ${p.linha}: ${p.motivo} — “${trechoDaLinha(textoA, p.linha)}”`);
     if (probs.length > 0) {
       const detalhe = probs.slice(0, 6).join('\n') + (probs.length > 6 ? `\n…e mais ${probs.length - 6}` : '');
       if (!window.confirm(`Linhas com problema:\n${detalhe}\n\nGerar com as ${resA.itens.length} válidas?`)) return;
@@ -900,7 +906,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     placeholder={EXEMPLO_LISTA}
                     wrap="off"
                   />
-                  <ResumoLista res={resumoA} />
+                  <ResumoLista res={resumoA} texto={listaAdicional} />
                 </div>
                 <button
                   onClick={gerarDasListas}

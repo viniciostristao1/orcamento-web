@@ -193,3 +193,36 @@ describe('conversores bruto <-> lista', () => {
     expect(lista).toBe('FILTRO DE AR\tR$ 195,90');
   });
 });
+
+// v0.248: relato "linha 4: sem descrição (só número e valor)" ao retocar a descrição na mão.
+describe('parseListaItens — TAB misturado com espaço', () => {
+  it('nº⇥descrição valor (TAB depois do nº, espaço antes do valor) lê normal', () => {
+    const r = parseListaItens('1\tLonas R$ 2.523,88\n2\tLimpeza do DPF R$ 733,13\n3\tHigienização R$ 247,68\n4\tBucha barra estabilizadora R$713,00');
+    expect(r.invalidas).toEqual([]);
+    expect(r.itens.map((i) => [i.descricao, i.valor])).toEqual([
+      ['LONAS', 2523.88], ['LIMPEZA DO DPF', 733.13], ['HIGIENIZAÇÃO', 247.68], ['BUCHA BARRA ESTABILIZADORA', 713],
+    ]);
+  });
+
+  it('nº com TAB fora da posição esperada continua sendo nº (depois de apagar uma linha)', () => {
+    const r = parseListaItens('1\tLonas R$ 100,00\n4\tBucha barra estabilizadora R$ 713,00');
+    expect(r.invalidas).toEqual([]);
+    expect(r.itens.map((i) => i.descricao)).toEqual(['LONAS', 'BUCHA BARRA ESTABILIZADORA']);
+  });
+
+  it('só um TAB antes do valor ("1 Lonas⇥R$ 10,00"): o nº na posição esperada não vira parte da descrição', () => {
+    const r = parseListaItens('1 Lonas\tR$ 100,00\n2 Limpeza do DPF\tR$ 733,13');
+    expect(r.invalidas).toEqual([]);
+    expect(r.itens.map((i) => i.descricao)).toEqual(['LONAS', 'LIMPEZA DO DPF']);
+  });
+
+  it('o formato de colunas de sempre não mudou', () => {
+    const r = parseListaItens('Filtro\tR$ 50,00\n7\t2 rolamentos diant\tR$ 5.419,12\nPneu 205\t900,00');
+    expect(r.invalidas).toEqual([]);
+    expect(r.itens.map((i) => i.descricao)).toEqual(['FILTRO', '2 ROLAMENTOS DIANT', 'PNEU 205']);
+  });
+
+  it('linha só com número e valor continua sendo avisada', () => {
+    expect(parseListaItens('4\tR$ 713,00').invalidas).toEqual([{ linha: 1, motivo: 'sem descrição (só número e valor)' }]);
+  });
+});

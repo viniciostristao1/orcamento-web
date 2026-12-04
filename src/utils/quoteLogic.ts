@@ -109,12 +109,13 @@ export const parseListaItens = (texto: string): ResultadoLista => {
     const esperada = candidatos;
     let corpo = '';
     let valorToken = '';
-    if (t.includes('\t')) {
-      const cols = t.split('\t').map((c) => c.trim()).filter((c) => c !== '');
-      if (cols.length <= 1) {
-        invalidas.push({ linha, motivo: 'sem valor legível' });
-        return;
-      }
+    // v0.248: linha com TAB só vale como colunas quando a ÚLTIMA coluna é o valor sozinho (ou são 3+ colunas).
+    // Misturar TAB e espaço (ex.: "4⇥Bucha barra R$ 713,00", comum ao retocar a descrição na mão) lia "4" como
+    // descrição e rejeitava a linha; agora cai na leitura por espaços, e o nº antes do TAB vale sempre como nº.
+    const cols = t.includes('\t') ? t.split('\t').map((c) => c.trim()).filter((c) => c !== '') : [];
+    const ultimaColunaEhValor = cols.length >= 2 && /^(R\$)?\s*\d[\d.,]*$/i.test(cols[cols.length - 1]);
+    const usarColunas = cols.length >= 3 || ultimaColunaEhValor;
+    if (usarColunas) {
       valorToken = cols[cols.length - 1];
       const resto = cols.slice(0, -1);
       if (resto.length === 1) {
@@ -122,13 +123,17 @@ export const parseListaItens = (texto: string): ResultadoLista => {
           invalidas.push({ linha, motivo: 'sem descrição (só número e valor)' });
           return;
         }
-        corpo = resto[0];
+        // "1 Lonas⇥R$ 10,00": o nº no começo da única coluna de texto vale como nº se for a posição esperada.
+        const mNum = resto[0].match(/^(\d+)\s+(\S.*)$/);
+        corpo = mNum && parseInt(mNum[1], 10) === esperada ? mNum[2] : resto[0];
       } else {
         const [c0, ...meio] = resto;
         corpo = (ehInteiro(c0) ? meio : resto).join(' ');
       }
     } else {
       const tokens = t.split(/\s+/);
+      // Nº colado a um TAB ("4⇥…") é sempre nº, mesmo fora da posição esperada (ex.: depois de apagar uma linha).
+      const numeroDeColuna = cols.length >= 2 && ehInteiro(cols[0]);
       if (tokens.length === 1) {
         invalidas.push({ linha, motivo: 'sem descrição' });
         return;
@@ -143,7 +148,7 @@ export const parseListaItens = (texto: string): ResultadoLista => {
       } else {
         const t0 = tokens[0];
         const meio = tokens.slice(1, -1);
-        corpo = (ehInteiro(t0) && parseInt(t0, 10) === esperada ? meio : tokens.slice(0, -1)).join(' ');
+        corpo = (ehInteiro(t0) && (parseInt(t0, 10) === esperada || numeroDeColuna) ? meio : tokens.slice(0, -1)).join(' ');
       }
     }
     const limpo = limparTokenValor(valorToken);
