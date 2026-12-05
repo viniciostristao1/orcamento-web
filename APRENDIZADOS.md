@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.248.0](#v24800) — 2026-12-05 — Lista do CLAUDE com TAB misturado a espaço não rejeita mais a linha; aviso mostra o trecho (v0.248.0)
 - [v0.247.0](#v24700) — 2026-12-03 — Aviso de chassi repetido só na hora do play (v0.247.0)
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
@@ -37,6 +38,16 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24800"></a>
+## 2026-12-05 — Lista do CLAUDE: TAB misturado a espaço (v0.248.0)
+
+**Causa:** relato do usuário (2×): "Linha N: sem descrição (só número e valor)" em linha que parecia normal; OK no confirm do Gerar descartava a linha em silêncio.
+`parseListaItens` tratava qualquer TAB como "modo colunas"; linha com TAB só depois do número (`1⇥ Descrição R$ 247,00`) virava 2 colunas e o número virava a descrição.
+O inverso (TAB só antes do valor) deixava o número dentro da descrição.
+**Feito:** modo colunas só com ≥3 colunas ou última coluna = valor; senão modo espaço, e o número colado a um TAB conta como número do item mesmo se não for a posição esperada. O aviso (resumo e confirm) mostra o trecho da linha (`Linha 4: motivo — “trecho”`).
+**Validação:** `tests/lista_itens.test.ts` (+5) e `tests/lista_aviso_linha.test.tsx` (+1); 3 falham no código antigo.
+**Gotcha:** a lista de texto e o PNG são fontes separadas — Gerar refaz o PNG a partir do texto (edições no PNG e itens apagados pelo × voltam/somem).
 
 <a id="v24700"></a>
 ## 2026-12-03 — Aviso de chassi repetido só na hora do play (v0.247.0)
