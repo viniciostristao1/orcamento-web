@@ -5,6 +5,8 @@
 
 ## Abertas
 
+- **Gerar de novo cria um registro novo a cada ajuste** (visto 05/12/2026): mudar só nome, telefone, revisão ou a lista e apertar Gerar deixa a versão antiga no histórico (5 ajustes = 5 registros do mesmo orçamento; só o mesmo Nº ou dados idênticos juntam). Hoje é o comportamento de propósito; decidir com o usuário se regerar o orçamento aberto deve ATUALIZAR no lugar.
+
 ### Funcionalidade
 - **"Novo orçamento manual" não limpa `ajustesManuais`, `revDesc`/`revDados`** — o registro novo sai com ajustes zerados, mas os campos em tela mantêm o valor anterior (só vale o digitado seguinte ao gerar). Observado em 30/11/2026 (v0.228); sem mexer por enquanto, a pedido do usuário.
 

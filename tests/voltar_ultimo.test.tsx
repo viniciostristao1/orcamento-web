@@ -31,7 +31,7 @@ describe('Voltar ao último orçamento', () => {
   it('depois da borracha, traz de volta nome, WhatsApp, revisão e itens do último gerado', () => {
     render(<App />);
     gerar('Filtro\tR$ 50,00', 'MARIA TESTE', '51988887777');
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo para novo orçamento' }));
     expect(campo('Itens do adicional').value).toBe('');
     expect(campo('Telefone do cliente (WhatsApp)').value).toBe('');
     fireEvent.click(botaoVoltar());
@@ -49,7 +49,7 @@ describe('Voltar ao último orçamento', () => {
     gerar('Filtro\tR$ 50,00', 'ANA', '51911112222');
     await new Promise((r) => setTimeout(r, 5));
     gerar('Pneu\tR$ 900,00', 'BIA', '51933334444');
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo para novo orçamento' }));
     fireEvent.click(botaoVoltar());
     expect(campo('Nome do cliente').value).toBe('BIA');
     expect(campo('Itens do adicional').value).toBe('Pneu\tR$ 900,00');

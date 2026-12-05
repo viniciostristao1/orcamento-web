@@ -213,7 +213,7 @@ describe('Desconto em Peças e play no RESUMO LÍQUIDO', () => {
   it('campo vazio: play desabilitado; botões de limpar do CLAUDE não mexem no desconto', () => {
     gerarDoc();
     fireEvent.change(campo('Desconto em Peças (%)'), { target: { value: '8' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo para novo orçamento' }));
     expect(campo('Desconto em Peças (%)').value).toBe('8');
     fireEvent.change(campo('Desconto em Peças (%)'), { target: { value: '' } });
     expect((screen.getByRole('button', { name: 'Calcular desconto' }) as HTMLButtonElement).disabled).toBe(true);

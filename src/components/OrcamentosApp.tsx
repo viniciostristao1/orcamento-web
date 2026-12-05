@@ -773,16 +773,29 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                   <button
                     type="button"
                     onClick={() => {
-                      // Limpa a lista, a revisão (aprovada + peças) e o WhatsApp
-                      // (mesmo estado do Telefone do sistema, que limpa junto).
-                      // Nome, placa e o resto ficam.
+                      // v0.249: começa um orçamento NOVO — limpa tudo do cliente/orçamento
+                      // anterior: lista, revisão (aprovada + peças), ajuste, nome, WhatsApp,
+                      // placa, chassi, Nº e data (Nº/chassi/placa/nome que sobravam faziam o
+                      // novo orçamento SOBRESCREVER o anterior no histórico, que junta por Nº).
+                      // Também zera a extração pendente do PDF (senão o Gerar com a lista vazia
+                      // refazia o orçamento antigo). Desconto e parcelas ficam (ajuste do usuário).
                       setListaAdicional('');
                       setRevAprovadaInput('');
                       setRevPecasInput('');
+                      setAjustesManuais('');
+                      setNome('');
                       setTelefone('');
+                      setPlaca('');
+                      setChassi('');
+                      setNumero('');
+                      setDataDoc('');
+                      setRevDesc('');
+                      setRevDados('');
+                      revNonceUsed.current = revNonce.current;
+                      listasSujas.current = false;
                     }}
-                    aria-label="Limpar lista, revisão e WhatsApp"
-                    title="Limpar lista, revisão e WhatsApp"
+                    aria-label="Limpar tudo para novo orçamento"
+                    title="Novo orçamento: limpa lista, revisão, nome, WhatsApp, placa, chassi, Nº e data (desconto e parcelas ficam)"
                     className="flex items-center justify-center p-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shadow-2xl cursor-pointer active:scale-95"
                   >
                     <Plus size={18} />

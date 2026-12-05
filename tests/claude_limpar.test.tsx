@@ -26,7 +26,7 @@ describe('botão + do CLAUDE limpa a revisão inteira (inclui peças)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }));
     fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '950,00' } });
     fireEvent.change(campo('Telefone do cliente (WhatsApp)'), { target: { value: '(51) 99999-9999' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo para novo orçamento' }));
     expect(campo('Itens do adicional').value).toBe('');
     expect(campo('Revisão aprovada (R$)').value).toBe('');
     expect(campo('Peças na Revisão (R$)').value).toBe('');

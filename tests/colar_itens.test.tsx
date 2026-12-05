@@ -344,7 +344,7 @@ describe('CLAUDE — telefone espelhado e borracha só na lista', () => {
     expect(salvos[0].descReparo).toBe('01 OXI');
   });
 
-  it('botão + do CLAUDE limpa lista, revisão e WhatsApp (e nada mais)', () => {
+  it('botão + do CLAUDE limpa lista, revisão, WhatsApp e nome (v0.249: orçamento novo)', () => {
     render(<App />);
     colarAdicional('Filtro\tR$ 10,00');
     fireEvent.change(screen.getByLabelText('Telefone do cliente (WhatsApp)'), {
@@ -354,11 +354,11 @@ describe('CLAUDE — telefone espelhado e borracha só na lista', () => {
     fireEvent.change(rev, { target: { value: '111,00' } });
     fireEvent.blur(rev);
     fireEvent.change(screen.getByPlaceholderText('Ex.: JOÃO DA SILVA'), { target: { value: 'JOAO' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar lista, revisão e WhatsApp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo para novo orçamento' }));
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('');
     expect((screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Telefone do cliente (WhatsApp)') as HTMLInputElement).value).toBe('');
-    // Nome (e o resto) ficam.
-    expect((screen.getByPlaceholderText('Ex.: JOÃO DA SILVA') as HTMLInputElement).value).toBe('JOAO');
+    // v0.249: o nome também limpa (antes ficava e vazava para o orçamento novo).
+    expect((screen.getByPlaceholderText('Ex.: JOÃO DA SILVA') as HTMLInputElement).value).toBe('');
   });
 });
