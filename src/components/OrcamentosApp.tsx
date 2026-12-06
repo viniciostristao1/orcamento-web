@@ -9,7 +9,7 @@ import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
 import BotaoHistorico from './BotaoHistorico';
 import MenuDados from './MenuDados';
-import { adicionarAoHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarDescontoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
+import { adicionarAoHistorico, mesmoOrcamentoAberto, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarDescontoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
 import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
 import { lerRascunho, salvarRascunho } from '../utils/rascunho';
@@ -98,6 +98,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   const revNonce = useRef(0);
   const revNonceUsed = useRef(0);
   const listasSujas = useRef(false);
+  // "+" apertado: o próximo Gerar cria registro novo em vez de atualizar o aberto.
+  const proximoEhNovoRef = useRef(false);
   // Último documento gerado: reabre o app já com o visual do orçamento na tela.
   const [ultimo] = useState(lerUltimoOrcamento);
   const [summary, setSummary] = useState<QuoteSummary | null>(() => ultimo?.summary ?? null);
@@ -207,6 +209,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
    * e a reabertura manual.
    */
   const processarComTextos = (desc: string, dados: string, revAprovNum: number, textoA: string) => {
+    // Consome o marcador do "+" (vale só para esta geração).
+    const criarNovo = proximoEhNovoRef.current;
+    proximoEhNovoRef.current = false;
     // Guarda os textos que geraram o doc (o votar V/X os reutiliza).
     textosBaseRef.current = { desc, dados };
     // Normaliza o Total Revisão exibido igual ao salvo (anti-duplicado do Nº).
@@ -282,6 +287,43 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       return;
     }
 
+    // v0.249: regerar o orçamento ABERTO (mesmo cliente) atualiza o registro no lugar,
+    // sem duplicar no histórico. Id, data e marcações (cor, chamado, lembrete) ficam;
+    // se o conteúdo mudou, a aprovação V/P/X e os itens não realizados valem só para
+    // a versão anterior e são limpos. Nome já dado no histórico não é apagado.
+    if (aberto !== null && !criarNovo) {
+      const todos = listarHistorico();
+      const existente = todos.find((r) => r.id === aberto.id);
+      if (existente && mesmoOrcamentoAberto(existente, novo, todos)) {
+        const mudouConteudo =
+          (existente.listaAdicional ?? '') !== (novo.listaAdicional ?? '') ||
+          existente.revAprovadaInput !== novo.revAprovadaInput ||
+          existente.revPecasInput !== novo.revPecasInput ||
+          existente.ajustesManuais !== novo.ajustesManuais ||
+          existente.desconto !== novo.desconto ||
+          existente.parcelas !== novo.parcelas;
+        const fusao = {
+          ...novo,
+          nome: novo.nome || existente.nome || '',
+          ...(mudouConteudo ? { naoRealizados: undefined } : {}),
+        };
+        atualizarConteudoHistorico(aberto.id, fusao);
+        if (mudouConteudo) atualizarAprovacaoHistorico(aberto.id, undefined);
+        registroAbertoRef.current = { ...aberto, base: { ...fusao } };
+        const doc = { ...result, currentTime: aberto.criadoEm };
+        setSummary(doc);
+        setDescCalc(null);
+        setSelecionados(new Set(result.items.map((i) => i.id)));
+        const fresca = previaComOriginal(construirPrevia(result.items, result.revisaoAprovada));
+        setPrevia(fresca);
+        atualizarPreviaHistorico(aberto.id, fresca, retratoDoResumo(result));
+        setAprovacao(mudouConteudo ? null : existente.aprovacao ?? null);
+        if (fusao.nome && fusao.nome !== nome) setNome(fusao.nome);
+        setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+        return;
+      }
+    }
+
     setSummary(result);
     setDescCalc(null); // documento novo: desconto só depois do play
     setSelecionados(new Set(result.items.map((i) => i.id))); // começa com todos marcados
@@ -327,6 +369,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     setRevDados('');
     revNonceUsed.current = revNonce.current;
     listasSujas.current = false;
+    proximoEhNovoRef.current = false;
     setPrevia(aberta);
     // Foto do conteúdo (para a regeração só-com-chassi não mudar a data).
     registroAbertoRef.current = {
@@ -639,6 +682,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       setAvisoRapido('Orçamento anterior salvo no histórico');
       timerAviso.current = window.setTimeout(() => setAvisoRapido(null), 3500);
     }
+    proximoEhNovoRef.current = false;
     const fresca = previaComOriginal(criarPreviaManual());
     const agora = new Date().toLocaleString('pt-BR');
     const doc: QuoteSummary = {
@@ -793,6 +837,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                       setRevDados('');
                       revNonceUsed.current = revNonce.current;
                       listasSujas.current = false;
+                      // O próximo Gerar cria registro NOVO (não atualiza o anterior, que segue
+                      // em tela com o voto V/X apontando para ele).
+                      proximoEhNovoRef.current = true;
                     }}
                     aria-label="Limpar tudo para novo orçamento"
                     title="Novo orçamento: limpa lista, revisão, nome, WhatsApp, placa, chassi, Nº e data (desconto e parcelas ficam)"
@@ -1074,6 +1121,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                 // Extração nova: revisão fresca e listas intactas de novo.
                 revNonce.current += 1;
                 listasSujas.current = false;
+                // PDF/print novo = outro orçamento: o próximo Gerar cria registro novo.
+                proximoEhNovoRef.current = true;
               }}
               onUsarLista={(lista) => {
                 if (lista.trim()) setListaAdicional(lista);

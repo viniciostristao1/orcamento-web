@@ -60,6 +60,8 @@ describe('voto V/P/X marca o registro da tela (sem cópia)', () => {
     render(<App />);
     gerar('Filtro\tR$ 50,00');
     await espera();
+    // v0.249: gerar de novo atualiza o aberto; o "+" começa um orçamento novo.
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo para novo orçamento' }));
     gerar('Pneu\tR$ 900,00');
     expect(hist()).toHaveLength(2);
     fireEvent.click(screen.getAllByRole('button', { name: 'Histórico' })[0]);

@@ -142,14 +142,15 @@ describe('CLAUDE — relação com o manual e com o histórico', () => {
     expect(salvos[0].descReparo).toBe('01 FILTRO');
   });
 
-  it('GERAR com conteúdo em tela cria registro novo', () => {
+  it('GERAR de novo com conteúdo em tela atualiza o registro aberto (v0.249: sem duplicar)', () => {
     render(<App />);
     colarAdicional('Filtro\tR$ 10,00');
     gerar();
     colarAdicional('Filtro\tR$ 10,00\nPastilha\tR$ 20,00');
     gerar();
     const salvos = JSON.parse(localStorage.getItem(HIST_KEY) ?? '[]');
-    expect(salvos).toHaveLength(2);
+    expect(salvos).toHaveLength(1);
+    expect(salvos[0].listaAdicional).toContain('Pastilha');
   });
 
   it('transferência do SistemaCard preenche a lista A (convertida)', async () => {

@@ -112,6 +112,30 @@ const mesmosDados = (a: OrcamentoSalvo, b: Omit<OrcamentoSalvo, 'id' | 'criadoEm
   (a.chassi ?? '').toUpperCase() === (b.chassi ?? '').toUpperCase();
 
 /**
+ * v0.249: regerar o orçamento ABERTO atualiza o registro no lugar (sem duplicar)
+ * quando é o mesmo orçamento: nome, telefone, placa, chassi e Nº iguais OU vazios
+ * de um dos lados (acrescentar o nome depois não cria outro). Cliente diferente
+ * (valor preenchido e diferente) = outro orçamento. Nº já usado por OUTRO registro
+ * também não vale (a regra do Nº junta por conta própria).
+ */
+export function mesmoOrcamentoAberto(
+  existente: OrcamentoSalvo,
+  novo: Omit<OrcamentoSalvo, 'id' | 'criadoEm'>,
+  todos: OrcamentoSalvo[],
+): boolean {
+  const compat = (a: string, b: string) => a === '' || b === '' || a === b;
+  const up = (v?: string) => (v ?? '').trim().toUpperCase();
+  if (!compat(up(existente.nome), up(novo.nome))) return false;
+  if (!compat(somenteDigitos(existente.telefone), somenteDigitos(novo.telefone))) return false;
+  if (!compat(up(existente.placa), up(novo.placa))) return false;
+  if (!compat(up(existente.chassi), up(novo.chassi))) return false;
+  const nNovo = (novo.numeroOrcamento ?? '').trim();
+  if (!compat((existente.numeroOrcamento ?? '').trim(), nNovo)) return false;
+  if (nNovo && todos.some((r) => r.id !== existente.id && (r.numeroOrcamento ?? '').trim() === nNovo)) return false;
+  return true;
+}
+
+/**
  * Junta o conteúdo novo ao registro existente, preservando id, data de
  * criação e as marcações posteriores (cor, chamado, lembrete, aprovação).
  */

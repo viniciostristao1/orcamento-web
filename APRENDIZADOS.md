@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.249.0](#v24900) — 2026-12-06 — Botão + limpa tudo (orçamento novo); Gerar de novo atualiza o orçamento aberto no lugar (v0.249.0)
 - [v0.248.0](#v24800) — 2026-12-05 — Lista do CLAUDE com TAB misturado a espaço não rejeita mais a linha; aviso mostra o trecho (v0.248.0)
 - [v0.247.0](#v24700) — 2026-12-03 — Aviso de chassi repetido só na hora do play (v0.247.0)
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
@@ -38,6 +39,15 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v24900"></a>
+## 2026-12-06 — "+" limpa tudo e Gerar atualiza no lugar (v0.249.0)
+
+**Causa:** (1) o "+" do CLAUDE limpava só lista/revisão/WhatsApp; nome, Nº, placa, chassi e data sobravam. Com o Nº igual, o orçamento novo SOBRESCREVIA o anterior no histórico (o histórico junta por Nº). (2) Cada Gerar com qualquer mudança (nome, telefone, revisão, lista) criava um registro novo: 5 ajustes = 5 registros do mesmo orçamento.
+**Feito:** `+` limpa lista, revisão aprovada/peças, ajuste, nome, WhatsApp, placa, chassi, Nº, data e a extração pendente (revDesc/revDados); desconto e parcelas ficam; marca `proximoEhNovoRef` (o próximo Gerar cria registro novo, e o doc em tela segue votável). Gerar de novo com o registro aberto atualiza no lugar (`mesmoOrcamentoAberto` em `historico.ts`: nome/telefone/placa/chassi/Nº iguais OU vazios de um lado; Nº de outro registro não vale). Mantém id, data (a do registro), cor/chamado/lembrete; se a lista/valores/ajuste/desconto/parcelas mudaram, limpa a aprovação V/P/X e os itens não realizados; nome dado no histórico não é apagado. Cliente diferente = registro novo.
+**Validação:** `tests/novo_orcamento_limpa.test.tsx` (4) e `tests/gerar_atualiza_no_lugar.test.tsx` (4); o teste "orçamento novo não sobrescreve o anterior" e o "5 ajustes = 1 registro" falhavam antes.
+**Também:** anexar PDF/print novo (`onExtraido`) marca `proximoEhNovoRef` — documento novo sempre vira registro novo, mesmo sem Nº/cliente extraído. Testes antigos que esperavam registro novo ao regerar foram ajustados (`colar_itens`, `voto_registro` usa o `+`).
+**Gotcha:** a versão antiga NÃO fica mais guardada ao regerar (decisão do usuário, 06/12). A data do documento é a de criação do registro.
 
 <a id="v24800"></a>
 ## 2026-12-05 — Lista do CLAUDE: TAB misturado a espaço (v0.248.0)
