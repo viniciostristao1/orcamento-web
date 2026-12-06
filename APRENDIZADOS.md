@@ -26,6 +26,7 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 
 ## Índice de versões (recentes)
 
+- [v0.250.0](#v25000) — 2026-12-06 — Gerar de novo sobrescreve em QUALQUER ajuste (inclusive trocar nome/telefone) (v0.250.0)
 - [v0.249.0](#v24900) — 2026-12-06 — Botão + limpa tudo (orçamento novo); Gerar de novo atualiza o orçamento aberto no lugar (v0.249.0)
 - [v0.248.0](#v24800) — 2026-12-05 — Lista do CLAUDE com TAB misturado a espaço não rejeita mais a linha; aviso mostra o trecho (v0.248.0)
 - [v0.247.0](#v24700) — 2026-12-03 — Aviso de chassi repetido só na hora do play (v0.247.0)
@@ -39,6 +40,14 @@ Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
 - [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
 - [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25000"></a>
+## 2026-12-06 — Gerar de novo sobrescreve em qualquer ajuste (v0.250.0)
+
+**Causa:** na v0.249 `mesmoOrcamentoAberto` ainda exigia nome/telefone/placa/chassi iguais ou vazios; trocar um nome/telefone por OUTRO (corrigir digitação) criava registro novo. O usuário pediu: "em qualquer ajuste, gerar de novo sobrescreve, sem duplicar".
+**Feito:** `mesmoOrcamentoAberto` só recusa quando o Nº novo já é de OUTRO registro (a regra do Nº junta nele). Nome apagado de propósito fica vazio; nome vazio que nem foi mexido preserva o dado no histórico (`aberto.base.nome`). Registro novo só com o `+` ou PDF/print novo (`proximoEhNovoRef`).
+**Validação:** `tests/gerar_atualiza_no_lugar.test.tsx` (trocar nome/telefone = 1 registro; apagar nome = vazio).
+**Gotcha:** digitar outro cliente por cima, sem `+`, sobrescreve o anterior (pedido do usuário). Rodar arquivos de tela pesados em paralelo na VPS dá falso timeout: usar `--no-file-parallelism`.
 
 <a id="v24900"></a>
 ## 2026-12-06 — "+" limpa tudo e Gerar atualiza no lugar (v0.249.0)

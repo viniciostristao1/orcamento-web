@@ -100,7 +100,7 @@ arquivo** e a skill deve ser corrigida na hora):
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 542 testes em 50 arquivos, todos verdes (`npm test` em 2026-12-06, em segundo plano, antes de publicar a v0.249.0).
+- **Testes:** 543 testes em 50 arquivos, todos verdes (`npm test` em 2026-12-06, em segundo plano, antes de publicar a v0.250.0).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -160,9 +160,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-03.
-- **Versão:** v0.249.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.249.0 — conferir com `gh release list`).
-- **Testes:** 542 testes em 50 arquivos, todos verdes (`npm test` em 2026-12-06, em segundo plano, antes de publicar a v0.249.0).
-- **Publicado:** v0.249.0 (06/12/2026). Cópia da v0.248.0 em `/root/backups/Orcamento-v0.248.0.html`.
+- **Versão:** v0.250.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.250.0 — conferir com `gh release list`).
+- **Testes:** 543 testes em 50 arquivos, todos verdes (`npm test` em 2026-12-06, em segundo plano, antes de publicar a v0.250.0).
+- **Publicado:** v0.250.0 (06/12/2026). Cópia da v0.249.0 em `/root/backups/Orcamento-v0.249.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
 
