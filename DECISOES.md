@@ -26,6 +26,8 @@
 - **Nome do cliente** tem campo no card CLAUDE (antes do WhatsApp) e aparece no histórico no lugar de "(sem nome)"; não sai no PNG (v0.242, 03/12/2026).
 - **Nome do cliente editável no histórico** (clicar em "(sem nome)" ou no nome; não muda a data) (v0.243, 03/12/2026).
 - **Botão "Voltar ao último orçamento"** (ícone voltar) no card CLAUDE: reabre o mais recente do histórico (v0.245, 03/12/2026).
+- **Botão "+" do CLAUDE = orçamento NOVO**: limpa lista, revisão (aprovada+peças), ajuste, nome, WhatsApp, placa, chassi, Nº e data; desconto e parcelas ficam. (Antes o nome/Nº/chassi ficavam e um Nº igual sobrescrevia o orçamento anterior no histórico.) (05/12/2026)
+- **Gerar de novo SEMPRE atualiza** o orçamento aberto no lugar, qualquer ajuste (inclusive trocar nome/telefone), sem duplicar; a versão antiga não fica guardada. Aprovação V/P/X é limpa se a lista/valores mudaram. Registro novo só com o "+" ou PDF/print novo anexado (06/12/2026).
 - **"Adição mais recente/antiga" (Revisões)** seguem o ÚLTIMO clique em Adicionar à lista — reatualizar o mesmo chassi sobe ao topo (v0.246, 03/12/2026).
 - **Revisões: aviso de chassi repetido** antes de clicar ("já está na lista… vai ATUALIZAR") e botão "Atualizar na lista" (v0.246, 03/12/2026).
 - **Aviso de chassi repetido só na hora do play (ou texto colado)** — nunca reaparece depois de adicionar (v0.247, 03/12/2026).
@@ -92,5 +94,3 @@
 - Card "APROVADO E DESCONTO" removido; desconto/parcelas/peças moram no card CLAUDE (v0.224). → ajustada: desconto foi para o RESUMO LÍQUIDO (v0.240).
 - Documento interno travado em 896px; prévia na tela em escala 0,43 (v0.220, v0.224). → escala passou a 0,45 (v0.236).
 - ~~MENU DADOS lateral esquerda, 170px (v0.98, v0.225).~~ → **124px** = largura do maior item (BUSCAR + lupa) com respiro; ~~a largura liberada vai para a prévia (457px, escala 0,51)~~ → **prévia volta a 404px / escala 0,45 (v0.239, 01/12/2026: "quero o tamanho que estava antes, bem menor")**; a largura do menu vai para o centro (CLAUDE). Não aumentar a prévia sem o usuário pedir.
-- Botão "+" do CLAUDE = orçamento NOVO: limpa lista, revisão (aprovada+peças), ajuste, nome, WhatsApp, placa, chassi, Nº e data; desconto e parcelas ficam. (Antes o nome/Nº/chassi ficavam e um Nº igual sobrescrevia o orçamento anterior no histórico.) (05/12/2026)
-- Gerar de novo SEMPRE atualiza o orçamento aberto no lugar, qualquer ajuste (inclusive trocar nome/telefone), sem duplicar; a versão antiga não fica guardada. Aprovação V/P/X é limpa se a lista/valores mudaram. Registro novo só com o "+" ou PDF/print novo anexado (06/12/2026).

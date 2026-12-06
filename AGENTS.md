@@ -85,8 +85,20 @@ arquivo** e a skill deve ser corrigida na hora):
   e-mail/telefone real em teste ou documento — usar dados fictícios. Amostras ficam em
   `amostras/` (ignorada pelo git).
 
+### Lógica da geração (como o orçamento nasce e muda)
+- **Caminho:** lista do CLAUDE (texto `nº ⇥ descrição ⇥ valor`) → **Gerar** → prévia/PNG. A prévia editável é OUTRA fonte:
+  Gerar de novo refaz a prévia a partir da lista (edição feita no PNG e item apagado pelo × se perdem).
+- **Linha com problema** (`parseListaItens`) pede confirmação mostrando o trecho; OK = gera SEM aquela linha.
+- **Gerar de novo com orçamento aberto SOBRESCREVE o registro** em qualquer ajuste (`mesmoOrcamentoAberto`, v0.250); id e
+  data ficam (a data do documento é a de criação). Mudou lista/valores/ajuste/desconto/parcelas → aprovação V/P/X e itens não
+  realizados são limpos. Exceção: Nº já usado por OUTRO registro → junta nele (Nº = chave única).
+- **Registro novo só** com o botão **"+"** (limpa tudo, menos desconto e parcelas) ou **PDF/print novo** anexado
+  (`proximoEhNovoRef`). "Novo orçamento manual" cria registro vazio que o 1º Gerar preenche no lugar.
+- **"Voltar ao último"** reabre o topo do histórico; V/P/X marcam o registro que está na tela.
+
 ### Armadilhas que valem hoje
-(Resumo do que custou caro; detalhes por versão no `APRENDIZADOS.md` e em `docs/aprendizados/`.)
+(Resumo do que custou caro; detalhes por versão no `APRENDIZADOS.md` e em `docs/aprendizados/`. **Erro novo vira 1 linha
+aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
 - **Medir layout só no Chrome** (jsdom não mede largura) → skill `medir-layout`. Em **1280 simule a barra de rolagem do
   Windows** (`document.body.style.paddingRight='17px'`); o headless não a desenha e sem ela tudo "cabe" (v0.233).
 - **`.ui-compacta` = `zoom: .75`** (MENU DADOS, coluna da direita e demais abas); **a coluna do centro da aba Orçamentos usa `.ui-compacta-centro` = `zoom: .675`** (v0.242): `getBoundingClientRect()/zoom` = px CSS; `clientWidth`/`offsetWidth` já são CSS.
@@ -108,6 +120,15 @@ arquivo** e a skill deve ser corrigida na hora):
   mata (exit 144) → parar o servidor num comando separado.
 - **Janelas dos Históricos** (`HistoricoBase.tsx`, `.ui-compacta`): altura = `max-h-[calc((100vh-4rem)/0.75)]` — `vh` dentro do zoom .75 rende só 75%, por isso o `/0.75` (v0.243). Cartão do histórico: o nome (ou "(sem nome)") é botão que abre o editor, sem mudar a data. Captura com `scripts/capturar.mjs`: limpar `orcamentos_historico_v1` antes (o registro `o1` semeado é incompleto e derruba o modal).
 - **Revisões · Adicionar à lista** (`RevisoesApp.tsx`): o item gravado entra na lista mesmo fora da DATA INICIAL/aba (estado `recente`) — a DATA INICIAL é **gravada no navegador** e já escondeu itens novos; `gravar()` de `historicoRevisoes.ts` engole erro de cota, por isso a tela confere em `localStorage` depois de gravar (v0.245).
+- **Lista do CLAUDE:** TAB misturado a espaço (ex.: `4⇥ Bucha R$ 713,00`) fazia o número virar a descrição e a linha ser
+  descartada. Modo colunas só com ≥3 colunas ou última coluna = valor; número colado a TAB é o nº do item (v0.248).
+- **Aviso que depende de "já está na lista?"** decide-se no EVENTO (play/colar), nunca no render depois de gravar — o item
+  recém-gravado vira o "repetido" (v0.247).
+- **Limpar/novo:** todo botão que começa orçamento novo tem de zerar Nº/placa/chassi/nome também — Nº que sobra fazia o novo
+  SOBRESCREVER o anterior (histórico junta por Nº) (v0.249).
+- **Testes de tela em paralelo com a VPS apertada dão falso timeout** — rodar arquivos pesados com `--no-file-parallelism`
+  antes de concluir que é bug.
+- **`DECISOES.md`:** decisão nova vai na seção do tema; o FIM do arquivo é a seção "Revogadas" (v0.249 errou isso).
 - Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código; data sai mm/dd (en-US).
 
 ## 3. Verificação local (obrigatória — ver [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md))
@@ -135,7 +156,7 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
   e **substitui o arquivo na mesma pasta** (senão perde o localStorage).
 - **Ordem de uma entrega** (passo a passo e comandos: [`OPERACAO.md`](OPERACAO.md) §1 ou a skill
   `publicar-orcamento`): 1) autorização "pode executar" 2) cópia da versão anterior em `/root/backups/`
-  3) checagens (§3) 4) versão + build 5) registro (`APRENDIZADOS` + índice — e arquivar o excedente —, `DECISOES`, `PENDENCIAS`, este
+  3) checagens (§3) 4) versão + build 5) registro (`APRENDIZADOS` + índice — e arquivar o excedente —, lição nova em 1 linha no §2, `DECISOES`, `PENDENCIAS`, este
   arquivo se mudou estrutura) 6) commit + push (sem rebase) 7) `gh release create` 8) HTTP 200 no link fixo **e**
   selo `vX.Y.Z` no arquivo servido 9) mandar ao usuário versão, link, onde ficou a cópia e o que testar.
 - Mudança **só de documentação/skills/scripts**: commit + push, **sem** versão nova e **sem** Release.
@@ -147,7 +168,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 - [ ] Testes novos/ajustados + os afetados passam; **suíte inteira 1×** antes de publicar (§3).
 - [ ] `typecheck` e `lint` sem erro; build autocontido (0 `<script src>`, 0 `<link stylesheet>`).
 - [ ] Versão nos 2 lugares (se for entrega) e `APRENDIZADOS` com entrada + índice; passou de ~10 entradas/700 linhas → arquivar as mais antigas em `docs/aprendizados/`.
-- [ ] `DECISOES`/`PENDENCIAS`/`OPERACAO` atualizados quando o pedido os afeta.
+- [ ] **Lição aplicada:** erro/armadilha nova → 1 linha curta no §2 "Armadilhas" (e mudou a lógica da geração → §2
+  "Lógica da geração") no MESMO commit; o diário guarda só o detalhe.
+- [ ] `DECISOES`/`PENDENCIAS`/`OPERACAO` atualizados quando o pedido os afeta (decisão nova na seção do tema, não no fim).
 - [ ] **§7 Estado atual atualizado** (data, versão, nº de testes, pendências).
 - [ ] Nenhum dado real de cliente no diff (`git diff | grep -nE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}|@(gmail|hotmail|yahoo|outlook)'` vazio).
 - [ ] `git status` limpo no fim; nenhum servidor/navegador de teste ficou rodando.

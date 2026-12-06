@@ -8,7 +8,7 @@ resumido no [`AGENTS.md`](AGENTS.md) §2 — não precisa ler o diário todo.
 **Enxugar (regra):** este arquivo guarda **no máximo ~10 entradas** (≤ 700 linhas; o `tests/docs_padrao.test.ts` avisa).
 Ao anexar a entrada nova e passar disso, **mova as mais antigas** (texto e `<a id>` intactos + a linha do índice) para o
 arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arquivo = mais recente. Não apague entrada.
-Antes de arquivar, passe o que ainda vale para o `AGENTS.md` §2.
+**Regra de lição aplicada:** ao escrever a entrada (não só ao arquivar), a armadilha vira 1 linha curta no `AGENTS.md` §2.
 
 **Histórico (só consulta, enxugado em 2026-12-02):**
 [`v0.236–v0.238`](docs/aprendizados/v0.236-v0.238.md) · [`v0.200–v0.235`](docs/aprendizados/v0.200-v0.235.md) · [`v0.100–v0.199`](docs/aprendizados/v0.100-v0.199.md) · [`v0.0–v0.99`](docs/aprendizados/v0.000-v0.099.md)
