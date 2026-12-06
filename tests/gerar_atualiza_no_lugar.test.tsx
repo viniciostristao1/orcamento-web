@@ -55,13 +55,27 @@ describe('Gerar de novo atualiza o orçamento aberto no lugar (v0.249)', () => {
     expect(hist()[0].aprovacao).toBeUndefined(); // lista mudou: nova versão, sem aprovação
   });
 
-  it('cliente DIFERENTE (nome/telefone preenchidos e diferentes) = registro novo', () => {
+  it('trocar o nome/telefone por outro (corrigir digitação) também sobrescreve', () => {
+    render(<App />);
+    fireEvent.change(campo('Nome do cliente'), { target: { value: 'FULANO' } });
+    fireEvent.change(campo('Telefone do cliente (WhatsApp)'), { target: { value: '(51) 99999-0000' } });
+    lista('1 Filtro R$ 10,00'); ger();
+    fireEvent.change(campo('Nome do cliente'), { target: { value: 'FULANA' } });
+    fireEvent.change(campo('Telefone do cliente (WhatsApp)'), { target: { value: '(51) 98888-1111' } });
+    lista('1 Vela R$ 5,00'); ger();
+    const h = hist();
+    expect(h.length).toBe(1);
+    expect(h[0].nome).toBe('FULANA');
+    expect(h[0].telefone).toContain('98888');
+  });
+
+  it('apagar o nome de propósito e gerar de novo deixa o nome vazio', () => {
     render(<App />);
     fireEvent.change(campo('Nome do cliente'), { target: { value: 'FULANO' } });
     lista('1 Filtro R$ 10,00'); ger();
-    fireEvent.change(campo('Nome do cliente'), { target: { value: 'BELTRANO' } });
-    lista('1 Vela R$ 5,00'); ger();
-    expect(hist().length).toBe(2);
+    fireEvent.change(campo('Nome do cliente'), { target: { value: '' } }); ger();
+    expect(hist().length).toBe(1);
+    expect(hist()[0].nome).toBe('');
   });
 
   it('depois do + o Gerar cria registro novo e o anterior fica intacto', () => {

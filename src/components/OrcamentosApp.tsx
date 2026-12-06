@@ -288,9 +288,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     }
 
     // v0.249: regerar o orçamento ABERTO (mesmo cliente) atualiza o registro no lugar,
-    // sem duplicar no histórico. Id, data e marcações (cor, chamado, lembrete) ficam;
+    // sem duplicar no histórico (qualquer ajuste, inclusive trocar nome/telefone). Id, data e marcações (cor, chamado, lembrete) ficam;
     // se o conteúdo mudou, a aprovação V/P/X e os itens não realizados valem só para
-    // a versão anterior e são limpos. Nome já dado no histórico não é apagado.
+    // a versão anterior e são limpos.
     if (aberto !== null && !criarNovo) {
       const todos = listarHistorico();
       const existente = todos.find((r) => r.id === aberto.id);
@@ -304,7 +304,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
           existente.parcelas !== novo.parcelas;
         const fusao = {
           ...novo,
-          nome: novo.nome || existente.nome || '',
+          // Nome vazio: se o campo nem foi mexido (já vazio no último Gerar), vale o que foi
+          // dado no histórico; se foi apagado de propósito, fica vazio.
+          nome: novo.nome || (aberto.base.nome ? '' : existente.nome ?? ''),
           ...(mudouConteudo ? { naoRealizados: undefined } : {}),
         };
         atualizarConteudoHistorico(aberto.id, fusao);
