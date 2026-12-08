@@ -34,7 +34,7 @@ do AGENTS, vale o AGENTS — e conserte esta skill.
    - Fonte varia por tema: medir em mais de um tema se a largura depende do texto (`localStorage.orcamentos_tema_v1='dark'`).
    - Inter é embutida (`@fontsource`) → a medida vale no Windows. Data aparece mm/dd no headless (en-US).
 5. **Parar o servidor num comando SEPARADO** (não no mesmo comando que roda a medida):
-   `ps aux | grep "[v]ite --port" | awk '{print $2}' | xargs -r kill`
+   `pkill -f "[v]ite --port"` (sem `awk` de coluna: numa skill, cifrão + número vira o argumento ao carregar — AGENTS §2)
 
 ## Conferência
 - 3 larguras sem rolagem horizontal (1280 com a barra simulada); títulos/rótulos na linha esperada.

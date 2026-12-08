@@ -118,6 +118,8 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   a aba Revisões e a página fica em branco).
 - **Shell:** `pkill -f`/`pgrep -f` ou `grep "[v]ite --port"` no MESMO comando que iniciou o vite casa com o próprio shell e o
   mata (exit 144) → parar o servidor num comando separado.
+- **Skills:** num `SKILL.md`, cifrão + número (ex.: a coluna do `awk`) vira o argumento quando a skill é carregada e o comando
+  muda sem aviso (com `xargs kill`, mata o processo errado) → `pkill -f "[v]ite --port"`, `cut` ou `$NF`; `grep -n '\$[0-9]' .claude/skills/*/SKILL.md` tem de dar vazio (2026-12-08).
 - **Janelas dos Históricos** (`HistoricoBase.tsx`, `.ui-compacta`): altura = `max-h-[calc((100vh-4rem)/0.75)]` — `vh` dentro do zoom .75 rende só 75%, por isso o `/0.75` (v0.243). Cartão do histórico: o nome (ou "(sem nome)") é botão que abre o editor, sem mudar a data. Captura com `scripts/capturar.mjs`: limpar `orcamentos_historico_v1` antes (o registro `o1` semeado é incompleto e derruba o modal).
 - **Revisões · Adicionar à lista** (`RevisoesApp.tsx`): o item gravado entra na lista mesmo fora da DATA INICIAL/aba (estado `recente`) — a DATA INICIAL é **gravada no navegador** e já escondeu itens novos; `gravar()` de `historicoRevisoes.ts` engole erro de cota, por isso a tela confere em `localStorage` depois de gravar (v0.245).
 - **Lista do CLAUDE:** TAB misturado a espaço (ex.: `4⇥ Bucha R$ 713,00`) fazia o número virar a descrição e a linha ser
