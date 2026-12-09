@@ -2,6 +2,7 @@ import { somenteDigitos } from '../../utils/telefone';
 import { normalizarBusca } from '../../utils/busca';
 import { corDaBusca, type CorCliente } from '../../utils/corCliente';
 import { avisarLembretesMudaram } from '../../utils/lembretes';
+import { gravarComLimite } from '../../utils/limiteHistorico';
 
 /** Um flyer salvo no histórico local do Tire Flyer. */
 export interface FlyerSalvo {
@@ -30,7 +31,10 @@ export interface FlyerSalvo {
 type FlyerSalvoAntigo = Omit<FlyerSalvo, 'numMarcas'> & { numMarcas?: number; numPneus?: number };
 
 const CHAVE = 'flyer_historico_v1';
-const MAX = 100;
+// v0.251: 100 → 500; acima disso saem os mais antigos sem lembrete pendente nem cor (esses só acima de 800).
+const MAX = 500;
+const TETO = 800;
+const protegido = (r: FlyerSalvo): boolean => Boolean(r.lembreteEm) || Boolean(r.cor);
 
 export function listarFlyerHistorico(): FlyerSalvo[] {
   try {
@@ -49,11 +53,7 @@ export function listarFlyerHistorico(): FlyerSalvo[] {
 }
 
 function gravar(lista: FlyerSalvo[]): void {
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(lista.slice(0, MAX)));
-  } catch {
-    /* cota/privacidade: ignora */
-  }
+  gravarComLimite(CHAVE, lista, { qual: 'Tire Flyer', max: MAX, teto: TETO, protegido });
 }
 
 /**

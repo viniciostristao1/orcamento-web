@@ -34,14 +34,23 @@ const substituicoesCondicionais = (descricao: string, pularOxi = false): string 
  */
 export const parseBrazilianNumber = (value: string): number => {
   if (!value) return 0;
-  // Remove espaços
-  let cleanValue = value.trim();
-  
-  // Se houver vírgula, assumimos formato BR (1.234,56)
-  if (cleanValue.includes(',')) {
+  // Tira "R$" e espaços (inclusive o espaço fixo): "R$ 1.766,23" colado num campo virava 0 (v0.251).
+  let cleanValue = value.replace(/R\$/gi, '').replace(/[\s ]/g, '');
+  const virgula = cleanValue.lastIndexOf(',');
+  const ponto = cleanValue.lastIndexOf('.');
+
+  if (virgula >= 0 && ponto > virgula) {
+    // Formato US com milhar: "1,799.75" → 1799.75.
+    cleanValue = cleanValue.replace(/,/g, '');
+  } else if (virgula >= 0) {
+    // Formato BR (1.234,56).
     cleanValue = cleanValue.replace(/\./g, '').replace(',', '.');
-  } 
-  
+  } else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(cleanValue)) {
+    // v0.251: milhar com ponto SEM centavos ("1.600", "12.345.678") — era lido 1,60.
+    // Ponto com 1–2 casas ("45.90", "1.5") ou começando em 0 ("0.500") segue decimal.
+    cleanValue = cleanValue.replace(/\./g, '');
+  }
+
   const parsed = parseFloat(cleanValue);
   return isNaN(parsed) ? 0 : parsed;
 };
@@ -65,19 +74,74 @@ export interface LinhaListaProblema {
 export interface ResultadoLista {
   itens: ItemLista[];
   invalidas: LinhaListaProblema[];
-  /** Cabeçalhos/totais/rótulos ignorados em silêncio (não são erro). */
+  /** Cabeçalhos/totais/rótulos ignorados (não são erro) — quantidade. */
   ignoradas: number;
+  /** v0.251: quais linhas foram ignoradas e por quê ('total' ou 'cabeçalho'), para a tela mostrar. */
+  ignoradasLinhas: LinhaListaProblema[];
   soma: number;
 }
 
 const ehInteiro = (t: string): boolean => /^\d+$/.test(t);
+/** "1." "2)" "3º": número de item com marcador (nunca é quantidade). */
+const ehNumeroComMarcador = (t: string): boolean => /^\d+[.)º°]$/.test(t);
+const ehNumeroItem = (t: string): boolean => ehInteiro(t) || ehNumeroComMarcador(t);
+/** Travessão/hífen solto depois do nº ("3 - Filtro"): o 3 é o nº do item. */
+const ehTraco = (t: string | undefined): boolean => !!t && /^[-–—]$/.test(t);
+
+/** v0.251: total/soma nunca é item ("Valor total R$…" e "Soma R$…" entravam e dobravam o total). */
+const ehTotalLista = (t: string): boolean =>
+  /^(TOTAL|SUBTOTAL|SUB-TOTAL|VALOR\s+TOTAL|VALOR\s+FINAL|SOMA)\b/i.test(t.trim());
 
 /** Início de linha que é cabeçalho/total, não item (ignora sem consumir posição). */
 const ehCabecalhoLista = (t: string): boolean =>
-  /^(TOTAL|SUBTOTAL|ORÇAMENTO|ORCAMENTO|DESCONTO|TROCO|CLIENTE|DATA|PLACA|NOME|CHASSI|REVISÃO|REVISAO)\b/i.test(t.trim());
+  ehTotalLista(t) || /^(ORÇAMENTO|ORCAMENTO|TROCO|CLIENTE|DATA|PLACA|NOME|CHASSI|REVISÃO|REVISAO)\b/i.test(t.trim());
+
+/** v0.251: desconto não entra pela lista (é o Desconto em Peças ou o AJUSTE) — vira aviso, não some. */
+const ehDescontoLista = (t: string): boolean => /^DESCONTO\b/i.test(t.trim());
+const MOTIVO_DESCONTO = 'desconto não entra pela lista (use Desconto em Peças ou o AJUSTE)';
+const MOTIVO_NEGATIVO = 'valor negativo — desconto não entra pela lista (use Desconto em Peças ou o AJUSTE)';
 
 /** Último token/coluna precisa ter dígito para ser valor legível. */
 const limparTokenValor = (t: string): string => t.trim().replace(/^R\$/i, '').trim();
+
+/**
+ * v0.251: sobras que iam para o PNG — "R$" solto, nº grudado ("1.Filtro"), marcador ("- Filtro",
+ * "• Filtro") e separador antes do valor ("Filtro -", "Filtro:", "Filtro ......").
+ * Ponto único no fim fica ("DIANT."); "1.6 MOTOR" e "2.0 FLEX" não são nº de item.
+ */
+const limparDescricao = (corpo: string): string =>
+  corpo
+    .replace(/\s*R\$\s*$/i, '')
+    .replace(/^\d+[.)º°](?=\s*\D)\s*/, '')
+    .replace(/^(?:[-–—•*·]+\s*)+/, '')
+    .replace(/(?:\s*(?:[-–—:=…]|\.{2,}))+\s*$/, '')
+    .trim();
+
+/** Nº do começo da linha ("4", "4.", "4)"), ou null. */
+const primeiroNumero = (t: string): number | null => {
+  const m = (t.trim().split(/\s+/)[0] ?? '').match(/^(\d+)[.)º°]?$/);
+  return m ? parseInt(m[1], 10) : null;
+};
+
+/**
+ * v0.251: lista NUMERADA = 2+ linhas-item, TODAS começando com nº, em ordem crescente:
+ * - começando em 1, com saltos de até 3 (linha apagada no meio: "1 A / 3 B" não deixa mais "3 B" no PNG);
+ * - começando em 2 ou 3 (1ª linha apagada), só em sequência contínua ("2 A / 3 B / 4 C").
+ * Aí o nº do começo é sempre o nº do item. Fora disso vale a regra da posição esperada, que preserva
+ * quantidade ("2 rolamentos" numa linha só; "2 Pneus / 4 Velas"; "2 Pneus / 10 Parafusos").
+ */
+const ehListaNumerada = (linhas: string[]): boolean => {
+  const itens = linhas
+    .map((b) => b.trim())
+    .filter((t) => t && !ehCabecalhoLista(t) && !ehDescontoLista(t) && /\d/.test(t));
+  if (itens.length < 2) return false;
+  const nums = itens.map(primeiroNumero);
+  if (nums.some((n) => n === null)) return false;
+  const ns = nums as number[];
+  const saltoMax = ns[0] === 1 ? 3 : ns[0] <= 3 ? 1 : 0;
+  if (saltoMax === 0) return false;
+  return ns.every((n, i) => i === 0 || (n > ns[i - 1] && n - ns[i - 1] <= saltoMax));
+};
 
 /**
  * Lê a lista colada (CLAUDE): `nº ⇥ descrição ⇥ valor`, TABs ou espaços.
@@ -92,13 +156,23 @@ const limparTokenValor = (t: string): string => t.trim().replace(/^R\$/i, '').tr
 export const parseListaItens = (texto: string): ResultadoLista => {
   const itens: ItemLista[] = [];
   const invalidas: LinhaListaProblema[] = [];
-  let ignoradas = 0;
+  const ignoradasLinhas: LinhaListaProblema[] = [];
   let candidatos = 0;
-  texto.split('\n').forEach((bruta, idx) => {
+  const brutas = texto.split('\n');
+  const listaNumerada = ehListaNumerada(brutas);
+  const ignorar = (linha: number, t: string) =>
+    ignoradasLinhas.push({ linha, motivo: ehTotalLista(t) ? 'total' : 'cabeçalho' });
+  brutas.forEach((bruta, idx) => {
     const linha = idx + 1;
     const t = bruta.trim();
     if (!t) return;
-    if (ehCabecalhoLista(t)) { ignoradas += 1; return; }
+    if (ehCabecalhoLista(t)) { ignorar(linha, t); return; }
+    if (ehDescontoLista(t)) {
+      // "Desconto 5%" / "Desconto R$ 50": não some em silêncio; título sem número só é ignorado.
+      if (/\d/.test(t)) invalidas.push({ linha, motivo: MOTIVO_DESCONTO });
+      else ignorar(linha, t);
+      return;
+    }
     // Sem nenhum dígito e sem ser cabeçalho conhecido: item sem valor —
     // avisa em vez de descartar em silêncio (pode ser valor esquecido).
     if (!/\d/.test(t)) {
@@ -119,16 +193,18 @@ export const parseListaItens = (texto: string): ResultadoLista => {
       valorToken = cols[cols.length - 1];
       const resto = cols.slice(0, -1);
       if (resto.length === 1) {
-        if (ehInteiro(resto[0])) {
+        if (ehNumeroItem(resto[0])) {
           invalidas.push({ linha, motivo: 'sem descrição (só número e valor)' });
           return;
         }
-        // "1 Lonas⇥R$ 10,00": o nº no começo da única coluna de texto vale como nº se for a posição esperada.
-        const mNum = resto[0].match(/^(\d+)\s+(\S.*)$/);
-        corpo = mNum && parseInt(mNum[1], 10) === esperada ? mNum[2] : resto[0];
+        // "1 Lonas⇥R$ 10,00": o nº no começo da única coluna de texto vale como nº se for a posição esperada
+        // (ou se tiver marcador "1." / "1)", ou se a lista toda for numerada).
+        const mNum = resto[0].match(/^(\d+)([.)º°])?\s+(\S.*)$/);
+        const tira = !!mNum && (!!mNum[2] || parseInt(mNum[1], 10) === esperada || listaNumerada);
+        corpo = tira && mNum ? mNum[3] : resto[0];
       } else {
         const [c0, ...meio] = resto;
-        corpo = (ehInteiro(c0) ? meio : resto).join(' ');
+        corpo = (ehNumeroItem(c0) ? meio : resto).join(' ');
       }
     } else {
       const tokens = t.split(/\s+/);
@@ -140,7 +216,7 @@ export const parseListaItens = (texto: string): ResultadoLista => {
       }
       valorToken = tokens[tokens.length - 1];
       if (tokens.length === 2) {
-        if (ehInteiro(tokens[0])) {
+        if (ehNumeroItem(tokens[0])) {
           invalidas.push({ linha, motivo: 'sem descrição (só número e valor)' });
           return;
         }
@@ -148,7 +224,10 @@ export const parseListaItens = (texto: string): ResultadoLista => {
       } else {
         const t0 = tokens[0];
         const meio = tokens.slice(1, -1);
-        corpo = (ehInteiro(t0) && (parseInt(t0, 10) === esperada || numeroDeColuna) ? meio : tokens.slice(0, -1)).join(' ');
+        const tira =
+          ehNumeroComMarcador(t0) ||
+          (ehInteiro(t0) && (parseInt(t0, 10) === esperada || numeroDeColuna || listaNumerada || ehTraco(tokens[1])));
+        corpo = (tira ? meio : tokens.slice(0, -1)).join(' ');
       }
     }
     const limpo = limparTokenValor(valorToken);
@@ -161,9 +240,13 @@ export const parseListaItens = (texto: string): ResultadoLista => {
       invalidas.push({ linha, motivo: 'sem valor legível' });
       return;
     }
-    // "R$" solto antes do valor (ex.: "Filtro R$ 195,90") não é descrição.
-    corpo = corpo.replace(/\s*R\$\s*$/i, '').trim();
-    if (ehCabecalhoLista(corpo)) { ignoradas += 1; return; }
+    // "-R$ 50,00" ou "-50,00": negativo seria desconto escondido na lista — avisa (antes "-R$ 50" somava 50
+    // a MAIS). Só com o sinal GRUDADO no R$: "Filtro - R$ 45,90" (traço com espaços) é separador, não sinal.
+    const negativo = valor < 0 || /(^|\s)[-–—]R\$\s*$/i.test(corpo);
+    corpo = limparDescricao(corpo);
+    if (ehCabecalhoLista(corpo)) { ignorar(linha, corpo); return; }
+    if (ehDescontoLista(corpo)) { invalidas.push({ linha, motivo: MOTIVO_DESCONTO }); return; }
+    if (negativo) { invalidas.push({ linha, motivo: MOTIVO_NEGATIVO }); return; }
     // "OXI" fica literal (a troca virou tarefa do Claude antes de colar).
     const descricao = corpo.trim().toUpperCase();
     if (!descricao || !/[A-Za-zÀ-ÿ]/.test(descricao)) {
@@ -172,7 +255,13 @@ export const parseListaItens = (texto: string): ResultadoLista => {
     }
     itens.push({ descricao, valor });
   });
-  return { itens, invalidas, ignoradas, soma: itens.reduce((acc, i) => acc + i.valor, 0) };
+  return {
+    itens,
+    invalidas,
+    ignoradas: ignoradasLinhas.length,
+    ignoradasLinhas,
+    soma: itens.reduce((acc, i) => acc + i.valor, 0),
+  };
 };
 
 /**

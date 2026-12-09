@@ -34,9 +34,19 @@ const ResumoLista: React.FC<{ res: ResultadoLista; texto?: string }> = ({ res, t
       <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
         {res.itens.length} {res.itens.length === 1 ? 'item' : 'itens'} · R$ {formatCurrency(res.soma)}
         {res.ignoradas > 0 && (
-          <span className="text-slate-500"> · {res.ignoradas} de cabeçalho ignorada{res.ignoradas === 1 ? '' : 's'}</span>
+          <span className="text-slate-500"> · {res.ignoradas} ignorada{res.ignoradas === 1 ? '' : 's'}</span>
         )}
       </p>
+      {/* v0.251: QUAIS linhas ficaram de fora (total/cabeçalho), com o trecho — antes era só um número cinza. */}
+      {res.ignoradasLinhas.slice(0, 3).map((p) => (
+        <p key={`ign-${p.linha}`} data-linha-ignorada={p.motivo} className="text-xs font-bold text-amber-400/90">
+          Linha {p.linha} ignorada ({p.motivo === 'total' ? 'é total, não item' : 'cabeçalho'})
+          {texto ? ` — “${trechoDaLinha(texto, p.linha)}”` : ''}
+        </p>
+      ))}
+      {res.ignoradasLinhas.length > 3 && (
+        <p className="text-xs font-bold text-amber-400/90">…e mais {res.ignoradasLinhas.length - 3} ignorada(s)</p>
+      )}
       {res.invalidas.slice(0, 6).map((p) => (
         <p key={p.linha} className="text-sm font-bold text-red-400">
           Linha {p.linha}: {p.motivo}{texto ? ` — “${trechoDaLinha(texto, p.linha)}”` : ''}
@@ -70,6 +80,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   const listaRevisaoAntiga = useRef<string>(rascunho?.listaRevisao ?? '');
   const [ajustesManuais, setAjustesManuais] = useState<string>(() => rascunho?.ajustesManuais ?? "");
   const [desconto, setDesconto] = useState<number>(() => rascunho?.desconto ?? 5);
+  // v0.251: campo do desconto vazio virava NaN e o GERAR saía com "NaN" no resumo: vazio = 0%.
+  const descontoValido = Number.isFinite(desconto) ? desconto : 0;
   // v0.240: DESC. e VALOR LÍQUIDO só aparecem depois do play do RESUMO LÍQUIDO.
   // Guarda o que foi calculado (percentual + totais usados); fica "desatualizado"
   // quando o percentual do campo ou os totais de peças/serviços mudam depois.
@@ -219,7 +231,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     if (revAprovTexto !== revAprovadaInput) setRevAprovadaInput(revAprovTexto);
     const finalRevPecas = parseBrazilianNumber(revPecasInput);
 
-    const result = processQuote(desc, dados, revAprovNum, finalRevPecas, desconto, parcelas, ajustesManuais, { manterVerbos: true, oxiLiteral: true });
+    const result = processQuote(desc, dados, revAprovNum, finalRevPecas, descontoValido, parcelas, ajustesManuais, { manterVerbos: true, oxiLiteral: true });
 
     // Histórico local (localStorage): salva a cada geração.
     const novo: Omit<OrcamentoSalvo, 'id' | 'criadoEm'> = {
@@ -231,7 +243,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       ajustesManuais,
       revAprovadaInput: formatCurrency(revAprovNum),
       revPecasInput,
-      desconto,
+      desconto: descontoValido,
       parcelas,
       placa: placa.trim(),
       telefone: telefone.trim(),
@@ -261,11 +273,13 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       // O documento mostra a data/hora do registro (não a de agora) e mantém
       // a marcação de itens atual (não zera os desmarcados). A prévia segue
       // valendo (mesmos textos do PDF) sobre o resultado recalculado.
+      // v0.251: a data do registro é a da última versão do conteúdo (atualizadoEm), se houver.
+      const dataRegistro = listarHistorico().find((r) => r.id === aberto.id)?.atualizadoEm ?? aberto.criadoEm;
       if (previa) {
-        const sincronizado = aplicarPrevia({ ...result, currentTime: aberto.criadoEm }, previa);
+        const sincronizado = aplicarPrevia({ ...result, currentTime: dataRegistro }, previa);
         setSummary(sincronizado);
       } else {
-        setSummary({ ...result, currentTime: aberto.criadoEm });
+        setSummary({ ...result, currentTime: dataRegistro });
       }
       setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
       return;
@@ -274,7 +288,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // Manual vazio em tela (botão "+"): preenche o registro aberto no lugar,
     // sem duplicar no histórico.
     if (!soChassi && aberto !== null && previa && previaVazia(previa)) {
-      const salvos = atualizarConteudoHistorico(aberto.id, novo);
+      // v0.251: o registro guarda a data do documento (o vazio pode ter sido criado dias antes) e sobe ao topo.
+      const salvos = atualizarConteudoHistorico(aberto.id, { ...novo, atualizadoEm: result.currentTime }, { paraOTopo: true });
       registroAbertoRef.current = { ...aberto, base: { ...novo } };
       setSummary(result);
       setDescCalc(null);
@@ -300,19 +315,25 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
           existente.revAprovadaInput !== novo.revAprovadaInput ||
           existente.revPecasInput !== novo.revPecasInput ||
           existente.ajustesManuais !== novo.ajustesManuais ||
-          existente.desconto !== novo.desconto ||
+          // Registro antigo salvo com o campo vazio guarda `null` (NaN no JSON): vale 0%, não é mudança.
+          (Number.isFinite(existente.desconto) ? existente.desconto : 0) !== novo.desconto ||
           existente.parcelas !== novo.parcelas;
+        // v0.251: conteúdo novo = versão nova do documento, com a data de AGORA (a validade de
+        // 10 dias conta dela — antes saía a data antiga e o PNG chegava vencido ao cliente) e o
+        // registro sobe para o topo. Só identificação (nome/telefone…) mantém a data do documento.
+        const agora = new Date().toLocaleString('pt-BR');
         const fusao = {
           ...novo,
           // Nome vazio: se o campo nem foi mexido (já vazio no último Gerar), vale o que foi
           // dado no histórico; se foi apagado de propósito, fica vazio.
           nome: novo.nome || (aberto.base.nome ? '' : existente.nome ?? ''),
-          ...(mudouConteudo ? { naoRealizados: undefined } : {}),
+          ...(mudouConteudo ? { naoRealizados: undefined, atualizadoEm: agora } : {}),
         };
-        atualizarConteudoHistorico(aberto.id, fusao);
+        atualizarConteudoHistorico(aberto.id, fusao, { paraOTopo: mudouConteudo });
         if (mudouConteudo) atualizarAprovacaoHistorico(aberto.id, undefined);
         registroAbertoRef.current = { ...aberto, base: { ...fusao } };
-        const doc = { ...result, currentTime: aberto.criadoEm };
+        const dataDocumento = mudouConteudo ? agora : existente.atualizadoEm ?? aberto.criadoEm;
+        const doc = { ...result, currentTime: dataDocumento };
         setSummary(doc);
         setDescCalc(null);
         setSelecionados(new Set(result.items.map((i) => i.id)));
@@ -333,7 +354,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     const fresca = previaComOriginal(construirPrevia(result.items, result.revisaoAprovada));
     setPrevia(fresca);
 
-    const salvos = adicionarAoHistorico(novo);
+    // v0.251: o registro guarda a MESMA data do documento (novo nasce com ela; juntou num existente = atualizadoEm).
+    const salvos = adicionarAoHistorico(novo, false, result.currentTime);
     registroAbertoRef.current = { id: salvos[0].id, criadoEm: salvos[0].criadoEm, base: { ...novo } };
     atualizarPreviaHistorico(salvos[0].id, fresca, retratoDoResumo(result));
     // Reprocessou registro já marcado? Mostra a marca de volta.
@@ -397,7 +419,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     };
     // O documento mostra a data/hora de quando o orçamento foi criado
     // (a do histórico), não a de agora — a prévia editada vale sobre ele.
-    const comData = { ...result, currentTime: r.criadoEm };
+    // v0.251: a data do documento é a da última versão do conteúdo (atualizadoEm), se houver.
+    const comData = { ...result, currentTime: r.atualizadoEm ?? r.criadoEm };
     setSummary(aplicarPrevia(comData, aberta));
     setDescCalc(null);
     // Restaura a marcação salva (registros da aba "Não Realizados"); linhas
@@ -457,7 +480,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       ajustesManuais,
       revAprovadaInput,
       revPecasInput,
-      desconto,
+      desconto: descontoValido,
       parcelas,
       placa: placa.trim(),
       telefone: telefone.trim(),
@@ -1037,7 +1060,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                         type="number"
                         aria-label="Desconto em Peças (%)"
                         className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-amber-500 focus:border-amber-500 outline-none"
-                        value={desconto}
+                        value={Number.isFinite(desconto) ? desconto : ''}
                         onChange={(e) => setDesconto(parseFloat(e.target.value))}
                       />
                       <Percent size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-700" />

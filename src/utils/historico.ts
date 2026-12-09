@@ -5,6 +5,7 @@ import { normalizarBusca } from './busca';
 import { avisarLembretesMudaram } from './lembretes';
 import { corDaBusca, type CorCliente } from './corCliente';
 import { registrarBackup } from './backup';
+import { gravarComLimite } from './limiteHistorico';
 
 /** Um orçamento salvo no histórico local do navegador. */
 export interface OrcamentoSalvo {
@@ -63,6 +64,9 @@ export interface OrcamentoSalvo {
   // OXI literal (sem expandir para a higienização): só os registros gerados
   // já sem a regra (v0.223.0+). Ausente = expande, como sempre.
   oxiLiteral?: boolean;
+  // v0.251: quando o CONTEÚDO foi regerado (Gerar de novo sobrescreve): data/hora da nova versão.
+  // É a data que o documento mostra (validade de 10 dias conta dela); `criadoEm` fica como a 1ª.
+  atualizadoEm?: string;
   // Prévia interativa do documento (edições diretas no PNG: textos, valores,
   // linhas excluídas/adicionadas, revisão). Opcional: registros antigos não têm.
   previa?: PreviaOrcamento;
@@ -75,7 +79,11 @@ export interface OrcamentoSalvo {
 }
 
 const CHAVE = 'orcamentos_historico_v1';
-const MAX = 100;
+// v0.251: 100 → 500 (≈1,8 mi de caracteres). Acima disso saem os mais antigos SEM lembrete pendente,
+// aprovação nem cor; esses só saem acima de 800. A tela avisa quando corta (evento historico-cortado).
+export const MAX_HISTORICO = 500;
+export const TETO_HISTORICO = 800;
+const protegido = (r: OrcamentoSalvo): boolean => Boolean(r.lembreteEm) || Boolean(r.aprovacao) || Boolean(r.cor);
 
 export function listarHistorico(): OrcamentoSalvo[] {
   try {
@@ -89,11 +97,7 @@ export function listarHistorico(): OrcamentoSalvo[] {
 }
 
 function gravar(lista: OrcamentoSalvo[]): void {
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(lista.slice(0, MAX)));
-  } catch {
-    /* cota/privacidade: ignora */
-  }
+  gravarComLimite(CHAVE, lista, { qual: 'orçamentos', max: MAX_HISTORICO, teto: TETO_HISTORICO, protegido });
 }
 
 const mesmosDados = (a: OrcamentoSalvo, b: Omit<OrcamentoSalvo, 'id' | 'criadoEm'>): boolean =>
@@ -160,8 +164,15 @@ const fundirRegistro = (
 export function atualizarConteudoHistorico(
   id: string,
   novo: Omit<OrcamentoSalvo, 'id' | 'criadoEm'>,
+  opcoes: { paraOTopo?: boolean } = {},
 ): OrcamentoSalvo[] {
-  const out = listarHistorico().map((r) => (r.id === id ? fundirRegistro(r, novo) : r));
+  const lista = listarHistorico();
+  let out = lista.map((r) => (r.id === id ? fundirRegistro(r, novo) : r));
+  // v0.251: versão nova do conteúdo (Gerar de novo) sobe para o topo, como um orçamento novo.
+  if (opcoes.paraOTopo) {
+    const alvo = out.find((r) => r.id === id);
+    if (alvo) out = [alvo, ...out.filter((r) => r.id !== id)];
+  }
   gravar(out);
   return out;
 }
@@ -169,13 +180,21 @@ export function atualizarConteudoHistorico(
 export function adicionarAoHistorico(
   novo: Omit<OrcamentoSalvo, 'id' | 'criadoEm'>,
   forcarNovo = false,
+  /**
+   * v0.251: data/hora que o DOCUMENTO gerado mostra (o Gerar passa a do PNG). Registro novo nasce com ela;
+   * juntar num que já existe (mesmo Nº ou mesmos dados do topo) grava-a em `atualizadoEm` — assim reabrir
+   * mostra a mesma data do último PNG (antes voltava a data antiga).
+   */
+  dataDocumento?: string,
 ): OrcamentoSalvo[] {
   const lista = listarHistorico();
+  const criadoEm = dataDocumento ?? new Date().toLocaleString('pt-BR');
+  const versaoNova = dataDocumento ? { ...novo, atualizadoEm: dataDocumento } : novo;
   if (forcarNovo) {
     const rec: OrcamentoSalvo = {
       ...novo,
       id: String(Date.now()),
-      criadoEm: new Date().toLocaleString('pt-BR'),
+      criadoEm,
     };
     const out = [rec, ...lista];
     gravar(out);
@@ -187,20 +206,20 @@ export function adicionarAoHistorico(
     // anti-duplicado): reprocessar o mesmo orçamento não pode apagá-las.
     const idx = lista.findIndex((r) => (r.numeroOrcamento ?? '').trim() === chave);
     if (idx >= 0) {
-      const fundido = fundirRegistro(lista[idx], novo);
+      const fundido = fundirRegistro(lista[idx], versaoNova);
       const out = [fundido, ...lista.slice(0, idx), ...lista.slice(idx + 1)];
       gravar(out);
       return out;
     }
   } else if (lista.length > 0 && mesmosDados(lista[0], novo)) {
-    lista[0] = fundirRegistro(lista[0], novo);
+    lista[0] = fundirRegistro(lista[0], versaoNova);
     gravar(lista);
     return lista;
   }
   const rec: OrcamentoSalvo = {
     ...novo,
     id: String(Date.now()),
-    criadoEm: new Date().toLocaleString('pt-BR'),
+    criadoEm,
   };
   const out = [rec, ...lista];
   gravar(out);

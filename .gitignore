@@ -3,3 +3,5 @@ dist/
 *.local
 .DS_Store
 amostras/
+# Cópia de versão antiga do leitor (skill reproduzir-relato) — apagar logo após o diagnóstico
+*_antigo_tmp.ts

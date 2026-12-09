@@ -107,7 +107,7 @@ describe('parseListaItens — formatos de valor e linhas', () => {
   });
 
   it('texto vazio não gera nada nem reclama', () => {
-    expect(parseListaItens('   \n ')).toEqual({ itens: [], invalidas: [], ignoradas: 0, soma: 0 });
+    expect(parseListaItens('   \n ')).toEqual({ itens: [], invalidas: [], ignoradas: 0, ignoradasLinhas: [], soma: 0 });
   });
 });
 
@@ -224,5 +224,55 @@ describe('parseListaItens — TAB misturado com espaço', () => {
 
   it('linha só com número e valor continua sendo avisada', () => {
     expect(parseListaItens('4\tR$ 713,00').invalidas).toEqual([{ linha: 1, motivo: 'sem descrição (só número e valor)' }]);
+  });
+});
+
+describe('v0.251: sobras no PNG, totais e lista numerada', () => {
+  const descr = (texto: string) => parseListaItens(texto).itens.map((i) => i.descricao);
+
+  it('marcador de nº ("1." "2)" "3º") e nº grudado ("1.Filtro") não vão para a descrição', () => {
+    expect(descr('1. Filtro de ar R$ 50,00\n2) Alinhamento R$ 120,00\n3º Balanceamento R$ 80,00')).toEqual([
+      'FILTRO DE AR', 'ALINHAMENTO', 'BALANCEAMENTO',
+    ]);
+    expect(descr('1.Filtro R$ 50,00')).toEqual(['FILTRO']);
+    expect(descr('5) Filtro\tR$ 50,00')).toEqual(['FILTRO']);
+  });
+
+  it('marcadores de tópico ("-", "•", "*") e separadores antes do valor saem', () => {
+    expect(descr('- Filtro R$ 10,00\n• Palheta R$ 20,00\n* Vela R$ 30,00')).toEqual(['FILTRO', 'PALHETA', 'VELA']);
+    expect(descr('Filtro: R$ 10,00\nPalheta ........ R$ 20,00\nVela - R$ 30,00\nÓleo = R$ 40,00')).toEqual([
+      'FILTRO', 'PALHETA', 'VELA', 'ÓLEO',
+    ]);
+    expect(descr('3 - Filtro R$ 10,00')).toEqual(['FILTRO']);
+  });
+
+  it('o que é da peça fica: ponto final, motor 1.6, 2.0 flex', () => {
+    expect(descr('Bucha diant. R$ 100,00')).toEqual(['BUCHA DIANT.']);
+    expect(descr('Kit motor 1.6 R$ 100,00')).toEqual(['KIT MOTOR 1.6']);
+    expect(descr('2.0 Flex correia R$ 100,00')).toEqual(['2.0 FLEX CORREIA']);
+  });
+
+  it('lista numerada com linha apagada no meio ou no começo: o nº não sobra', () => {
+    expect(descr('1 Filtro R$ 50,00\n3 Alinhamento R$ 120,00')).toEqual(['FILTRO', 'ALINHAMENTO']);
+    expect(descr('2 Alinhamento R$ 120,00\n3 Balanceamento R$ 80,00')).toEqual(['ALINHAMENTO', 'BALANCEAMENTO']);
+  });
+
+  it('quantidade no começo continua (não é nº de item)', () => {
+    expect(descr('2 Pneus R$ 900,00\n4 Velas R$ 200,00')).toEqual(['2 PNEUS', '4 VELAS']);
+    expect(descr('2 Pneus R$ 900,00\n10 Parafusos R$ 50,00')).toEqual(['2 PNEUS', '10 PARAFUSOS']);
+    // Linha sem nº no meio = não é lista numerada (o "4" não é a posição 2 → é quantidade).
+    // (Limite antigo, de antes da v0.251: "Filtro / 2 Palhetas" perde o 2, que coincide com a posição.)
+    expect(descr('Filtro R$ 10,00\n4 Velas R$ 80,00')).toEqual(['FILTRO', '4 VELAS']);
+  });
+
+  it('linhas ignoradas dizem quais e por quê (total × cabeçalho)', () => {
+    const r = parseListaItens('ORÇAMENTO Nº 4471\n1 Filtro R$ 10,00\nValor total R$ 10,00\nDesconto');
+    expect(r.itens.map((i) => i.descricao)).toEqual(['FILTRO']);
+    expect(r.ignoradasLinhas).toEqual([
+      { linha: 1, motivo: 'cabeçalho' },
+      { linha: 3, motivo: 'total' },
+      { linha: 4, motivo: 'cabeçalho' },
+    ]);
+    expect(r.ignoradas).toBe(3);
   });
 });

@@ -392,3 +392,26 @@ describe('histórico (localStorage)', () => {
     expect(filtrarHistorico([{ ...base, id: 'd', criadoEm: 'x', numeroOrcamento: '4471', totalGeral: 100 }], '4471')).toHaveLength(1);
   });
 });
+
+describe('data do documento ao gerar (v0.251)', () => {
+  beforeEach(() => limparHistorico());
+
+  it('registro novo nasce com a data do documento; juntar pelo Nº grava atualizadoEm', () => {
+    adicionarAoHistorico({ ...base, numeroOrcamento: '4471' }, false, '01/11/2026 10:00:00');
+    expect(listarHistorico()[0].criadoEm).toBe('01/11/2026 10:00:00');
+    expect(listarHistorico()[0].atualizadoEm).toBeUndefined();
+    adicionarAoHistorico({ ...base, numeroOrcamento: '4471', descReparo: '1 Y' }, false, '09/12/2026 15:00:00');
+    const h = listarHistorico();
+    expect(h).toHaveLength(1);
+    expect(h[0].criadoEm).toBe('01/11/2026 10:00:00');
+    expect(h[0].atualizadoEm).toBe('09/12/2026 15:00:00');
+    expect(h[0].descReparo).toBe('1 Y');
+  });
+
+  it('sem a data (voto V/P/X sem registro aberto) é como antes', () => {
+    adicionarAoHistorico({ ...base, numeroOrcamento: '4471' });
+    adicionarAoHistorico({ ...base, numeroOrcamento: '4471', descReparo: '1 Y' });
+    expect(listarHistorico()).toHaveLength(1);
+    expect(listarHistorico()[0].atualizadoEm).toBeUndefined();
+  });
+});

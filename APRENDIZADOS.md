@@ -10,8 +10,8 @@ Ao anexar a entrada nova e passar disso, **mova as mais antigas** (texto e `<a i
 arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arquivo = mais recente. Não apague entrada.
 **Regra de lição aplicada:** ao escrever a entrada (não só ao arquivar), a armadilha vira 1 linha curta no `AGENTS.md` §2.
 
-**Histórico (só consulta, enxugado em 2026-12-02):**
-[`v0.236–v0.238`](docs/aprendizados/v0.236-v0.238.md) · [`v0.200–v0.235`](docs/aprendizados/v0.200-v0.235.md) · [`v0.100–v0.199`](docs/aprendizados/v0.100-v0.199.md) · [`v0.0–v0.99`](docs/aprendizados/v0.000-v0.099.md)
+**Histórico (só consulta, enxugado em 2026-12-02 e 2026-12-09):**
+[`v0.239–v0.241`](docs/aprendizados/v0.239-v0.241.md) · [`v0.236–v0.238`](docs/aprendizados/v0.236-v0.238.md) · [`v0.200–v0.235`](docs/aprendizados/v0.200-v0.235.md) · [`v0.100–v0.199`](docs/aprendizados/v0.100-v0.199.md) · [`v0.0–v0.99`](docs/aprendizados/v0.000-v0.099.md)
 
 **Entradas antigas que ainda valem a pena (arquivadas):**
 - [v0.226.0](docs/aprendizados/v0.200-v0.235.md#v22600) — PNG: resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready)
@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.251.0](#v25100) — 2026-12-09 — "1.600" = mil e seiscentos, total/desconto na lista, data nova ao regerar, histórico de 500 com proteção (v0.251.0)
 - [v0.250.0](#v25000) — 2026-12-06 — Gerar de novo sobrescreve em QUALQUER ajuste (inclusive trocar nome/telefone) (v0.250.0)
 - [v0.249.0](#v24900) — 2026-12-06 — Botão + limpa tudo (orçamento novo); Gerar de novo atualiza o orçamento aberto no lugar (v0.249.0)
 - [v0.248.0](#v24800) — 2026-12-05 — Lista do CLAUDE com TAB misturado a espaço não rejeita mais a linha; aviso mostra o trecho (v0.248.0)
@@ -35,11 +36,35 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
 - [v0.243.0](#v24300) — 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
 - [v0.242.0](#v24200) — 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
-- [padronizacao-2026-12-02](#padronizacao-2026-12-02) — 2026-12-02 — Padronização de AGENTS/CLAUDE/PROTOCOLO_VPS/skills pelo molde do Primeiras Palavras (sem versão)
-- [v0.241.0](#v24100) — 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
-- [v0.240.0](#v24000) — 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
-- [v0.239.0](#v23900) — 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25100"></a>
+## 2026-12-09 — Dinheiro com ponto de milhar, total/desconto na lista, data nova ao regerar, histórico de 500 (v0.251.0)
+
+**Causa:** revisão pedida pelo usuário ("releia e veja melhorias"; "pode fazer todas as recomendações"), com cada caso
+confirmado em teste na v0.250: (1) `parseBrazilianNumber` lia "1.600" como 1,60 (ponto sem vírgula = decimal) e
+"R$ 1.766,23" colado num campo virava 0; (2) na lista do CLAUDE, "Valor total"/"Soma" entravam como item (total dobrado),
+"Desconto -R$ 50" somava 50 a MAIS ou sumia em silêncio, e sobras iam ao PNG ("1. FILTRO", "- FILTRO", "FILTRO:",
+"3 ALINHAMENTO" depois de apagar a linha 2); (3) regerar um orçamento reaberto mantinha a data de criação: o PNG podia sair
+com a validade de 10 dias já vencida (regressão minha da v0.249/v0.250); (4) o histórico de 100 cortava o mais antigo em
+silêncio (com lembrete e tudo) e engolia a falha de memória cheia; (5) desconto apagado = "NaN" no GERAR.
+**Feito:** (1) `parseBrazilianNumber` tira "R$"/espaços, entende "1,799.75" e lê milhar com ponto só no padrão
+`1.600`/`12.345.678` ("45.90", "1.5", "0.500" seguem decimais) + teste-guarda `tests/contrato_dinheiro.test.ts`.
+(2) `parseListaItens`: total/soma ignorados e listados em âmbar com o trecho (`ignoradasLinhas`); DESCONTO com número ou
+valor negativo = linha com problema (confirmação do Gerar); `limparDescricao` (R$ solto, "1.Filtro", marcadores,
+separadores); `ehListaNumerada` (começa em 1 com saltos ≤ 3, ou em 2–3 contínua). (3) `atualizadoEm`: conteúdo novo = data
+de agora e o registro sobe ao topo; só identificação mantém; reabrir e o caminho do chassi usam `atualizadoEm ?? criadoEm`;
+`adicionarAoHistorico(…, dataDocumento)` e o manual vazio preenchido gravam a data do PNG; cartão "· atualizado dd/mm".
+(4) `src/utils/limiteHistorico.ts`: orçamentos e Tire Flyer guardam 500; lembrete/aprovação/cor só saem acima de 800;
+eventos `historico-cortado`/`historico-falhou` → `AvisosArmazenamento` (montado no App). (5) `descontoValido` (vazio = 0%);
+registro antigo com `null` não conta como mudança. Também: skill `reproduzir-relato` + `tests/diagnostico_lista.test.ts`.
+**Validação:** suíte inteira verde (número no §7 do AGENTS). Novos: `contrato_dinheiro` (29), `historico_limite` (8),
+`avisos_armazenamento` (2) e casos em `lista_itens`, `lista_aviso_linha`, `gerar_atualiza_no_lugar`, `historico`. O
+diagnóstico da mesma lista fictícia na v0.250.0 × v0.251.0 confirmou: 1,60 → 1.600,00; "VALOR TOTAL" item → ignorada;
+"- PALHETA:" → "PALHETA".
+**Gotchas:** "Filtro / 2 Palhetas" ainda perde o 2 (coincide com a posição da linha, regra antiga); linha que começa com
+"Total" é total mesmo se for marca ("Total Quartz"), mas agora aparece em âmbar; `npm run typecheck | tail` escondeu
+erros (ver o código de saída); teste com `node:fs` pede `// @ts-ignore` + `declare const process`.
 
 <a id="v25000"></a>
 ## 2026-12-06 — Gerar de novo sobrescreve em qualquer ajuste (v0.250.0)
@@ -168,91 +193,3 @@ sem rolagem horizontal. Nome longo ("MARIA APARECIDA DA SILVA" pede 327) rola de
 "(sem nome)"); `voto_registro.test.tsx` atualizado para a fileira de 4 campos.
 **Gotcha:** quem medir a coluna do centro usa zoom **0,675** (`getBoundingClientRect()/0.675`), não 0,75. Orçamentos antigos
 gerados sem nome continuam "(sem nome)" (não há de onde tirar o nome).
-
-<!-- v0.240.0 e v0.241.0 saíram juntas no Release v0.241.0 (a v0.240.0 não teve Release própria). -->
-<a id="padronizacao-2026-12-02"></a>
-## 2026-12-02 — Padronização de AGENTS/CLAUDE/PROTOCOLO_VPS/skills (sem versão)
-
-**Causa:** pedido do usuário (`/root/PROMPT_PADRAO_PROJETOS.md`, molde = Primeiras Palavras): um único arquivo de
-entrada com numeração fixa, `CLAUDE.md` curto, protocolo da VPS e skills com tabela. Diagnóstico: o `AGENTS.md`
-mandava publicar "sem perguntar" (a regra real hoje é "pode executar" + cópia em `/root/backups/` + sem rebase),
-não havia `CLAUDE.md`/`PROTOCOLO_VPS.md`, e só 1 skill (sem tabela). Links e `INICIO.md`: nada a corrigir
-(`INICIO.md` nunca existiu aqui).
-**Feito (só documentação/skills/scripts/teste-guarda; nenhuma versão, nenhum Release):**
-`AGENTS.md` reorganizado em §0–§8 (conteúdo antigo preservado em §2/§8; **§N antigos do AGENTS citados neste diário
-falam do arquivo antigo**) com a regra de publicar corrigida, tabela de skills, DoD e §7 Estado atual;
-`CLAUDE.md` (12 linhas); `PROTOCOLO_VPS.md` (Node: 1 comando por vez, `timeout 590 npm test`, vite parado em
-comando separado); `README.md`, `OPERACAO.md` (portão "pode executar", passo 0 de cópia, selo no arquivo servido) e
-skill `publicar-orcamento` alinhados; **skill nova `medir-layout`** + `scripts/capturar.mjs` e `scripts/exemplos/`
-(os scripts de captura viviam no scratchpad temporário); `tests/docs_padrao.test.ts` (teste-guarda).
-**2ª etapa (mesmo dia, a pedido do usuário):** `APRENDIZADOS.md` enxugado de 6.594 para ~200 linhas — ficaram a
-padronização e a v0.236–v0.241; o resto foi **movido sem alterar texto/âncoras** (conferido linha a linha) para
-`docs/aprendizados/` em 3 faixas (v0.200–v0.235, v0.100–v0.199, v0.0–v0.99) e o topo lista 5 entradas antigas que ainda
-valem. As armadilhas atuais viraram a seção "Armadilhas que valem hoje" do `AGENTS.md` §2; o parágrafo gigante do layout
-de Orçamentos virou tabela no §8.1; o §7 só aponta para `PENDENCIAS.md`. `DECISOES.md`: decisões riscadas/revogadas foram
-para a seção "Revogadas" e a regra velha "publicar sem perguntar" foi substituída pela do "pode executar". O guarda ganhou
-2 checagens (APRENDIZADOS ≤ 700 linhas; sem decisão riscada fora de "Revogadas"). Não testado com um agente novo lendo do zero.
-**Regra para não repetir:** mexeu em skill, §N ou link → rodar `tests/docs_padrao.test.ts`; ele reprova CLAUDE.md
-longo, link/caminho quebrado, skill sem frontmatter/linha na tabela do §0 e `AGENTS §N` inexistente. Provado com
-um projeto-exemplo ruim no próprio teste. Sem `ATUALIZACOES.md` (decisão do usuário).
-**Validação:** typecheck sem erro; suíte inteira (ver nº no AGENTS §7); script de captura testado contra
-`dist/index.html` em 1280 (Orçamentos e Calendário).
-
-<a id="v24100"></a>
-## 2026-12-01 — RESUMO LÍQUIDO sobe para o centro, 4 cartões numa linha (v0.241.0)
-
-**Causa:** pedido do usuário: RESUMO LÍQUIDO acima do ORÇAMENTO DO SISTEMA, com TOTAL PEÇAS, TOTAL SERVIÇOS,
-DESC. e VALOR LÍQUIDO na mesma linha.
-**Feito (`OrcamentosApp.tsx`):** o bloco inteiro do card (Peças na Revisão + Desconto, cartões, aviso
-"desatualizado", play) foi recortado da pilha da direita e colado entre o CLAUDE e o `<SistemaCard>` (coluna do
-centro, também `ui-compacta` → mesma escala). Nada de estado/lógica mudou. As duas grades 2×1 dos cartões
-viraram UMA `grid-cols-2 sm:grid-cols-4`. A coluna da direita fica com botões + prévia + AJUSTE (espaço vazio
-embaixo é esperado; o SISTEMA desce ~230px).
-**Medidas (1280 com barra / 1366 / 1920), pior caso "88.888,88 / 51.526,79 / - 4.444,44 / 135.971,23":** cartões
-180/214/231 CSS de largura (valor mais largo ~120), mesma linha, 64px de altura (igual ao 2×2 de antes); card 795/932/997;
-Peças 564/701/767 + Desconto 172; play 36px na tela; sem rolagem horizontal.
-**Validação:** teste de posição (CLAUDE → RESUMO → SISTEMA; fora da coluna da direita; 4 cartões em ordem).
-
-<a id="v24000"></a>
-## 2026-12-01 — Desconto em Peças vai para o RESUMO LÍQUIDO, com play que calcula (v0.240.0)
-
-**Causa:** pedido do usuário: tirar o Desconto em Peças (%) do CLAUDE, pô-lo no RESUMO LÍQUIDO (direita
-da linha de Peças na Revisão) e só calcular DESC./VALOR LÍQUIDO ao clicar num play.
-**Feito (`OrcamentosApp.tsx`, `historico.ts`):** campo no RESUMO: grade `[minmax(0,1fr)_172px]` (Peças 308 /
-Desconto 172 CSS em 1280; alturas iguais, mesmo topo). CLAUDE: fileira de 3 (`212|164|88`).
-**Estado `descCalc`** = snapshot do que o play calculou (percentual + totais usados + DESC. + LÍQUIDO).
-Mostra "—" enquanto null; "desatualizado" é DERIVADO (percentual do campo ≠ snapshot, ou TOTAL PEÇAS/SERVIÇOS
-atuais ≠ snapshot) — não precisa de gancho em cada handler (peças, itens da prévia, revisão, %). Zera em geração
-nova, reabrir registro e novo manual; regerar o MESMO conteúdo (só-chassi) mantém. Valores esmaecidos mostram os
-números ANTIGOS do snapshot + "Desatualizado — recalcular (play)".
-**O play aplica o %** em `summary.descontoPercentual` e no registro da tela (`atualizarDescontoHistorico`:
-`desconto` + totais; base do `registroAbertoRef` também) — senão relatório/histórico/voto ficariam com o % antigo
-enquanto a tela mostrava o novo. Fórmula = `recalcularComSelecao` (a de sempre). Peças na Revisão segue gravando
-totais ao vivo no registro (como antes); só a EXIBIÇÃO de DESC./LÍQUIDO é gated.
-**Item 5 (rótulo "DESC. (N%)" × campo):** antes, o rótulo mostrava `summary.descontoPercentual` = % usado na
-ÚLTIMA GERAÇÃO e o campo era livre (mudar não fazia nada até regerar) → podiam diferir ("4%" × 5). Sem
-arredondamento: o número é impresso cru ("4.5%"). Agora o rótulo mostra o % do último cálculo e, se o campo
-difere, o card fica esmaecido/"recalcular". Achado: campo vazio = NaN (pendência).
-**Gotchas:** (a) o campo só existe com documento — testes que usavam o campo antes de gerar (parcelas_padrao) passaram
-a gerar primeiro. (b) `play` com campo vazio fica desabilitado.
-**Validação:** Chrome 1280 (barra)/1366/1920: sem rolagem horizontal; play 36px na tela (48 CSS) = GERAR; CLAUDE
-em 362/278/88 (1280). Capturas: traço, calculado, desatualizado. Testes: resumo_bruto (campo na linha de Peças,
-traço→play, stale, grava no registro, reabrir mantém %, vazio desabilita), voto_registro (3 campos), parcelas_padrao.
-**Largura da coluna central (só medida, não mudada):** a fileira do CLAUDE agora pede ~530 CSS (~398 reais) — antes
-533 reais. Mas a coluna também tem o SISTEMA (TELEFONE/NOME/CHASSI em 3 colunas; chassi de 17 letras largas pede
-~235 CSS por campo → ~520–580 reais), então a folga real é só de ~50–70px.
-
-<a id="v23900"></a>
-## 2026-12-01 — Prévia do orçamento volta a 404px (v0.239.0)
-
-**Causa:** na v0.238 repassei a largura do MENU DADOS à prévia (404 → 457px, escala 0,45 →
-0,51). O usuário não queria a prévia maior: "quero o tamanho que estava antes, bem menor".
-**Feito:** grade `124px | 1fr | 404px`, pilha e holder 404px, escala 0,45 (QuoteTable +
-`.preview-orcamento` + seletor de impressão no index.css — as mesmas 3 trocas da v0.236, ao
-contrário). Menu fica em 124px; a sobra vai para o centro. PNG igual (documento travado em
-896px). **Lição:** "repasse à prévia" era uma sugestão do usuário com ressalva ("ou, se não
-fizer sentido, me diga a sua sugestão"); mudar o TAMANHO VISÍVEL da prévia deve ser dito
-antes, não só aplicado.
-**Validação:** Chrome headless 1280 (barra simulada)/1366/1920: sem rolagem horizontal; centro
-596/699/748px (ITENS DO ADICIONAL 744/881/947); 4 campos do CLAUDE em 260/200/172/88 (1280);
-prévia 404px; menu 124px.

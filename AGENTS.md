@@ -18,7 +18,7 @@ PNG. Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 conve
 3. [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md) — antes de rodar `typecheck`/`test`/`build`/navegador: a VPS é
    compartilhada, um comando por vez, sem sub-agentes.
 4. [`OPERACAO.md`](OPERACAO.md) — publicar, **voltar versão (rollback)**, o que fazer em erro, limites do ambiente.
-5. [`.claude/skills/`](.claude/skills/) — **ler a descrição das 2 skills antes de agir** (tabela abaixo).
+5. [`.claude/skills/`](.claude/skills/) — **ler a descrição das 3 skills antes de agir** (tabela abaixo).
 6. [`DECISOES.md`](DECISOES.md) (o que o usuário decidiu e continua valendo) e [`PENDENCIAS.md`](PENDENCIAS.md).
 7. O código da aba que vai tocar (§8.3).
 
@@ -36,6 +36,7 @@ arquivo** e a skill deve ser corrigida na hora):
 |---|---|---|---|---|
 | [`publicar-orcamento`](.claude/skills/publicar-orcamento/SKILL.md) | Publicar custa caro se errar (link fixo do usuário, dados no navegador dele) e a ordem importa | Só com o **"pode executar"** do usuário para aquela versão | 1) cópia da versão anterior em `/root/backups/` 2) typecheck → lint → suíte 1× 3) versão nos 2 lugares + build autocontido + docs 4) commit+push, `gh release create` com os 2 arquivos, HTTP 200 + selo no arquivo servido | §4, `OPERACAO.md` §1 |
 | [`medir-layout`](.claude/skills/medir-layout/SKILL.md) | Todo pedido de largura/altura exige medir no Chrome (jsdom não mede) e há armadilhas já vistas | "reduza a coluna", "cabe em 1280?", "sem rolagem", capturas antes/depois | 1) `free -h` 2) `npx vite --port 5199` em segundo plano 3) `scripts/capturar.mjs` em 1280 (com barra), 1366, 1920 4) medir (zoom 0,75) 5) parar o vite num comando separado | §3, `PROTOCOLO_VPS.md`, `OPERACAO.md` §4 |
+| [`reproduzir-relato`](.claude/skills/reproduzir-relato/SKILL.md) | O relato chega como print/frase e corrigir "no olho" já errou o diagnóstico (v0.248, v0.249) | Usuário relata erro na geração, na lista do CLAUDE ou no histórico | 1) transcrever com dados **fictícios**, mesma forma (TAB, R$, pontos) 2) `LISTA_ARQ=… npx vitest run tests/diagnostico_lista.test.ts` — e na versão dele via `git show` 3) teste que falha → corrigir → lição em 1 linha no §2 | §2, §5 |
 
 ## 1. Regras de ouro (NÃO violar)
 - **Projeto isolado.** Só `/root/orcamento-web/` (e `/root/backups/` para as cópias de versão). NUNCA tocar em
@@ -88,13 +89,21 @@ arquivo** e a skill deve ser corrigida na hora):
 ### Lógica da geração (como o orçamento nasce e muda)
 - **Caminho:** lista do CLAUDE (texto `nº ⇥ descrição ⇥ valor`) → **Gerar** → prévia/PNG. A prévia editável é OUTRA fonte:
   Gerar de novo refaz a prévia a partir da lista (edição feita no PNG e item apagado pelo × se perdem).
-- **Linha com problema** (`parseListaItens`) pede confirmação mostrando o trecho; OK = gera SEM aquela linha.
-- **Gerar de novo com orçamento aberto SOBRESCREVE o registro** em qualquer ajuste (`mesmoOrcamentoAberto`, v0.250); id e
-  data ficam (a data do documento é a de criação). Mudou lista/valores/ajuste/desconto/parcelas → aprovação V/P/X e itens não
-  realizados são limpos. Exceção: Nº já usado por OUTRO registro → junta nele (Nº = chave única).
+- **Linha com problema** (`parseListaItens`) pede confirmação mostrando o trecho; OK = gera SEM aquela linha. Desconto ou
+  valor negativo na lista é linha com problema (desconto só pelo campo ou pelo AJUSTE); total/soma é ignorado e listado em âmbar.
+- **Nº × quantidade** no começo da linha: é o nº do item se for a posição esperada, tiver marcador ("1." "2)"), TAB depois,
+  "3 - …" ou a lista toda for numerada (começa em 1 com saltos ≤ 3, ou em 2–3 contínua); senão é quantidade ("2 Pneus").
+- **Valores:** ponto = milhar ("1.600" = 1.600,00), vírgula = centavos; "R$" e espaços saem (`parseBrazilianNumber`; guarda
+  `tests/contrato_dinheiro.test.ts`).
+- **Gerar de novo com orçamento aberto SOBRESCREVE o registro** em qualquer ajuste (`mesmoOrcamentoAberto`, v0.250); o id
+  fica. Mudou lista/valores/ajuste/desconto/parcelas = **versão nova**: data de AGORA no documento (`atualizadoEm`; a validade
+  de 10 dias conta dela), o registro sobe ao topo e aprovação V/P/X e itens não realizados são limpos; só identificação
+  (nome/telefone…) mantém a data. Exceção: Nº já usado por OUTRO registro → junta nele (Nº = chave única) com a data do PNG.
 - **Registro novo só** com o botão **"+"** (limpa tudo, menos desconto e parcelas) ou **PDF/print novo** anexado
   (`proximoEhNovoRef`). "Novo orçamento manual" cria registro vazio que o 1º Gerar preenche no lugar.
 - **"Voltar ao último"** reabre o topo do histórico; V/P/X marcam o registro que está na tela.
+- **Histórico:** 500 registros (o do Tire Flyer também; `limiteHistorico.ts`); lembrete/aprovação/cor só saem acima de 800;
+  corte e memória cheia avisam na tela (`AvisosArmazenamento`).
 
 ### Armadilhas que valem hoje
 (Resumo do que custou caro; detalhes por versão no `APRENDIZADOS.md` e em `docs/aprendizados/`. **Erro novo vira 1 linha
@@ -112,7 +121,7 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 543 testes em 50 arquivos, todos verdes (`npm test` em 2026-12-06, em segundo plano, antes de publicar a v0.250.0).
+- **Testes:** 596 testes em 54 arquivos, todos verdes, 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.251.0; o único vermelho era um teste antigo que afirmava o bug "1,799.75" → 1,80, ajustado e rodado de novo.
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -132,6 +141,11 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   eu o rodei sem o `--testTimeout` na v0.249 — desde 09/12 o `vite.config.ts` fixa 20 s para tudo. Com a VPS apertada, rodar
   os arquivos pesados em série (`--no-file-parallelism`) antes de concluir que é bug.
 - **`DECISOES.md`:** decisão nova vai na seção do tema; o FIM do arquivo é a seção "Revogadas" (v0.249 errou isso).
+- **Dinheiro:** "1.600" era lido 1,60 (ponto sem vírgula = decimal) e "R$ 1.766,23" colado virava 0 → `parseBrazilianNumber`;
+  o guarda `tests/contrato_dinheiro.test.ts` trava — número dele que precisar mudar = avisar o usuário ANTES (v0.251).
+- **Data do documento:** regerar mantinha a data de criação e o PNG saía com a validade vencida → `atualizadoEm` (v0.251).
+- **Typecheck:** `npm run typecheck | tail` escondeu erros — ver o código de saída; teste com `node:fs` pede `// @ts-ignore`
+  e `declare const process` (o tsconfig do app não tem os tipos do Node) (v0.251).
 - Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código; data sai mm/dd (en-US).
 
 ## 3. Verificação local (obrigatória — ver [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md))
@@ -185,10 +199,10 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-03.
-- **Versão:** v0.250.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.250.0 — conferir com `gh release list`).
-- **Testes:** 543 testes em 50 arquivos, todos verdes (`npm test` em 2026-12-06, em segundo plano, antes de publicar a v0.250.0).
-- **Publicado:** v0.250.0 (06/12/2026). Cópia da v0.249.0 em `/root/backups/Orcamento-v0.249.0.html`.
+- **Data:** 2026-12-09.
+- **Versão:** v0.251.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.251.0 — conferir com `gh release list`).
+- **Testes:** 596 testes em 54 arquivos, todos verdes, 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.251.0; o único vermelho era um teste antigo que afirmava o bug "1,799.75" → 1,80, ajustado e rodado de novo.
+- **Publicado:** v0.251.0 (09/12/2026). Cópia da v0.250.0 em `/root/backups/Orcamento-v0.250.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
 
@@ -257,9 +271,9 @@ src/
   types.ts                       tipos do orçamento
   components/                    telas e peças compartilhadas (OrcamentosApp, QuoteTable = documento
                                  de saída, HistoryModal/HistoricoBase, RelatorioModal, MenuDados,
-                                 SinoLembretes, NotasGerais, Bloqueio, ConfiguracoesTema, NeonCard…)
+                                 SinoLembretes, NotasGerais, Bloqueio, ConfiguracoesTema, AvisosArmazenamento, NeonCard…)
   utils/                         LÓGICA PURA + localStorage:
-                                 quoteLogic (parse/soma/desconto) · historico · relatorio · backup ·
+                                 quoteLogic (parse/soma/desconto) · historico · limiteHistorico · relatorio · backup ·
                                  exportImage (PNG) · tema · versao · telefone · lembretes ·
                                  rascunho · ultimoOrcamento · colapsados · rotulos · bloqueio · busca
   sistema/                       PDF (pdf.js) + OCR (tesseract, idioma por.traineddata.gz embutido)

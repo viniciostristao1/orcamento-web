@@ -51,8 +51,12 @@ describe('parseBrazilianNumber', () => {
   it('formato US sem vírgula', () => {
     expect(parseBrazilianNumber('1799.75')).toBeCloseTo(1799.75, 6);
   });
-  it('havendo vírgula, trata como BR (ponto de milhar US é ignorado)', () => {
-    expect(parseBrazilianNumber('1,799.75')).toBeCloseTo(1.79975, 6);
+  // v0.251: antes "1,799.75" virava 1,79975 (o teste só registrava o bug); vírgula ANTES do último ponto = formato US.
+  it('formato US com milhar ("1,799.75") = 1.799,75', () => {
+    expect(parseBrazilianNumber('1,799.75')).toBeCloseTo(1799.75, 6);
+  });
+  it('havendo vírgula depois do ponto, é BR ("1.799,75")', () => {
+    expect(parseBrazilianNumber('1.799,75')).toBeCloseTo(1799.75, 6);
   });
   it('vazio/inválido = 0', () => {
     expect(parseBrazilianNumber('')).toBe(0);

@@ -11,8 +11,6 @@
 
 - **Números na fonte serifada (Fraunces, old-style) fora dos cartões** — levantados na v0.237, aguardando decisão do usuário: título do mês no Calendário ("DEZEMBRO 2026"); títulos "PASSAGENS (ÚLTIMAS 3 DE N)" e "LISTA DE PREVISÕES (N)" em Revisões. Só aparecem nos temas serifados.
 
-- **Campo "Desconto em Peças (%)" vazio vira NaN** — `parseFloat('')` no `onChange`; se der GERAR ORÇAMENTO com ele vazio, o resumo sai com "NaN". O play do v0.240 fica desabilitado nesse caso, mas o GERAR não tem trava. Visto em 01/12/2026; não mexido (cálculo de dinheiro).
-
 - **Revisões: "Adicionar à lista" com nome e telefone vazios** — hoje o item entra sem nome/telefone (uma linha "sem nome"). Decidir com o usuário se o botão deve exigir os dois campos. Visto em 03/12/2026 (v0.245).
 
 - **Revisões: causa exata do relato "não entra na lista"** — o usuário relatou (03/12/2026) que mesmo após borracha → colar → ▶ → nome e telefone o item não aparecia. Na v0.245 ficou visível/avisado (fora da DATA INICIAL, em CONTATADOS, memória cheia). Se continuar, pedir o texto do aviso que o botão mostra.
@@ -26,6 +24,7 @@
   hora: pedir ao Suporte do GitHub ("remove cached views / sensitive data") citando o repo.
 
 ## Fechadas
+- 09/12/2026 (v0.251.0) — Desconto em Peças vazio virava "NaN" no GERAR (agora vale 0%). Também: "1.600" lido como 1,60; total/soma da lista entrando como item; data antiga no documento ao regerar (validade vencida); histórico de 100 cortando lembretes em silêncio.
 - 02/12/2026 — `APRENDIZADOS.md` enxugado (6.594 → ~200 linhas; histórico em `docs/aprendizados/`), `DECISOES.md` com seção "Revogadas", AGENTS com "Armadilhas que valem hoje" e tabela do layout de Orçamentos.
 - 01/12/2026 (v0.241.0) — RESUMO LÍQUIDO movido para o centro (entre CLAUDE e SISTEMA), 4 cartões numa linha.
 - 01/12/2026 (v0.240.0) — Desconto em Peças (%) foi do CLAUDE para o RESUMO LÍQUIDO + play que calcula DESC. e VALOR LÍQUIDO.

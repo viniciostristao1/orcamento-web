@@ -407,6 +407,16 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
                 <span className="text-base font-black uppercase tracking-widest text-slate-500">
                   <SeloCor cor={r.cor} />
                   {dataDoRegistro(r.criadoEm)}
+                  {/* v0.251: Gerar de novo com conteúdo novo = versão nova, com a data de hoje no documento. */}
+                  {r.atualizadoEm && dataDoRegistro(r.atualizadoEm) !== dataDoRegistro(r.criadoEm) && (
+                    <span
+                      data-atualizado
+                      title={`Atualizado em ${r.atualizadoEm} (é a data que o documento mostra)`}
+                      className="text-amber-500/80 normal-case tracking-normal"
+                    >
+                      {' '}· atualizado {dataDoRegistro(r.atualizadoEm).slice(0, 5)}
+                    </span>
+                  )}
                   {r.manual === true && (
                     <>
                       <span className="text-slate-600"> · </span>

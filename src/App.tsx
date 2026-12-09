@@ -8,6 +8,7 @@ import CalendarioApp from './calendario/CalendarioApp';
 import ConfiguracoesTema from './components/ConfiguracoesTema';
 import Bloqueio from './components/Bloqueio';
 import SinoLembretes from './components/SinoLembretes';
+import AvisosArmazenamento from './components/AvisosArmazenamento';
 import NotasGerais from './components/NotasGerais';
 import LembreteHistorico from './components/LembreteHistorico';
 import { atualizarLembreteHistorico } from './utils/historico';
@@ -289,6 +290,9 @@ const AppInterno: React.FC = () => {
           ))}
         </div>
       )}
+
+      {/* v0.251: histórico cheio (cortou antigos) ou memória cheia (não salvou). */}
+      <AvisosArmazenamento />
 
       {/* Cadeado: cobre tudo (inclusive header e modais) sem desmontar o app. */}
       {bloqueado && <Bloqueio onDesbloquear={() => setBloqueado(false)} />}
