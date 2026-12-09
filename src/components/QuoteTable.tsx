@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { QuoteSummary } from '../types';
 import { calcularPrevia, construirPrevia, ehLinhaVazia, formatCurrency, numeroExibicaoPrevia, parseBrazilianNumber, previaVazia, type PreviaOrcamento } from '../utils/quoteLogic';
-import { Printer, Image as ImageIcon, Check, Minus, X, Plus, RotateCcw, ClipboardCopy } from 'lucide-react';
-import { exportarPng } from '../utils/exportImage';
+import { Printer, Image as ImageIcon, Images, Check, Minus, X, Plus, RotateCcw, ClipboardCopy } from 'lucide-react';
+import { dataUrlParaBlob, exportarPng } from '../utils/exportImage';
 import { abrirWhats, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from './BotaoWhats';
 import { montarTextoOrcamento } from '../utils/textoOrcamento';
@@ -172,6 +172,9 @@ interface QuoteTableProps {
   onMarcarAprovacao?: (v: AprovacaoVoto | undefined) => void;
   /** Telefone do cliente (só abre a conversa, sem texto pronto). */
   telefone?: string;
+  /** v0.252: atalhos do documento ligados (aba Orçamentos ativa, sem janela por cima):
+   *  Ctrl+S baixa, Alt+C copia a imagem, Alt+T copia o texto, Alt+W abre o WhatsApp. */
+  atalhos?: boolean;
 }
 
 const QuoteTable: React.FC<QuoteTableProps> = ({
@@ -191,6 +194,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
   aprovacao = null,
   onMarcarAprovacao,
   telefone = '',
+  atalhos = false,
 }) => {
   const printableRef = useRef<HTMLDivElement>(null);
   const [alturaDocumento, setAlturaDocumento] = useState(0);
@@ -287,6 +291,10 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
 
   const handleDownloadImage = async (e: React.MouseEvent) => {
     e.preventDefault();
+    await baixarImagem();
+  };
+
+  const baixarImagem = async () => {
     if (!printableRef.current) return;
     // Nada imprimível (só linhas vazias e revisão zerada): avisa em vez de
     // baixar um PNG em branco.
@@ -336,13 +344,72 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
     window.setTimeout(() => setTextoCopiado(false), 2000);
   };
 
+  // v0.252: copia a IMAGEM (o mesmo PNG do "Baixar") para colar direto no WhatsApp Web com Ctrl+V.
+  const [imagemCopiada, setImagemCopiada] = useState(false);
+  const copiarImagem = async () => {
+    if (!printableRef.current) return;
+    if (previaVazia(prev)) {
+      alert('O orçamento está vazio: preencha ao menos uma descrição ou valor (ou a revisão aprovada) antes de copiar a imagem.');
+      return;
+    }
+    const Item = (window as unknown as { ClipboardItem?: typeof ClipboardItem }).ClipboardItem;
+    if (!Item || !navigator.clipboard?.write) {
+      alert('Este navegador não deixa copiar imagem. Use "Baixar imagem".');
+      return;
+    }
+    await confirmarEdicaoAberta();
+    const no = printableRef.current;
+    if (!no) return;
+    try {
+      // A promessa vai direto para o ClipboardItem: o navegador mantém a permissão do clique
+      // enquanto a imagem é gerada (~1 s).
+      const blob = exportarPng(no, opcoesPng).then(dataUrlParaBlob);
+      await navigator.clipboard.write([new Item({ 'image/png': blob })]);
+      setImagemCopiada(true);
+      window.setTimeout(() => setImagemCopiada(false), 2000);
+    } catch (error) {
+      console.error('Erro ao copiar imagem:', error);
+      alert('Não deu para copiar a imagem. Use "Baixar imagem".');
+    }
+  };
+
+  // v0.252: atalhos do documento. A função mais nova fica na ref (estado atual sem religar o ouvinte).
+  const atalhoRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    atalhoRef.current = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+      // Alt sozinho (AltGr do Windows chega como Ctrl+Alt e fica de fora).
+      const alt = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+      if (ctrl && e.code === 'KeyS') {
+        e.preventDefault();
+        void baixarImagem();
+      } else if (alt && e.code === 'KeyC') {
+        e.preventDefault();
+        void copiarImagem();
+      } else if (alt && e.code === 'KeyT') {
+        e.preventDefault();
+        void copiarComoTexto();
+      } else if (alt && e.code === 'KeyW') {
+        e.preventDefault();
+        if (temTelefoneValido(telefone)) abrirWhats(telefone);
+      }
+    };
+  });
+  useEffect(() => {
+    if (!atalhos) return;
+    const aoTeclar = (e: KeyboardEvent) => atalhoRef.current(e);
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, [atalhos]);
+
   return (
     <div
       className="w-full space-y-6 animate-in fade-in zoom-in-95 duration-700"
       data-impressao={imagemImpressao ? 'imagem' : undefined}
     >
       {/* Action Buttons */}
-      <div className="flex flex-wrap justify-center gap-3 print:hidden ui-compacta">
+      <div className="flex flex-wrap justify-center gap-2 print:hidden ui-compacta">
         {/* Ações do documento (o "Novo orçamento manual" mora no CLAUDE). */}
 
         <button
@@ -350,7 +417,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           onClick={handlePrint}
           aria-label="Imprimir / PDF"
           title="Imprimir / PDF"
-          className="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
+          className="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
         >
           <Printer size={24} className="group-hover:scale-110 transition-transform" />
         </button>
@@ -359,10 +426,25 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           type="button"
           onClick={handleDownloadImage}
           aria-label="Baixar imagem (alta qualidade)"
-          title="Baixar imagem (alta qualidade)"
-          className="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
+          title="Baixar imagem (alta qualidade) — Ctrl+S"
+          className="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
         >
           <ImageIcon size={24} className="group-hover:scale-110 transition-transform" />
+        </button>
+
+        {/* v0.252: copia a imagem (colar no WhatsApp Web com Ctrl+V). Fica ✓ por 2 s. */}
+        <button
+          type="button"
+          onClick={copiarImagem}
+          aria-label="Copiar imagem"
+          title={imagemCopiada ? 'Imagem copiada!' : 'Copiar a imagem (para colar no WhatsApp com Ctrl+V) — Alt+C'}
+          className="flex items-center justify-center bg-teal-600 hover:bg-teal-500 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
+        >
+          {imagemCopiada ? (
+            <Check size={24} strokeWidth={3} />
+          ) : (
+            <Images size={24} className="group-hover:scale-110 transition-transform" />
+          )}
         </button>
 
         {/* v0.246: copia o orçamento como texto (itens, resumo financeiro e não aprovados), sem dados do cliente. */}
@@ -370,8 +452,8 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           type="button"
           onClick={copiarComoTexto}
           aria-label="Copiar como texto"
-          title={textoCopiado ? 'Copiado!' : 'Copiar o orçamento como texto (para colar em e-mail, WhatsApp ou sistema)'}
-          className="flex items-center justify-center bg-sky-600 hover:bg-sky-500 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
+          title={textoCopiado ? 'Copiado!' : 'Copiar o orçamento como texto (para colar em e-mail, WhatsApp ou sistema) — Alt+T'}
+          className="flex items-center justify-center bg-sky-600 hover:bg-sky-500 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
         >
           {textoCopiado ? (
             <Check size={24} strokeWidth={3} />
@@ -386,8 +468,8 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           onClick={() => abrirWhats(telefone)}
           disabled={!temTelefoneValido(telefone)}
           aria-label="Conversar no WhatsApp"
-          title={temTelefoneValido(telefone) ? `Conversar no WhatsApp (${telefone})` : 'Conversar no WhatsApp (digite o telefone no card do sistema)'}
-          className="flex items-center justify-center bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:cursor-not-allowed"
+          title={temTelefoneValido(telefone) ? `Conversar no WhatsApp (${telefone}) — Alt+W` : 'Conversar no WhatsApp (digite o telefone no card do sistema)'}
+          className="flex items-center justify-center bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:cursor-not-allowed"
         >
           <span className="group-hover:scale-110 transition-transform inline-flex">
             <IconeWhatsApp size={24} />
@@ -402,7 +484,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           aria-label="Marcar como aprovado"
           title="Marcar como aprovado"
           aria-pressed={aprovacao === 'aprovado'}
-          className={`flex items-center justify-center p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
+          className={`flex items-center justify-center p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
             aprovacao === 'aprovado'
               ? 'bg-green-500 text-white ring-4 ring-green-300'
               : 'bg-green-700 hover:bg-green-600 text-white'
@@ -417,7 +499,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           aria-label="Marcar como parcial"
           title="Marcar como parcial (vai para a aba Parcial)"
           aria-pressed={aprovacao === 'parcial'}
-          className={`flex items-center justify-center p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
+          className={`flex items-center justify-center p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
             aprovacao === 'parcial'
               ? 'bg-amber-500 text-white ring-4 ring-amber-300'
               : 'bg-amber-700 hover:bg-amber-600 text-white'
@@ -432,7 +514,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
           aria-label="Marcar como não aprovado"
           title="Marcar como não aprovado"
           aria-pressed={aprovacao === 'naoAprovado'}
-          className={`flex items-center justify-center p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
+          className={`flex items-center justify-center p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
             aprovacao === 'naoAprovado'
               ? 'bg-red-500 text-white ring-4 ring-red-300'
               : 'bg-red-700 hover:bg-red-600 text-white'
@@ -452,7 +534,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
               ? 'Desfazer todas as edições manuais e voltar à versão gerada do PDF'
               : 'Sem a versão original guardada (orçamento antigo): a prévia atual é a referência'
           }
-          className="flex items-center justify-center bg-slate-600 hover:bg-slate-500 disabled:opacity-40 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:cursor-not-allowed"
+          className="flex items-center justify-center bg-slate-600 hover:bg-slate-500 disabled:opacity-40 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:cursor-not-allowed"
         >
           <RotateCcw size={24} className="group-hover:scale-110 transition-transform" />
         </button>

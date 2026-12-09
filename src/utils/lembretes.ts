@@ -53,6 +53,16 @@ export function paraInputDatetime(iso: string | null | undefined): string {
   return m ? m[1] : '';
 }
 
+/**
+ * v0.252: lembrete em 1 clique — daqui a `dias` dias às 9h, no formato do `<input type="datetime-local">`
+ * (montado na mão: `toISOString` é UTC e mudaria o dia). "Amanhã 9h" = 1; "+3 dias" = 3; "+7 dias" = 7.
+ */
+export function lembreteRapido(dias: number, agora: Date = new Date()): string {
+  const d = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + dias, 9, 0);
+  const p = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T09:00`;
+}
+
 /** Hoje com a hora atual, no formato do `<input type="datetime-local">` local
  *  (montado na mão: `toISOString` é UTC e mudaria o dia/hora). */
 export function hojeHoraInput(agora: Date = new Date()): string {

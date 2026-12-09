@@ -5,8 +5,9 @@
 
 ## Abertas
 
-
 ### Funcionalidade
+- **Copiar imagem (v0.252): confirmar no Chrome do usuário** que o botão / Alt+C cola a imagem no WhatsApp Web com Ctrl+V — o Chrome headless não testa a área de transferência. Se não colar, o app avisa para usar "Baixar imagem".
+
 - **"Novo orçamento manual" não limpa `ajustesManuais`, `revDesc`/`revDados`** — o registro novo sai com ajustes zerados, mas os campos em tela mantêm o valor anterior (só vale o digitado seguinte ao gerar). Observado em 30/11/2026 (v0.228); sem mexer por enquanto, a pedido do usuário.
 
 - **Números na fonte serifada (Fraunces, old-style) fora dos cartões** — levantados na v0.237, aguardando decisão do usuário: título do mês no Calendário ("DEZEMBRO 2026"); títulos "PASSAGENS (ÚLTIMAS 3 DE N)" e "LISTA DE PREVISÕES (N)" em Revisões. Só aparecem nos temas serifados.
@@ -24,6 +25,7 @@
   hora: pedir ao Suporte do GitHub ("remove cached views / sensitive data") citando o repo.
 
 ## Fechadas
+- 09/12/2026 (v0.252.0) — Gerar depois de fechar e reabrir o app DUPLICAVA o orçamento (o vínculo com o registro se perdia); linha excluída no PNG sumia ao reabrir (a prévia salva nunca era lida); "+" apertado antes de fechar o app era esquecido.
 - 09/12/2026 (v0.251.0) — Desconto em Peças vazio virava "NaN" no GERAR (agora vale 0%). Também: "1.600" lido como 1,60; total/soma da lista entrando como item; data antiga no documento ao regerar (validade vencida); histórico de 100 cortando lembretes em silêncio.
 - 02/12/2026 — `APRENDIZADOS.md` enxugado (6.594 → ~200 linhas; histórico em `docs/aprendizados/`), `DECISOES.md` com seção "Revogadas", AGENTS com "Armadilhas que valem hoje" e tabela do layout de Orçamentos.
 - 01/12/2026 (v0.241.0) — RESUMO LÍQUIDO movido para o centro (entre CLAUDE e SISTEMA), 4 cartões numa linha.

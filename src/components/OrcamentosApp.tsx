@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { aplicarPrevia, calcularPrevia, construirPrevia, converterBrutoParaLista, converterListaParaBruto, criarPreviaManual, itensParaLista, parseListaItens, previaComOriginal, previaVazia, processQuote, formatCurrency, formatarValorInput, parseBrazilianNumber, recalcularComSelecao, removerItemDefinitivo, trocarPecasDaRevisao, type ItemPrevia, type PreviaOrcamento, type ResultadoLista } from '../utils/quoteLogic';
+import { aplicarPrevia, calcularPrevia, construirPrevia, converterBrutoParaLista, converterListaParaBruto, criarPreviaManual, ehLinhaVazia, itensParaLista, parseListaItens, previaComOriginal, previasIguais, previaVazia, processQuote, formatCurrency, formatarValorInput, parseBrazilianNumber, recalcularComSelecao, removerItemDefinitivo, trocarPecasDaRevisao, type ItemPrevia, type PreviaOrcamento, type ResultadoLista } from '../utils/quoteLogic';
 import { temTelefoneValido } from '../utils/telefone';
 import { QuoteSummary } from '../types';
 import NeonCard from './NeonCard';
@@ -9,13 +9,43 @@ import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
 import BotaoHistorico from './BotaoHistorico';
 import MenuDados from './MenuDados';
-import { adicionarAoHistorico, mesmoOrcamentoAberto, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarDescontoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
+import { adicionarAoHistorico, conteudoSemMarcacoes, mesmoOrcamentoAberto, restaurarRegistroHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarDescontoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
 import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
 import { lerRascunho, salvarRascunho } from '../utils/rascunho';
 import { lerUltimoOrcamento, salvarUltimoOrcamento } from '../utils/ultimoOrcamento';
 import { lerColapsados, salvarColapsados } from '../utils/colapsados';
 import { ALTURA_BOTAO_GERAR } from './alturaBotoes';
+import { itensFrequentes, type ItemFrequente } from '../utils/frequentes';
+import { janelaAberta, soAlt } from '../utils/atalhos';
+
+/**
+ * Foto do conteúdo de um registro do histórico (base da comparação "só mudou o chassi" e do nome
+ * apagado de propósito) — usada ao abrir do histórico e, desde a v0.252, ao reabrir o app.
+ */
+const baseDoRegistro = (r: OrcamentoSalvo, result: QuoteSummary): Omit<OrcamentoSalvo, 'id' | 'criadoEm'> => ({
+  descReparo: r.descReparo,
+  orcamentoRaw: r.orcamentoRaw,
+  listaAdicional: r.listaAdicional ?? '',
+  ajustesManuais: r.ajustesManuais,
+  revAprovadaInput: r.revAprovadaInput,
+  revPecasInput: r.revPecasInput,
+  desconto: r.desconto,
+  parcelas: r.parcelas,
+  placa: (r.placa ?? '').trim(),
+  telefone: (r.telefone ?? '').trim(),
+  numeroOrcamento: (r.numeroOrcamento ?? '').trim(),
+  dataDoc: (r.dataDoc ?? '').trim(),
+  nome: (r.nome ?? '').trim(),
+  chassi: (r.chassi ?? '').trim().toUpperCase(),
+  ...retratoDoResumo(result),
+});
+
+/** v0.252: Gerar de novo perderia o que foi editado direto no PNG — pergunta antes. */
+const AVISO_PNG_EDITADO =
+  'O documento na tela tem mudanças feitas direto no PNG que a lista não tem.\n' +
+  'Gerar de novo refaz o documento pela lista e essas mudanças se perdem.\n\n' +
+  'OK = gerar mesmo assim · Cancelar = voltar (o botão “Trazer as mudanças do PNG para a lista” copia o PNG para a lista).';
 
 /** Exemplo de formato no placeholder (TAB separa nº, descrição e valor). */
 const EXEMPLO_LISTA = `1\tFiltro de ar\tR$ 195,90\n2\tLimpeza de bicos\tR$ 725,95\n3\tRetifica discos\tR$ 150,00`;
@@ -25,6 +55,37 @@ const EXEMPLO_LISTA = `1\tFiltro de ar\tR$ 195,90\n2\tLimpeza de bicos\tR$ 725,9
 const trechoDaLinha = (texto: string, linha: number): string => {
   const t = (texto.split('\n')[linha - 1] ?? '').replace(/\s+/g, ' ').trim();
   return t.length > 42 ? `${t.slice(0, 40)}…` : t;
+};
+
+/** v0.252: itens que mais aparecem nas listas do histórico (deste navegador) — 1 clique acrescenta na lista. */
+const ItensFrequentes: React.FC<{ onAdicionar: (i: ItemFrequente) => void }> = ({ onAdicionar }) => {
+  const [itens, setItens] = useState<ItemFrequente[] | null>(null);
+  return (
+    <details>
+      <summary
+        onClick={() => setItens(itensFrequentes(listarHistorico()))}
+        className="cursor-pointer select-none text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300"
+      >
+        Itens frequentes
+      </summary>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {itens !== null && itens.length === 0 && (
+          <p className="text-sm text-slate-500">Aparecem aqui os itens usados em 2 ou mais orçamentos do histórico.</p>
+        )}
+        {itens?.map((i) => (
+          <button
+            key={i.descricao}
+            type="button"
+            onClick={() => onAdicionar(i)}
+            title={`Acrescentar na lista (usado em ${i.vezes} orçamentos)`}
+            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-bold text-slate-200 hover:bg-slate-700 cursor-pointer active:scale-95"
+          >
+            {i.descricao} · R$ {formatCurrency(i.valor)}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
 };
 
 const ResumoLista: React.FC<{ res: ResultadoLista; texto?: string }> = ({ res, texto = '' }) => {
@@ -69,9 +130,11 @@ interface OrcamentosAppProps {
   destaqueHistoricoId?: string | null;
   /** Vez do destaque (re-clique no mesmo id rola de novo). */
   destaqueHistoricoVez?: number;
+  /** v0.252: aba Orçamentos na tela (e sem cadeado) — liga os atalhos de teclado. */
+  ativa?: boolean;
 }
 
-const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFecharHistorico, onAbrirHistorico, onIrParaSubAba, onBuscarNosDados, destaqueHistoricoId = null, destaqueHistoricoVez = 0 }) => {
+const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAberto, onFecharHistorico, onAbrirHistorico, onIrParaSubAba, onBuscarNosDados, destaqueHistoricoId = null, destaqueHistoricoVez = 0 }) => {
   // Último orçamento em edição (localStorage local). Sem rascunho, lista vazia.
   const [rascunho] = useState(lerRascunho);
   const [listaAdicional, setListaAdicional] = useState<string>(() => rascunho?.listaAdicional ?? "");
@@ -110,10 +173,16 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   const revNonce = useRef(0);
   const revNonceUsed = useRef(0);
   const listasSujas = useRef(false);
-  // "+" apertado: o próximo Gerar cria registro novo em vez de atualizar o aberto.
-  const proximoEhNovoRef = useRef(false);
   // Último documento gerado: reabre o app já com o visual do orçamento na tela.
   const [ultimo] = useState(lerUltimoOrcamento);
+  // "+" apertado: o próximo Gerar cria registro novo em vez de atualizar o aberto.
+  // v0.252: o estado vai junto com o último documento (fechar e reabrir o app não esquece o "+").
+  const proximoEhNovoRef = useRef(ultimo?.novoPendente === true);
+  const [proximoNovo, setProximoNovo] = useState(ultimo?.novoPendente === true);
+  const marcarProximoNovo = (v: boolean) => {
+    proximoEhNovoRef.current = v;
+    setProximoNovo(v);
+  };
   const [summary, setSummary] = useState<QuoteSummary | null>(() => ultimo?.summary ?? null);
   const [selecionados, setSelecionados] = useState<Set<number>>(() => new Set(ultimo?.selecionados ?? []));
   // Prévia interativa do documento (edição direta: textos, valores, linhas
@@ -136,10 +205,43 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   const [desfazerApagar, setDesfazerApagar] = useState<{ item: ItemPrevia; indice: number; rotulo: string } | null>(null);
   const timerAviso = useRef<number | null>(null);
   const timerDesfazer = useRef<number | null>(null);
+  // v0.252: Gerar de novo sobrescreveu o registro aberto → 10 s para "Desfazer" (volta registro e
+  // documento como estavam) ou "Salvar como novo" (o anterior volta e o gerado vira outro registro).
+  const [desfazerSobrescrita, setDesfazerSobrescrita] = useState<{
+    rotulo: string;
+    /** O registro como estava antes do Gerar, e a posição dele na lista. */
+    registro: OrcamentoSalvo;
+    indice: number;
+    /** A tela como estava (documento, prévia, marcação, voto, desconto calculado, vínculo, textos). */
+    tela: {
+      summary: QuoteSummary | null;
+      previa: PreviaOrcamento | null;
+      selecionados: Set<number>;
+      aprovacao: AprovacaoVoto | null;
+      descCalc: typeof descCalc;
+      aberto: typeof registroAbertoRef.current;
+      textosBase: { desc: string; dados: string } | null;
+    };
+  } | null>(null);
+  const timerSobrescrita = useRef<number | null>(null);
   useEffect(() => () => {
     if (timerAviso.current) window.clearTimeout(timerAviso.current);
     if (timerDesfazer.current) window.clearTimeout(timerDesfazer.current);
+    if (timerSobrescrita.current) window.clearTimeout(timerSobrescrita.current);
   }, []);
+  const mostrarAviso = (msg: string) => {
+    if (timerAviso.current) window.clearTimeout(timerAviso.current);
+    setAvisoRapido(msg);
+    timerAviso.current = window.setTimeout(() => setAvisoRapido(null), 3500);
+  };
+  const fecharSobrescrita = () => {
+    if (timerSobrescrita.current) window.clearTimeout(timerSobrescrita.current);
+    setDesfazerSobrescrita(null);
+  };
+  const fecharDesfazerApagar = () => {
+    if (timerDesfazer.current) window.clearTimeout(timerDesfazer.current);
+    setDesfazerApagar(null);
+  };
 
   // Estados locais para os inputs de texto para permitir digitação livre (como vírgulas e pontos)
   const [revAprovadaInput, setRevAprovadaInput] = useState<string>(() => rascunho?.revAprovadaInput ?? "1766,23");
@@ -158,8 +260,18 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
 
   // Mantém o último documento gerado salvo (inclusive a marcação dos itens e a prévia).
   useEffect(() => {
-    if (summary) salvarUltimoOrcamento({ summary, selecionados: [...selecionados], previa: previa ?? undefined, registroId: registroAbertoRef.current?.id ?? idUltimoRef.current });
-  }, [summary, selecionados, previa]);
+    if (summary) salvarUltimoOrcamento({ summary, selecionados: [...selecionados], previa: previa ?? undefined, registroId: registroAbertoRef.current?.id ?? idUltimoRef.current, ...(proximoNovo ? { novoPendente: true } : {}) });
+  }, [summary, selecionados, previa, proximoNovo]);
+
+  // v0.252: reabrir o app com o último documento na tela religa o registro dele — Gerar de novo
+  // SOBRESCREVE em vez de duplicar (antes o vínculo se perdia ao recarregar e o ajuste virava outro registro).
+  useEffect(() => {
+    if (proximoEhNovoRef.current || registroAbertoRef.current || !idUltimoRef.current) return;
+    const r = listarHistorico().find((x) => x.id === idUltimoRef.current);
+    if (!r) return;
+    registroAbertoRef.current = { id: r.id, criadoEm: r.criadoEm, base: baseDoRegistro(r, processQuoteDoRegistro(r)) };
+    setAprovacao(r.aprovacao ?? null);
+  }, []);
 
   // Sem prévia com documento (último antigo): a 1ª geração é a atual.
   useEffect(() => {
@@ -170,7 +282,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
   }, [summary]);
 
   /** Gera o documento a partir da lista colada (CLAUDE). */
-  const gerarDasListas = () => {
+  const gerarDasListas = (opcoes: { comoNovo?: boolean } = {}) => {
     // Fonte (decidirFontePlay): revisão fresca + listas intactas = vale a
     // revisão (convertida para a lista A; anexar o 2º orçamento + gerar dá o
     // 2º sem o "Usar"); edição nas listas vence sempre; vazio dos dois lados
@@ -212,23 +324,16 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     }
     // O Total Revisão é só manual (como antes do CLAUDE): a lista não o altera.
     const { desc, dados } = converterListaParaBruto(resA.itens);
-    processarComTextos(desc, dados, parseBrazilianNumber(revAprovadaInput), textoA);
+    processarComTextos(desc, dados, parseBrazilianNumber(revAprovadaInput), textoA, opcoes);
   };
 
   /**
    * Núcleo da geração: soma os textos convertidos (lista nova, verbos
    * mantidos), salva no histórico e mostra o documento. Vale para o GERAR
    * e a reabertura manual.
+   * v0.252: `comoNovo` (Ctrl+Shift+Enter) grava o gerado como orçamento NOVO, sem tocar no aberto.
    */
-  const processarComTextos = (desc: string, dados: string, revAprovNum: number, textoA: string) => {
-    // Consome o marcador do "+" (vale só para esta geração).
-    const criarNovo = proximoEhNovoRef.current;
-    proximoEhNovoRef.current = false;
-    // Guarda os textos que geraram o doc (o votar V/X os reutiliza).
-    textosBaseRef.current = { desc, dados };
-    // Normaliza o Total Revisão exibido igual ao salvo (anti-duplicado do Nº).
-    const revAprovTexto = formatCurrency(revAprovNum);
-    if (revAprovTexto !== revAprovadaInput) setRevAprovadaInput(revAprovTexto);
+  const processarComTextos = (desc: string, dados: string, revAprovNum: number, textoA: string, opcoes: { comoNovo?: boolean } = {}) => {
     const finalRevPecas = parseBrazilianNumber(revPecasInput);
 
     const result = processQuote(desc, dados, revAprovNum, finalRevPecas, descontoValido, parcelas, ajustesManuais, { manterVerbos: true, oxiLiteral: true });
@@ -254,13 +359,45 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       ...retratoDoResumo(result),
     };
 
+    // "+" apertado (ou PDF novo) e "Gerar como novo" (Ctrl+Shift+Enter): registro novo em vez de atualizar o aberto.
+    const comoNovo = opcoes.comoNovo === true;
+    const criarNovo = comoNovo || proximoEhNovoRef.current;
     // Regerou o registro aberto mudando SÓ o chassi (ex.: lançou o chassi num
     // orçamento antigo)? Atualiza no lugar, sem mudar a data e sem duplicar.
     // `oxiLiteral` fica de fora da comparação (é marca da época de geração).
     const aberto = registroAbertoRef.current;
     const soChassi =
+      !criarNovo &&
       aberto !== null &&
       (Object.keys(novo) as (keyof typeof novo)[]).every((k) => k === 'chassi' || k === 'oxiLiteral' || novo[k] === aberto.base[k]);
+    // Manual vazio em tela ("Novo orçamento manual"): o 1º Gerar preenche o registro aberto no lugar.
+    const manualVazio = !soChassi && aberto !== null && previa !== null && previaVazia(previa);
+    // Orçamento ABERTO (mesmo cliente): Gerar de novo sobrescreve o registro (v0.249/v0.250).
+    const todos = listarHistorico();
+    const existente = !soChassi && !manualVazio && !criarNovo && aberto !== null ? todos.find((r) => r.id === aberto.id) : undefined;
+    const sobrescreve = existente !== undefined && mesmoOrcamentoAberto(existente, novo, todos);
+    // v0.252: o PNG tem edições feitas direto nele que a lista não tem — refazer pela lista as perderia.
+    if (
+      sobrescreve &&
+      previa?.original &&
+      !previasIguais(previa, previa.original) &&
+      !previasIguais(previa, construirPrevia(result.items, result.revisaoAprovada)) &&
+      !window.confirm(AVISO_PNG_EDITADO)
+    ) {
+      return;
+    }
+
+    // Daqui em diante a geração vale: consome o "+", fecha os "Desfazer" antigos e guarda os textos
+    // que geraram o documento (o votar V/X os reutiliza).
+    marcarProximoNovo(false);
+    fecharSobrescrita();
+    fecharDesfazerApagar();
+    const textosAntes = textosBaseRef.current;
+    textosBaseRef.current = { desc, dados };
+    // Normaliza o Total Revisão exibido igual ao salvo (anti-duplicado do Nº).
+    const revAprovTexto = formatCurrency(revAprovNum);
+    if (revAprovTexto !== revAprovadaInput) setRevAprovadaInput(revAprovTexto);
+
     if (soChassi) {
       if ((novo.chassi ?? '') !== (aberto.base.chassi ?? '')) {
         const atualizados = atualizarChassiHistorico(aberto.id, novo.chassi ?? '');
@@ -287,7 +424,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
 
     // Manual vazio em tela (botão "+"): preenche o registro aberto no lugar,
     // sem duplicar no histórico.
-    if (!soChassi && aberto !== null && previa && previaVazia(previa)) {
+    if (manualVazio && aberto !== null) {
       // v0.251: o registro guarda a data do documento (o vazio pode ter sido criado dias antes) e sobe ao topo.
       const salvos = atualizarConteudoHistorico(aberto.id, { ...novo, atualizadoEm: result.currentTime }, { paraOTopo: true });
       registroAbertoRef.current = { ...aberto, base: { ...novo } };
@@ -305,48 +442,63 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     // v0.249: regerar o orçamento ABERTO (mesmo cliente) atualiza o registro no lugar,
     // sem duplicar no histórico (qualquer ajuste, inclusive trocar nome/telefone). Id, data e marcações (cor, chamado, lembrete) ficam;
     // se o conteúdo mudou, a aprovação V/P/X e os itens não realizados valem só para
-    // a versão anterior e são limpos.
-    if (aberto !== null && !criarNovo) {
-      const todos = listarHistorico();
-      const existente = todos.find((r) => r.id === aberto.id);
-      if (existente && mesmoOrcamentoAberto(existente, novo, todos)) {
-        const mudouConteudo =
-          (existente.listaAdicional ?? '') !== (novo.listaAdicional ?? '') ||
-          existente.revAprovadaInput !== novo.revAprovadaInput ||
-          existente.revPecasInput !== novo.revPecasInput ||
-          existente.ajustesManuais !== novo.ajustesManuais ||
-          // Registro antigo salvo com o campo vazio guarda `null` (NaN no JSON): vale 0%, não é mudança.
-          (Number.isFinite(existente.desconto) ? existente.desconto : 0) !== novo.desconto ||
-          existente.parcelas !== novo.parcelas;
-        // v0.251: conteúdo novo = versão nova do documento, com a data de AGORA (a validade de
-        // 10 dias conta dela — antes saía a data antiga e o PNG chegava vencido ao cliente) e o
-        // registro sobe para o topo. Só identificação (nome/telefone…) mantém a data do documento.
-        const agora = new Date().toLocaleString('pt-BR');
-        const fusao = {
-          ...novo,
-          // Nome vazio: se o campo nem foi mexido (já vazio no último Gerar), vale o que foi
-          // dado no histórico; se foi apagado de propósito, fica vazio.
-          nome: novo.nome || (aberto.base.nome ? '' : existente.nome ?? ''),
-          ...(mudouConteudo ? { naoRealizados: undefined, atualizadoEm: agora } : {}),
-        };
-        atualizarConteudoHistorico(aberto.id, fusao, { paraOTopo: mudouConteudo });
-        if (mudouConteudo) atualizarAprovacaoHistorico(aberto.id, undefined);
-        registroAbertoRef.current = { ...aberto, base: { ...fusao } };
-        const dataDocumento = mudouConteudo ? agora : existente.atualizadoEm ?? aberto.criadoEm;
-        const doc = { ...result, currentTime: dataDocumento };
-        setSummary(doc);
-        setDescCalc(null);
-        setSelecionados(new Set(result.items.map((i) => i.id)));
-        const fresca = previaComOriginal(construirPrevia(result.items, result.revisaoAprovada));
-        setPrevia(fresca);
-        atualizarPreviaHistorico(aberto.id, fresca, retratoDoResumo(result));
-        setAprovacao(mudouConteudo ? null : existente.aprovacao ?? null);
-        if (fusao.nome && fusao.nome !== nome) setNome(fusao.nome);
-        setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
-        return;
-      }
+    // a versão anterior e são limpos. v0.252: com 10 s para "Desfazer" ou "Salvar como novo".
+    if (sobrescreve && existente !== undefined && aberto !== null) {
+      // v0.252: foto do que havia antes (registro, posição na lista e tela), para o "Desfazer".
+      const indiceAntes = todos.findIndex((r) => r.id === existente.id);
+      const telaAntes = { summary, previa, selecionados, aprovacao, descCalc, aberto, textosBase: textosAntes };
+      const mudouConteudo =
+        (existente.listaAdicional ?? '') !== (novo.listaAdicional ?? '') ||
+        existente.revAprovadaInput !== novo.revAprovadaInput ||
+        existente.revPecasInput !== novo.revPecasInput ||
+        existente.ajustesManuais !== novo.ajustesManuais ||
+        // Registro antigo salvo com o campo vazio guarda `null` (NaN no JSON): vale 0%, não é mudança.
+        (Number.isFinite(existente.desconto) ? existente.desconto : 0) !== novo.desconto ||
+        existente.parcelas !== novo.parcelas;
+      // v0.251: conteúdo novo = versão nova do documento, com a data de AGORA (a validade de
+      // 10 dias conta dela — antes saía a data antiga e o PNG chegava vencido ao cliente) e o
+      // registro sobe para o topo. Só identificação (nome/telefone…) mantém a data do documento.
+      const agora = new Date().toLocaleString('pt-BR');
+      const fusao = {
+        ...novo,
+        // Nome vazio: se o campo nem foi mexido (já vazio no último Gerar), vale o que foi
+        // dado no histórico; se foi apagado de propósito, fica vazio.
+        nome: novo.nome || (aberto.base.nome ? '' : existente.nome ?? ''),
+        ...(mudouConteudo ? { naoRealizados: undefined, atualizadoEm: agora } : {}),
+      };
+      atualizarConteudoHistorico(aberto.id, fusao, { paraOTopo: mudouConteudo });
+      if (mudouConteudo) atualizarAprovacaoHistorico(aberto.id, undefined);
+      registroAbertoRef.current = { ...aberto, base: { ...fusao } };
+      const dataDocumento = mudouConteudo ? agora : existente.atualizadoEm ?? aberto.criadoEm;
+      const doc = { ...result, currentTime: dataDocumento };
+      setSummary(doc);
+      setDescCalc(null);
+      setSelecionados(new Set(result.items.map((i) => i.id)));
+      const fresca = previaComOriginal(construirPrevia(result.items, result.revisaoAprovada));
+      setPrevia(fresca);
+      atualizarPreviaHistorico(aberto.id, fresca, retratoDoResumo(result));
+      setAprovacao(mudouConteudo ? null : existente.aprovacao ?? null);
+      if (fusao.nome && fusao.nome !== nome) setNome(fusao.nome);
+      // v0.252: 10 s para desfazer (ou guardar o gerado como OUTRO orçamento).
+      const quem = (fusao.nome || fusao.placa || '').trim();
+      if (timerSobrescrita.current) window.clearTimeout(timerSobrescrita.current);
+      setDesfazerSobrescrita({
+        rotulo: quem ? `Orçamento de ${quem} atualizado` : 'Orçamento atualizado',
+        registro: existente,
+        indice: indiceAntes,
+        tela: telaAntes,
+      });
+      timerSobrescrita.current = window.setTimeout(() => setDesfazerSobrescrita(null), 10000);
+      setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+      return;
     }
 
+    // Registro novo ("+", PDF novo, "Gerar como novo" ou Nº de outro registro).
+    // v0.252: "como novo" com Nº que já é de outro registro → a cópia vai SEM o Nº (Nº = chave única).
+    const nNovo = (novo.numeroOrcamento ?? '').trim();
+    const semNumero = comoNovo && nNovo !== '' && todos.some((r) => (r.numeroOrcamento ?? '').trim() === nNovo);
+    const novoFinal = semNumero ? { ...novo, numeroOrcamento: '' } : novo;
+    if (semNumero) setNumero('');
     setSummary(result);
     setDescCalc(null); // documento novo: desconto só depois do play
     setSelecionados(new Set(result.items.map((i) => i.id))); // começa com todos marcados
@@ -355,11 +507,12 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     setPrevia(fresca);
 
     // v0.251: o registro guarda a MESMA data do documento (novo nasce com ela; juntou num existente = atualizadoEm).
-    const salvos = adicionarAoHistorico(novo, false, result.currentTime);
-    registroAbertoRef.current = { id: salvos[0].id, criadoEm: salvos[0].criadoEm, base: { ...novo } };
+    const salvos = adicionarAoHistorico(novoFinal, comoNovo, result.currentTime);
+    registroAbertoRef.current = { id: salvos[0].id, criadoEm: salvos[0].criadoEm, base: { ...novoFinal } };
     atualizarPreviaHistorico(salvos[0].id, fresca, retratoDoResumo(result));
     // Reprocessou registro já marcado? Mostra a marca de volta.
-    setAprovacao(salvos[0].aprovacao ?? null);    
+    setAprovacao(salvos[0].aprovacao ?? null);
+    if (comoNovo) mostrarAviso(semNumero ? 'Salvo como orçamento novo — sem o Nº, que ficou com o anterior' : 'Salvo como orçamento novo');
     setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
   };
 
@@ -393,30 +546,11 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     setRevDados('');
     revNonceUsed.current = revNonce.current;
     listasSujas.current = false;
-    proximoEhNovoRef.current = false;
+    marcarProximoNovo(false);
+    fecharSobrescrita();
     setPrevia(aberta);
     // Foto do conteúdo (para a regeração só-com-chassi não mudar a data).
-    registroAbertoRef.current = {
-      id: r.id,
-      criadoEm: r.criadoEm,
-      base: {
-        descReparo: r.descReparo,
-        orcamentoRaw: r.orcamentoRaw,
-        listaAdicional: r.listaAdicional ?? '',
-        ajustesManuais: r.ajustesManuais,
-        revAprovadaInput: r.revAprovadaInput,
-        revPecasInput: r.revPecasInput,
-        desconto: r.desconto,
-        parcelas: r.parcelas,
-        placa: (r.placa ?? '').trim(),
-        telefone: (r.telefone ?? '').trim(),
-        numeroOrcamento: (r.numeroOrcamento ?? '').trim(),
-        dataDoc: (r.dataDoc ?? '').trim(),
-        nome: (r.nome ?? '').trim(),
-        chassi: (r.chassi ?? '').trim().toUpperCase(),
-        ...retratoDoResumo(result),
-      },
-    };
+    registroAbertoRef.current = { id: r.id, criadoEm: r.criadoEm, base: baseDoRegistro(r, result) };
     // O documento mostra a data/hora de quando o orçamento foi criado
     // (a do histórico), não a de agora — a prévia editada vale sobre ele.
     // v0.251: a data do documento é a da última versão do conteúdo (atualizadoEm), se houver.
@@ -659,6 +793,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     sel.delete(id);
     persistirPrevia(nova, summary, sel);
     // Desfazer reinsere na posição original como excluída (volta ao "–").
+    // v0.252: um aviso por vez no mesmo lugar — o "Desfazer" do Gerar de novo sai.
+    fecharSobrescrita();
     if (timerDesfazer.current) window.clearTimeout(timerDesfazer.current);
     setDesfazerApagar({ item: { ...item }, indice, rotulo });
     timerDesfazer.current = window.setTimeout(() => setDesfazerApagar(null), 6000);
@@ -699,6 +835,92 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     mostra('Último orçamento recuperado');
   };
 
+  // v0.252: "Desfazer" da sobrescrita — o registro volta como estava (conteúdo, data, marcações e posição) e a
+  // tela volta ao documento de antes; os campos (lista, nome…) ficam como estão, para corrigir e gerar de novo.
+  const desfazerSobrescritaAgora = () => {
+    const s = desfazerSobrescrita;
+    if (!s) return;
+    fecharSobrescrita();
+    restaurarRegistroHistorico(s.registro, s.indice);
+    setSummary(s.tela.summary);
+    setPrevia(s.tela.previa);
+    setSelecionados(s.tela.selecionados);
+    setAprovacao(s.tela.aprovacao);
+    setDescCalc(s.tela.descCalc);
+    registroAbertoRef.current = s.tela.aberto;
+    textosBaseRef.current = s.tela.textosBase;
+    mostrarAviso('Orçamento voltou como estava');
+  };
+
+  // v0.252: o anterior volta como estava e o gerado vira OUTRO orçamento (data de agora; Nº de outro registro sai).
+  const salvarSobrescritaComoNovo = () => {
+    const s = desfazerSobrescrita;
+    if (!s) return;
+    fecharSobrescrita();
+    const atual = listarHistorico().find((r) => r.id === s.registro.id);
+    restaurarRegistroHistorico(s.registro, s.indice);
+    if (!atual) return;
+    const conteudo = conteudoSemMarcacoes(atual);
+    const n = (conteudo.numeroOrcamento ?? '').trim();
+    const semNumero = n !== '' && listarHistorico().some((r) => (r.numeroOrcamento ?? '').trim() === n);
+    const final = semNumero ? { ...conteudo, numeroOrcamento: '' } : conteudo;
+    const agora = new Date().toLocaleString('pt-BR');
+    const salvos = adicionarAoHistorico(final, true, agora);
+    const base = registroAbertoRef.current?.base ?? final;
+    registroAbertoRef.current = { id: salvos[0].id, criadoEm: salvos[0].criadoEm, base: semNumero ? { ...base, numeroOrcamento: '' } : base };
+    if (semNumero) setNumero('');
+    setAprovacao(null);
+    setSummary((d) => (d ? { ...d, currentTime: agora } : d));
+    mostrarAviso(semNumero ? 'Salvo como orçamento novo — sem o Nº, que ficou com o anterior' : 'Salvo como orçamento novo — o anterior voltou como estava');
+  };
+
+  // v0.252: copia o que está no PNG (itens que valem + revisão aprovada) para a lista do CLAUDE.
+  const trazerMudancasDoPng = () => {
+    if (!previa) return;
+    const base = registroAbertoRef.current?.base.listaAdicional;
+    if (base !== undefined && listaAdicional.trim() !== '' && listaAdicional.trim() !== base.trim()
+      && !window.confirm('A lista tem mudanças que ainda não foram geradas. Trocar a lista pelo que está no PNG?')) return;
+    setListaAdicional(itensParaLista(previa.itens.filter((i) => !i.excluido && !ehLinhaVazia(i))));
+    setRevAprovadaInput(formatCurrency(previa.revisaoAprovada || 0));
+    listasSujas.current = true;
+    mostrarAviso('Lista atualizada com o que está no PNG');
+  };
+
+  // v0.252: item frequente do histórico → acrescenta no fim da lista.
+  const adicionarItemFrequente = (i: ItemFrequente) => {
+    const linha = `${i.descricao}\tR$ ${formatCurrency(i.valor)}`;
+    setListaAdicional((t) => (t.trim() ? `${t.replace(/\s+$/, '')}\n${linha}` : linha));
+    listasSujas.current = true;
+  };
+
+  /** "+" do CLAUDE (Alt+N). */
+  const novoOrcamento = () => {
+    fecharSobrescrita();
+    // v0.249: começa um orçamento NOVO — limpa tudo do cliente/orçamento
+    // anterior: lista, revisão (aprovada + peças), ajuste, nome, WhatsApp,
+    // placa, chassi, Nº e data (Nº/chassi/placa/nome que sobravam faziam o
+    // novo orçamento SOBRESCREVER o anterior no histórico, que junta por Nº).
+    // Também zera a extração pendente do PDF (senão o Gerar com a lista vazia
+    // refazia o orçamento antigo). Desconto e parcelas ficam (ajuste do usuário).
+    setListaAdicional('');
+    setRevAprovadaInput('');
+    setRevPecasInput('');
+    setAjustesManuais('');
+    setNome('');
+    setTelefone('');
+    setPlaca('');
+    setChassi('');
+    setNumero('');
+    setDataDoc('');
+    setRevDesc('');
+    setRevDados('');
+    revNonceUsed.current = revNonce.current;
+    listasSujas.current = false;
+    // O próximo Gerar cria registro NOVO (não atualiza o anterior, que segue
+    // em tela com o voto V/X apontando para ele).
+    marcarProximoNovo(true);
+  };
+
   const novoOrcamentoManual = () => {
     // Tudo já está salvo (histórico + último + rascunho): abre direto. Só
     // avisa quando havia documento com conteúdo em tela; vazio não avisa.
@@ -707,7 +929,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       setAvisoRapido('Orçamento anterior salvo no histórico');
       timerAviso.current = window.setTimeout(() => setAvisoRapido(null), 3500);
     }
-    proximoEhNovoRef.current = false;
+    marcarProximoNovo(false);
+    fecharSobrescrita();
     const fresca = previaComOriginal(criarPreviaManual());
     const agora = new Date().toLocaleString('pt-BR');
     const doc: QuoteSummary = {
@@ -800,6 +1023,40 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
     persistirPrevia(nova, sincronizado, sel);
   };
 
+  // v0.252: atalhos da aba (ligados só com a aba na tela e sem cadeado; com janela por cima, quietos).
+  const atalhoRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    atalhoRef.current = (e: KeyboardEvent) => {
+      if (e.repeat || e.defaultPrevented) return;
+      if (soAlt(e) && e.code === 'KeyH') {
+        e.preventDefault();
+        if (historicoAberto) onFecharHistorico();
+        else onAbrirHistorico();
+        return;
+      }
+      if (historicoAberto || janelaAberta()) return;
+      const alvo = e.target as HTMLElement | null;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === 'Enter') {
+        // Editando uma célula do PNG: o Enter é dela.
+        if (alvo && typeof alvo.closest === 'function' && alvo.closest('#printable-quote')) return;
+        e.preventDefault();
+        gerarDasListas(e.shiftKey ? { comoNovo: true } : {});
+      } else if (soAlt(e) && e.code === 'KeyN') {
+        e.preventDefault();
+        novoOrcamento();
+      } else if (soAlt(e) && e.code === 'KeyV') {
+        e.preventDefault();
+        voltarAoUltimo();
+      }
+    };
+  });
+  useEffect(() => {
+    if (!ativa) return;
+    const aoTeclar = (e: KeyboardEvent) => atalhoRef.current(e);
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, [ativa]);
+
   const visivel = summary ? recalcularComSelecao(summary, selecionados) : null;
   // Desconto calculado no play, mas peças/serviços ou o percentual mudaram depois.
   const descDesatualizado =
@@ -810,6 +1067,16 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       descCalc.totalServicosGeral !== visivel.totalServicosGeral);
   // Resumo vivo do campo (conta, soma, inválidas) — parse puro, barato.
   const resumoA = parseListaItens(listaAdicional);
+  // v0.252: o PNG tem edições feitas direto nele que a lista não tem? (some quando a lista já reflete o PNG)
+  const pngTemMudancas =
+    summary !== null &&
+    previa !== null &&
+    previa.original !== null &&
+    !previasIguais(previa, previa.original) &&
+    !previasIguais(previa, {
+      itens: resumoA.itens.map((it, i) => ({ id: i + 1, descricao: it.descricao, valor: it.valor, excluido: false })),
+      revisaoAprovada: parseBrazilianNumber(revAprovadaInput),
+    });
 
   // Cabeçalho extraído do PDF/print: nº e data preenchem os próprios campos;
   // PLACA, NOME, CHASSI e TELEFONE são escritos/sobrescritos (só quando veio conteúdo).
@@ -841,33 +1108,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      // v0.249: começa um orçamento NOVO — limpa tudo do cliente/orçamento
-                      // anterior: lista, revisão (aprovada + peças), ajuste, nome, WhatsApp,
-                      // placa, chassi, Nº e data (Nº/chassi/placa/nome que sobravam faziam o
-                      // novo orçamento SOBRESCREVER o anterior no histórico, que junta por Nº).
-                      // Também zera a extração pendente do PDF (senão o Gerar com a lista vazia
-                      // refazia o orçamento antigo). Desconto e parcelas ficam (ajuste do usuário).
-                      setListaAdicional('');
-                      setRevAprovadaInput('');
-                      setRevPecasInput('');
-                      setAjustesManuais('');
-                      setNome('');
-                      setTelefone('');
-                      setPlaca('');
-                      setChassi('');
-                      setNumero('');
-                      setDataDoc('');
-                      setRevDesc('');
-                      setRevDados('');
-                      revNonceUsed.current = revNonce.current;
-                      listasSujas.current = false;
-                      // O próximo Gerar cria registro NOVO (não atualiza o anterior, que segue
-                      // em tela com o voto V/X apontando para ele).
-                      proximoEhNovoRef.current = true;
-                    }}
+                    onClick={novoOrcamento}
                     aria-label="Limpar tudo para novo orçamento"
-                    title="Novo orçamento: limpa lista, revisão, nome, WhatsApp, placa, chassi, Nº e data (desconto e parcelas ficam)"
+                    title="Novo orçamento: limpa lista, revisão, nome, WhatsApp, placa, chassi, Nº e data (desconto e parcelas ficam) — Alt+N"
                     className="flex items-center justify-center p-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shadow-2xl cursor-pointer active:scale-95"
                   >
                     <Plus size={18} />
@@ -887,7 +1130,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     type="button"
                     onClick={voltarAoUltimo}
                     aria-label="Voltar ao último orçamento"
-                    title="Voltar ao último orçamento (traz de volta os dados e o documento do último gerado)"
+                    title="Voltar ao último orçamento (traz de volta os dados e o documento do último gerado) — Alt+V"
                     className="flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
                   >
                     <Undo2 size={18} />
@@ -992,12 +1235,25 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     wrap="off"
                   />
                   <ResumoLista res={resumoA} texto={listaAdicional} />
+                  {pngTemMudancas && (
+                    <div data-png-editado className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2">
+                      <span className="text-sm font-bold text-amber-300">O PNG tem mudanças que a lista não tem.</span>
+                      <button
+                        type="button"
+                        onClick={trazerMudancasDoPng}
+                        className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-black hover:bg-amber-400 cursor-pointer active:scale-95"
+                      >
+                        Trazer as mudanças do PNG para a lista
+                      </button>
+                    </div>
+                  )}
+                  <ItensFrequentes onAdicionar={adicionarItemFrequente} />
                 </div>
                 <button
-                  onClick={gerarDasListas}
+                  onClick={() => gerarDasListas()}
                   type="button"
                   aria-label="Gerar orçamento"
-                  title="Gerar orçamento da lista"
+                  title="Gerar orçamento da lista — Ctrl+Enter (Ctrl+Shift+Enter = salvar como orçamento novo)"
                   className={`w-full ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 text-white font-black rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
                 >
                   GERAR ORÇAMENTO
@@ -1147,7 +1403,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                 revNonce.current += 1;
                 listasSujas.current = false;
                 // PDF/print novo = outro orçamento: o próximo Gerar cria registro novo.
-                proximoEhNovoRef.current = true;
+                marcarProximoNovo(true);
               }}
               onUsarLista={(lista) => {
                 if (lista.trim()) setListaAdicional(lista);
@@ -1211,6 +1467,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
                     aprovacao={aprovacao}
                     onMarcarAprovacao={votarAprovacao}
                     telefone={telefone}
+                    atalhos={ativa && !historicoAberto}
                   />
                 </div>
               )}
@@ -1253,6 +1510,17 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ historicoAberto, onFechar
       />
 
       {/* Toasts fora do `ui-compacta` (zoom não encolhe o fixo). */}
+      {desfazerSobrescrita && (
+        <div className="fixed left-1/2 bottom-6 -translate-x-1/2 z-[200] flex items-center gap-4 bg-slate-900 border border-slate-700 rounded-2xl px-5 py-3 shadow-2xl max-w-[92vw]">
+          <span className="text-sm font-bold text-slate-200 truncate">{desfazerSobrescrita.rotulo}</span>
+          <button type="button" onClick={desfazerSobrescritaAgora} className="shrink-0 text-sm font-black uppercase tracking-widest text-blue-400 hover:text-blue-300 cursor-pointer">
+            Desfazer
+          </button>
+          <button type="button" onClick={salvarSobrescritaComoNovo} className="shrink-0 text-sm font-black uppercase tracking-widest text-emerald-400 hover:text-emerald-300 cursor-pointer">
+            Salvar como novo
+          </button>
+        </div>
+      )}
       {desfazerApagar && (
         <div className="fixed left-1/2 bottom-6 -translate-x-1/2 z-[200] flex items-center gap-4 bg-slate-900 border border-slate-700 rounded-2xl px-5 py-3 shadow-2xl max-w-[92vw]">
           <span className="text-sm font-bold text-slate-200 truncate">

@@ -99,8 +99,12 @@ arquivo** e a skill deve ser corrigida na hora):
   fica. Mudou lista/valores/ajuste/desconto/parcelas = **versão nova**: data de AGORA no documento (`atualizadoEm`; a validade
   de 10 dias conta dela), o registro sobe ao topo e aprovação V/P/X e itens não realizados são limpos; só identificação
   (nome/telefone…) mantém a data. Exceção: Nº já usado por OUTRO registro → junta nele (Nº = chave única) com a data do PNG.
+  v0.252: depois de sobrescrever, **10 s de "Desfazer"** (registro e tela voltam) **ou "Salvar como novo"**; PNG editado
+  (≠ 1ª versão e ≠ o que a lista vai gerar) pergunta antes; reabrir o app religa o registro do último documento (não duplica).
 - **Registro novo só** com o botão **"+"** (limpa tudo, menos desconto e parcelas) ou **PDF/print novo** anexado
-  (`proximoEhNovoRef`). "Novo orçamento manual" cria registro vazio que o 1º Gerar preenche no lugar.
+  (`proximoEhNovoRef`), ou **Ctrl+Shift+Enter / "Salvar como novo"** (Nº de outro registro sai da cópia). O "+" pendente
+  sobrevive a fechar o app (`novoPendente` no `orcamento_ultimo_v1`). "Novo orçamento manual" cria registro vazio que o 1º
+  Gerar preenche no lugar.
 - **"Voltar ao último"** reabre o topo do histórico; V/P/X marcam o registro que está na tela.
 - **Histórico:** 500 registros (o do Tire Flyer também; `limiteHistorico.ts`); lembrete/aprovação/cor só saem acima de 800;
   corte e memória cheia avisam na tela (`AvisosArmazenamento`).
@@ -121,7 +125,7 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 596 testes em 54 arquivos, todos verdes, 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.251.0; o único vermelho era um teste antigo que afirmava o bug "1,799.75" → 1,80, ajustado e rodado de novo.
+- **Testes:** 619 testes em 57 arquivos: 618 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.252.0 (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -146,6 +150,11 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
 - **Data do documento:** regerar mantinha a data de criação e o PNG saía com a validade vencida → `atualizadoEm` (v0.251).
 - **Typecheck:** `npm run typecheck | tail` escondeu erros — ver o código de saída; teste com `node:fs` pede `// @ts-ignore`
   e `declare const process` (o tsconfig do app não tem os tipos do Node) (v0.251).
+- **Último documento ao reabrir:** `lerUltimoOrcamento` gravava a prévia e nunca a lia (v0.208→v0.251) e o vínculo com o
+  registro se perdia → Gerar depois de reabrir duplicava. Campo novo no `orcamento_ultimo_v1` = ler de volta em
+  `lerUltimoOrcamento` + teste de ida e volta (v0.252).
+- **Atalhos:** `e.code` (vale no teclado ABNT), Alt só com `soAlt` (o AltGr chega como Ctrl+Alt), quietos com janela aberta
+  (`janelaAberta`), handler numa ref; no jsdom `window.confirm` não existe e conta como Cancelar → `vi.spyOn` (v0.252).
 - Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código; data sai mm/dd (en-US).
 
 ## 3. Verificação local (obrigatória — ver [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md))
@@ -200,11 +209,12 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-09.
-- **Versão:** v0.251.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.251.0 — conferir com `gh release list`).
-- **Testes:** 596 testes em 54 arquivos, todos verdes, 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.251.0; o único vermelho era um teste antigo que afirmava o bug "1,799.75" → 1,80, ajustado e rodado de novo.
-- **Publicado:** v0.251.0 (09/12/2026). Cópia da v0.250.0 em `/root/backups/Orcamento-v0.250.0.html`.
+- **Versão:** v0.252.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.252.0 — conferir com `gh release list`).
+- **Testes:** 619 testes em 57 arquivos: 618 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.252.0 (verde na 1ª rodada).
+- **Publicado:** v0.252.0 (09/12/2026). Cópia da v0.251.0 em `/root/backups/Orcamento-v0.251.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
-- **Não conferido:** nada pendente (selo conferido no arquivo servido após a Release).
+- **Não conferido:** "Copiar imagem" (Alt+C) colando no WhatsApp Web — o Chrome headless não testa a área de transferência;
+  confirmar com o usuário no Chrome dele.
 
 ## 8. O projeto — referência
 ### 8.1 O que é
@@ -237,9 +247,16 @@ Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx` — centro
 | Esquerda, 124px | **MENU DADOS** (`MenuDados.tsx`, fixo no topo ao rolar) | Só existe nesta aba |
 | Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; botão **Voltar ao último orçamento** (`Undo2`, v0.245: reabre o mais recente do histórico) entre Histórico e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
 | Centro, RESUMO LÍQUIDO | 1º item **Peças na Revisão** com **Desconto em Peças (%)** estreito à direita; 4 cartões numa linha (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO — `sm:grid-cols-4`) | Peças recalcula na hora (`trocarPecasDaRevisao`). **DESC. e VALOR LÍQUIDO só aparecem depois do play "Calcular desconto"** (traço "—" antes; esmaecidos + "Desatualizado — recalcular" quando peças/itens/revisão/% mudam — `descCalc`/`calcularDesconto`); o play grava o % no registro da tela (`atualizarDescontoHistorico`); fórmula de sempre (`recalcularComSelecao`). O campo de desconto só existe com documento na tela |
-| Direita, 404px | Fileira de 8 botões (imprimir, imagem, **copiar como texto**, WhatsApp, V/P/X, voltar à original; gap 12px) → faixa colorida do estado V/P/X (só na tela) → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
+| Direita, 404px | Fileira de 9 botões (imprimir, baixar imagem, **copiar imagem**, copiar como texto, WhatsApp, V/P/X, voltar à original; 52px com gap 8px = 532 de 539px CSS, v0.252) → faixa colorida do estado V/P/X (só na tela) → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
 
 O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
+
+**Sob a lista do CLAUDE (v0.252):** aviso âmbar "O PNG tem mudanças que a lista não tem" com **Trazer as mudanças do PNG para
+a lista** (só quando o PNG foi editado e a lista ainda não reflete) e **Itens frequentes** (`<details>`, do histórico).
+**Atalhos (v0.252; só com a aba na tela, sem cadeado e sem janela por cima):** Ctrl+Enter gerar · Ctrl+Shift+Enter salvar como
+novo · Alt+N "+" · Alt+V voltar ao último · Alt+H histórico · Esc fecha o histórico · Ctrl+S baixar · Alt+C copiar imagem ·
+Alt+T copiar texto · Alt+W WhatsApp (`OrcamentosApp`, `QuoteTable`, `HistoricoBase`; `src/utils/atalhos.ts`). Os títulos dos
+botões mostram o atalho.
 
 
 ### 8.2 Glossário
@@ -275,7 +292,8 @@ src/
   utils/                         LÓGICA PURA + localStorage:
                                  quoteLogic (parse/soma/desconto) · historico · limiteHistorico · relatorio · backup ·
                                  exportImage (PNG) · tema · versao · telefone · lembretes ·
-                                 rascunho · ultimoOrcamento · colapsados · rotulos · bloqueio · busca
+                                 rascunho · ultimoOrcamento · colapsados · rotulos · bloqueio · busca ·
+                                 atalhos (teclado) · frequentes (itens do histórico)
   sistema/                       PDF (pdf.js) + OCR (tesseract, idioma por.traineddata.gz embutido)
                                  + extracao.ts (puro: layouts Toyota e complementar)
   tire/                          Tire Flyer (Flyer.tsx = dispatcher de layout; assets/ = logos/fotos)

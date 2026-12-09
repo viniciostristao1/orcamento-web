@@ -562,6 +562,23 @@ export const ehLinhaVazia = (item: Pick<ItemPrevia, 'descricao' | 'valor'>): boo
  * (não excluída) com conteúdo — nesse caso o PNG saía em branco, então a
  * exportação avisa em vez de gerar a imagem.
  */
+/**
+ * v0.252: "assinatura" do que o documento mostra — linhas que valem (sem excluídas e sem vazias), com a
+ * descrição normalizada (maiúsculas, espaços) e o valor em centavos, mais a revisão aprovada. Duas prévias com
+ * a mesma assinatura geram o mesmo PNG (fora a marcação de itens).
+ */
+const assinaturaPrevia = (p: PreviaOrcamentoSemOriginal): string =>
+  JSON.stringify([
+    Math.round((p.revisaoAprovada || 0) * 100),
+    p.itens
+      .filter((i) => !i.excluido && !ehLinhaVazia(i))
+      .map((i) => [i.descricao.replace(/\s+/g, ' ').trim().toUpperCase(), Math.round((i.valor || 0) * 100)]),
+  ]);
+
+/** v0.252: o PNG das duas prévias é o mesmo? (usado para saber se o PNG tem edições que a lista não tem). */
+export const previasIguais = (a: PreviaOrcamentoSemOriginal, b: PreviaOrcamentoSemOriginal): boolean =>
+  assinaturaPrevia(a) === assinaturaPrevia(b);
+
 export const previaVazia = (previa: PreviaOrcamentoSemOriginal): boolean =>
   previa.revisaoAprovada === 0 &&
   previa.itens.filter((i) => !i.excluido).every(ehLinhaVazia);

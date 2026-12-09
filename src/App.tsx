@@ -246,6 +246,7 @@ const AppInterno: React.FC = () => {
       <main className="mx-auto px-[30px] pt-3 max-w-[1400px]">
         <div className={aba === 'orcamentos' ? '' : 'hidden'}>
           <OrcamentosApp
+            ativa={aba === 'orcamentos' && !bloqueado}
             historicoAberto={historicoAberto}
             onFecharHistorico={() => setHistoricoAberto(false)}
             onAbrirHistorico={() => setHistoricoAberto(true)}

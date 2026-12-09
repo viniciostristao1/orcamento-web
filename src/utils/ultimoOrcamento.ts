@@ -7,6 +7,8 @@ export interface UltimoOrcamento {
   previa?: PreviaOrcamento;
   /** Id do registro do histórico deste documento (v0.231: o voto marca ele). */
   registroId?: string;
+  /** v0.252: o "+" foi apertado e o próximo Gerar cria registro NOVO (sobrevive a fechar o app). */
+  novoPendente?: boolean;
 }
 
 export const ULTIMO_KEY = 'orcamento_ultimo_v1';
@@ -25,7 +27,11 @@ export const lerUltimoOrcamento = (): UltimoOrcamento | null => {
     return {
       summary: d.summary,
       selecionados: Array.isArray(d.selecionados) ? d.selecionados : d.summary.items.map((i: { id: number }) => i.id),
+      // v0.252: a prévia salva volta também (antes era gravada e nunca lida: ao reabrir, linhas excluídas sumiam
+      // e o "Voltar à versão original" apontava para a versão editada).
+      ...(d.previa && Array.isArray(d.previa.itens) ? { previa: d.previa as PreviaOrcamento } : {}),
       ...(typeof d.registroId === 'string' ? { registroId: d.registroId } : {}),
+      ...(d.novoPendente === true ? { novoPendente: true } : {}),
     };
   } catch {
     return null;

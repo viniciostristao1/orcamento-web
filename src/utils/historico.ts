@@ -149,6 +149,13 @@ const fundirRegistro = (
   criadoEm: existente.criadoEm,
 });
 
+/** Id novo = a hora em ms; v0.252: se já existir (2 registros no mesmo ms, ex.: "Salvar como novo"), soma 1. */
+const idNovo = (lista: OrcamentoSalvo[]): string => {
+  let n = Date.now();
+  while (lista.some((r) => r.id === String(n))) n += 1;
+  return String(n);
+};
+
 /**
  * Salva um orçamento. Com Nº preenchido, ele é a chave única: editar um item
  * manual ou regerar substitui o registro de mesmo Nº (vai para o topo, sem
@@ -193,7 +200,7 @@ export function adicionarAoHistorico(
   if (forcarNovo) {
     const rec: OrcamentoSalvo = {
       ...novo,
-      id: String(Date.now()),
+      id: idNovo(lista),
       criadoEm,
     };
     const out = [rec, ...lista];
@@ -218,12 +225,36 @@ export function adicionarAoHistorico(
   }
   const rec: OrcamentoSalvo = {
     ...novo,
-    id: String(Date.now()),
+    id: idNovo(lista),
     criadoEm,
   };
   const out = [rec, ...lista];
   gravar(out);
   return out;
+}
+
+/**
+ * v0.252: "Desfazer" da sobrescrita — devolve o registro como estava (conteúdo, data, marcações) e na
+ * posição em que estava na lista.
+ */
+export function restaurarRegistroHistorico(reg: OrcamentoSalvo, indice: number): OrcamentoSalvo[] {
+  const lista = listarHistorico().filter((r) => r.id !== reg.id);
+  const pos = Math.max(0, Math.min(indice, lista.length));
+  const out = [...lista.slice(0, pos), reg, ...lista.slice(pos)];
+  gravar(out);
+  return out;
+}
+
+/**
+ * v0.252: "Salvar como novo" — o conteúdo de um registro (listas, valores, contato, prévia, totais) SEM as
+ * marcações dele (cor, chamado, lembrete, observação, aprovação, itens não realizados, data da versão).
+ */
+export function conteudoSemMarcacoes(r: OrcamentoSalvo): Omit<OrcamentoSalvo, 'id' | 'criadoEm'> {
+  const c: Partial<OrcamentoSalvo> = { ...r };
+  for (const k of ['id', 'criadoEm', 'cor', 'chamado', 'lembreteEm', 'observacao', 'aprovacao', 'naoRealizados', 'atualizadoEm'] as const) {
+    delete c[k];
+  }
+  return c as Omit<OrcamentoSalvo, 'id' | 'criadoEm'>;
 }
 
 export function removerDoHistorico(id: string): OrcamentoSalvo[] {

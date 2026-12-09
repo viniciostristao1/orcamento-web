@@ -11,7 +11,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 **Regra de lição aplicada:** ao escrever a entrada (não só ao arquivar), a armadilha vira 1 linha curta no `AGENTS.md` §2.
 
 **Histórico (só consulta, enxugado em 2026-12-02 e 2026-12-09):**
-[`v0.239–v0.241`](docs/aprendizados/v0.239-v0.241.md) · [`v0.236–v0.238`](docs/aprendizados/v0.236-v0.238.md) · [`v0.200–v0.235`](docs/aprendizados/v0.200-v0.235.md) · [`v0.100–v0.199`](docs/aprendizados/v0.100-v0.199.md) · [`v0.0–v0.99`](docs/aprendizados/v0.000-v0.099.md)
+[`v0.242–v0.244`](docs/aprendizados/v0.242-v0.244.md) · [`v0.239–v0.241`](docs/aprendizados/v0.239-v0.241.md) · [`v0.236–v0.238`](docs/aprendizados/v0.236-v0.238.md) · [`v0.200–v0.235`](docs/aprendizados/v0.200-v0.235.md) · [`v0.100–v0.199`](docs/aprendizados/v0.100-v0.199.md) · [`v0.0–v0.99`](docs/aprendizados/v0.000-v0.099.md)
 
 **Entradas antigas que ainda valem a pena (arquivadas):**
 - [v0.226.0](docs/aprendizados/v0.200-v0.235.md#v22600) — PNG: resumo financeiro anti-sobreposição (nowrap + leading + fonts.ready)
@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.252.0](#v25200) — 2026-12-09 — Atalhos, Copiar imagem, Desfazer do Gerar de novo, PNG editado → lista, lembrete em 1 clique, itens frequentes (v0.252.0)
 - [v0.251.0](#v25100) — 2026-12-09 — "1.600" = mil e seiscentos, total/desconto na lista, data nova ao regerar, histórico de 500 com proteção (v0.251.0)
 - [v0.250.0](#v25000) — 2026-12-06 — Gerar de novo sobrescreve em QUALQUER ajuste (inclusive trocar nome/telefone) (v0.250.0)
 - [v0.249.0](#v24900) — 2026-12-06 — Botão + limpa tudo (orçamento novo); Gerar de novo atualiza o orçamento aberto no lugar (v0.249.0)
@@ -35,8 +36,46 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 - [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
 - [v0.243.0](#v24300) — 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
-- [v0.242.0](#v24200) — 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25200"></a>
+## 2026-12-09 — Atalhos, Copiar imagem, Desfazer do Gerar de novo, PNG editado → lista, lembrete em 1 clique, itens frequentes (v0.252.0)
+
+**Causa:** funções sugeridas na revisão e aprovadas pelo usuário ("pode fazer todas as recomendações"): atalhos de teclado;
+copiar o PNG para colar no WhatsApp Web; rede de segurança no Gerar de novo (que sobrescreve desde a v0.250); edição feita
+direto no PNG que se perdia ao regerar; lembrete sem digitar data; itens que se repetem. Na revisão do código apareceram 2
+falhas antigas: (a) `lerUltimoOrcamento` gravava a prévia e **nunca a lia** (desde a v0.208) — ao reabrir o app, linha
+excluída sumia e o "Voltar à versão original" apontava para a versão editada; (b) ao reabrir, o vínculo com o registro do
+documento se perdia — o próximo Gerar **duplicava** em vez de sobrescrever, e o "+" apertado antes de fechar era esquecido.
+**Feito:** (1) Atalhos — `OrcamentosApp` ganha a prop `ativa` (aba Orçamentos e sem cadeado): Ctrl+Enter gera,
+Ctrl+Shift+Enter salva como novo, Alt+N = "+" (virou a função `novoOrcamento`), Alt+V volta ao último, Alt+H abre/fecha o
+histórico; no documento (`QuoteTable`, prop `atalhos`): Ctrl+S baixa, Alt+C copia a imagem, Alt+T copia o texto, Alt+W
+WhatsApp; Esc fecha os históricos (`HistoricoBase`: num campo, o 1º Esc só sai dele; com outra janela por cima, não fecha).
+`src/utils/atalhos.ts`: `janelaAberta` (qualquer `.fixed.inset-0` fora de aba escondida = atalhos quietos) e `soAlt` (AltGr =
+Ctrl+Alt fica de fora); `e.code`, sem `e.repeat`; o handler mora numa ref atualizada a cada render (ouvinte ligado 1 vez).
+(2) Copiar imagem — 9º botão (`Images`, teal): `navigator.clipboard.write([new ClipboardItem({'image/png': promessa})])`
+com a PROMESSA do `exportarPng` (o navegador mantém a permissão do clique enquanto a imagem é gerada) + `dataUrlParaBlob`;
+sem `ClipboardItem` → alerta "use Baixar imagem". Fileira `p-4 gap-3` → `p-[14px] gap-2`. (3) Gerar de novo que sobrescreve
+mostra 10 s "Orçamento de X atualizado · Desfazer · Salvar como novo": Desfazer = `restaurarRegistroHistorico(reg, índice)` +
+tela de antes (documento, prévia, marcação, voto, desconto calculado, vínculo e textos), campos ficam como estão; Salvar como
+novo = o anterior volta e o estado atual do registro (`conteudoSemMarcacoes`) vira outro, com a data de agora; Nº de outro
+registro sai da cópia (Nº = chave única). Ctrl+Shift+Enter faz o mesmo direto (`forcarNovo`). (4) PNG editado —
+`previasIguais` (itens que valem, descrição normalizada, centavos + revisão): aviso âmbar sob a lista com "Trazer as mudanças
+do PNG para a lista" (`itensParaLista` + revisão no campo; confirma se a lista tem mudança não gerada); Gerar que sobrescreveria
+pergunta antes, só se o PNG difere da 1ª versão E do que a lista vai gerar. (5) Lembrete em 1 clique no `EditorLembrete`
+(compartilhado: vale nos 3 históricos) — `lembreteRapido(dias)`. (6) Itens frequentes — `src/utils/frequentes.ts` (itens em
+2+ orçamentos, preço do mais recente, calcula ao abrir o `<details>`); o clique acrescenta `DESC ⇥ R$ VALOR` no fim.
+(7) Falhas antigas: `lerUltimoOrcamento` devolve `previa` e `novoPendente`; ao montar, o registro do último documento é
+religado (`baseDoRegistro`); `idNovo` evita 2 registros com o mesmo id no mesmo milissegundo.
+**Medidas (Chrome headless, 1280 com barra, 1366 e 1920):** 9 botões de 52 px numa linha só, 532 px usados de 539 (antes:
+8 de 56 px, os mesmos 532); sem rolagem horizontal.
+**Validação:** suíte inteira verde (número no §7 do AGENTS). Novos: `novidades_v252_logica` (9), `novidades_v252` (12, tela:
+atalhos, AltGr, Esc, Desfazer, Salvar como novo, PNG editado, reabrir sem duplicar, "+" pendente, lembrete, frequentes) e
+`copiar_imagem` (2, com `exportarPng` e área de transferência simulados).
+**Gotchas:** a leitura da lista põe a descrição em MAIÚSCULAS (frequentes e "Trazer" saem assim); no jsdom `window.confirm`
+não existe e conta como Cancelar — teste que regera com o PNG editado precisa do `vi.spyOn(window, 'confirm')`; dois avisos no
+mesmo lugar (`bottom-6`): apagar linha fecha o Desfazer do Gerar. A cópia de imagem não é testável no headless (só no Chrome
+do usuário).
 
 <a id="v25100"></a>
 ## 2026-12-09 — Dinheiro com ponto de milhar, total/desconto na lista, data nova ao regerar, histórico de 500 (v0.251.0)
@@ -176,20 +215,3 @@ compensa; `4rem` = o respiro `sm:p-8` do overlay.
 **Gotchas:** o registro de teste semeado por `scripts/capturar.mjs` (`o1`) é incompleto e derruba o Histórico — limpar
 `orcamentos_historico_v1` antes de abrir o modal numa captura. Regerar na tela um registro cujo nome foi editado no histórico
 não duplica (a comparação `soChassi` ignora a diferença que vem do histórico).
-
-<a id="v24200"></a>
-## 2026-12-03 — Coluna do centro a 90% e campo Nome do cliente no CLAUDE (v0.242.0)
-
-**Causa:** pedido do usuário: (1) coluna do centro (CLAUDE / RESUMO LÍQUIDO / SISTEMA) a 90% do tamanho; (2) campo
-**Nome do cliente** antes do WhatsApp, porque todo orçamento feito pelo CLAUDE aparecia como "(sem nome)" no histórico.
-**Feito:** (1) classe nova `.ui-compacta-centro { zoom: .675 }` (= .75 × .9) só na coluna do centro de `OrcamentosApp.tsx`;
-MENU DADOS e coluna da direita seguem em `.ui-compacta` (.75). (2) O estado `nome` já existia (era do card SISTEMA e já ia
-para o registro/histórico); só faltava o campo no CLAUDE — mesmo estado, então os dois cards mostram o mesmo nome.
-Fileira do CLAUDE agora `minmax(150px,1.3fr) | minmax(212px,1.3fr) | minmax(164px,1fr) | 88px` (abaixo de `md`, o Nome ocupa as 2 colunas).
-Nome vira maiúsculo, `maxLength` 60, não sai no PNG.
-**Medidas (1280 com barra):** grade `124 | 596 | 404`; campos Nome 260, WhatsApp 260, Revisão 200, Parcelas 88 (CSS px);
-sem rolagem horizontal. Nome longo ("MARIA APARECIDA DA SILVA" pede 327) rola dentro do campo; o valor é gravado inteiro.
-**Validação:** `tests/nome_cliente_claude.test.tsx` (nome antes do WhatsApp, vai ao histórico em maiúsculas, some o
-"(sem nome)"); `voto_registro.test.tsx` atualizado para a fileira de 4 campos.
-**Gotcha:** quem medir a coluna do centro usa zoom **0,675** (`getBoundingClientRect()/0.675`), não 0,75. Orçamentos antigos
-gerados sem nome continuam "(sem nome)" (não há de onde tirar o nome).

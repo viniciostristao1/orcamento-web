@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Search, Trash2, X } from 'lucide-react';
 import { FiltroCorCliente } from './CorCliente';
 import type { FiltroCor } from '../utils/corCliente';
@@ -10,6 +10,7 @@ import type { FiltroCor } from '../utils/corCliente';
  * classes daqui são idênticos nos dois (é o que os testes de tela cobrem).
  * Altura (v0.243): `max-h-[calc((100vh-4rem)/0.75)]` — dentro do zoom .75, o antigo 93vh virava ≈70% da tela;
  * assim a janela chega a (tela − 2rem de cada lado).
+ * v0.252: Esc fecha a janela (com o foco num campo, o 1º Esc só sai do campo; com outra janela por cima, o Esc é dela).
  */
 interface HistoricoBaseProps {
   titulo: string;
@@ -66,7 +67,29 @@ const HistoricoBase: React.FC<HistoricoBaseProps> = ({
   vazioLista,
   vazioFiltro,
   children,
-}) => (
+}) => {
+  // A função mais nova fica na ref: o ouvinte é ligado uma vez só.
+  const fecharRef = useRef(onFechar);
+  useEffect(() => {
+    fecharRef.current = onFechar;
+  });
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      // Outra janela por cima (itens, relatório, cadeado): o Esc não fecha o histórico por baixo.
+      const camadas = [...document.querySelectorAll('.fixed.inset-0')].filter((el) => !el.closest('.hidden'));
+      if (camadas.length > 1) return;
+      const alvo = e.target as HTMLElement | null;
+      if (alvo && typeof alvo.matches === 'function' && alvo.matches('input, textarea, select')) {
+        alvo.blur();
+        return;
+      }
+      fecharRef.current();
+    };
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, []);
+  return (
   <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 print:hidden">
     <div data-neon-box className="w-full max-w-6xl max-h-[calc((100vh-4rem)/0.75)] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden ui-compacta">
       {/* Cabeçalho */}
@@ -168,6 +191,7 @@ const HistoricoBase: React.FC<HistoricoBaseProps> = ({
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default HistoricoBase;

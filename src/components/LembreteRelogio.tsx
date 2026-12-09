@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { Check, Clock, Eraser, X } from 'lucide-react';
-import { formatarLembrete, paraInputDatetime } from '../utils/lembretes';
+import { formatarLembrete, lembreteRapido, paraInputDatetime } from '../utils/lembretes';
+
+/** v0.252: lembrete em 1 clique (salva na hora, 9h do dia escolhido). */
+const RAPIDOS: { dias: number; rotulo: string; titulo: string }[] = [
+  { dias: 1, rotulo: 'Amanhã 9h', titulo: 'Lembrete amanhã às 9h' },
+  { dias: 3, rotulo: '+3 dias', titulo: 'Lembrete daqui a 3 dias, às 9h' },
+  { dias: 7, rotulo: '+7 dias', titulo: 'Lembrete daqui a 7 dias, às 9h' },
+];
 
 /**
  * Botão relógio de cada cartão do histórico: agenda um lembrete com data e
@@ -63,6 +70,17 @@ export const EditorLembrete: React.FC<{
         maxLength={120}
         className="flex-1 min-w-[140px] campo-tema border border-slate-800 rounded-lg px-3 py-2.5 text-lg font-bold text-slate-200 focus:border-amber-500 outline-none"
       />
+      {RAPIDOS.map((r) => (
+        <button
+          key={r.dias}
+          type="button"
+          onClick={() => onConfirmar(lembreteRapido(r.dias), obs)}
+          title={r.titulo}
+          className="shrink-0 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-amber-300 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer active:scale-95"
+        >
+          {r.rotulo}
+        </button>
+      ))}
       <button
         type="button"
         onClick={() => valor && onConfirmar(valor, obs)}

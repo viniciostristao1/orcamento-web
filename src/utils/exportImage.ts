@@ -157,3 +157,13 @@ export const exportarPng = async (node: HTMLElement, opcoes: OpcoesPng = {}): Pr
 
   return canvas.toDataURL();
 };
+
+/** v0.252: PNG em data URL → Blob (para copiar a imagem na área de transferência, sem `fetch`). */
+export const dataUrlParaBlob = (dataUrl: string): Blob => {
+  const [cabecalho, dados = ''] = dataUrl.split(',');
+  const tipo = /data:([^;]+)/.exec(cabecalho)?.[1] ?? 'image/png';
+  const bin = atob(dados);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: tipo });
+};
