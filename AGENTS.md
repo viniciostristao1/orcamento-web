@@ -128,8 +128,9 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   recém-gravado vira o "repetido" (v0.247).
 - **Limpar/novo:** todo botão que começa orçamento novo tem de zerar Nº/placa/chassi/nome também — Nº que sobra fazia o novo
   SOBRESCREVER o anterior (histórico junta por Nº) (v0.249).
-- **Testes de tela em paralelo com a VPS apertada dão falso timeout** — rodar arquivos pesados com `--no-file-parallelism`
-  antes de concluir que é bug.
+- **Falso timeout em teste de tela:** `npx vitest run <arquivo>` usava o limite padrão de 5 s (só o `npm test` tinha 20 s) e
+  eu o rodei sem o `--testTimeout` na v0.249 — desde 09/12 o `vite.config.ts` fixa 20 s para tudo. Com a VPS apertada, rodar
+  os arquivos pesados em série (`--no-file-parallelism`) antes de concluir que é bug.
 - **`DECISOES.md`:** decisão nova vai na seção do tema; o FIM do arquivo é a seção "Revogadas" (v0.249 errou isso).
 - Headless Linux usa fontes de sistema diferentes (DejaVu) — artefato do ambiente, não do código; data sai mm/dd (en-US).
 
@@ -143,8 +144,8 @@ npm test                 # vitest run --testTimeout=20000; suíte inteira ~270�
 npm run build            # vite build → dist/index.html único (~17 MB, fora do git)
 grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet"' dist/index.html   # as duas dão 0
 ```
-- Durante o trabalho: só os testes afetados, **sempre** `npx vitest run --testTimeout=20000 <arquivos>`
-  (o limite padrão de 5 s derruba teste de tela sob carga). Suíte inteira **uma vez** ao fim.
+- Durante o trabalho: só os testes afetados, `npx vitest run <arquivos>` (o limite de 20 s vem do `vite.config.ts`;
+  VPS apertada → `--no-file-parallelism`). Suíte inteira **uma vez** ao fim, em segundo plano com log.
 - Se 1 teste de tela cair por tempo, rodar a suíte de novo **uma** vez; falhou de novo = bug (`OPERACAO.md` §3).
 - `npm run dev` não é verificação: para ver o app de verdade use a skill `medir-layout`.
 - Falta de memória/OOM: **parar e relatar**, não tentar de novo.

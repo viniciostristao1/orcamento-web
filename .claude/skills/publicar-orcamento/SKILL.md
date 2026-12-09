@@ -28,8 +28,9 @@ mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git p
 ## 1. Checagens (uma de cada vez — VPS compartilhada)
 1. `npm run typecheck` — zero erro.
 2. `npm run lint` — zero **erro** (warnings `set-state-in-effect` são aceitos).
-3. `timeout 590 npm test` — suíte inteira **uma vez**, tudo verde. Se falhar **um** teste de tela por
-   timeout, rodar de novo **uma** vez; se falhar de novo, é bug: parar e corrigir.
+3. Suíte inteira **uma vez**, em segundo plano com log: `nohup npm test > /tmp/orc-suite.log 2>&1 &` (~300–365 s;
+   um `timeout 590` já a matou sob carga) e esperar "Tests  N passed" no fim do log. Se falhar **um** teste de tela
+   por tempo, rodar de novo **uma** vez; se falhar de novo, é bug: parar e corrigir.
 
 ## 2. Versão
 - `package.json` → `"version": "V"` e `src/utils/versao.ts` → `VERSAO = 'V'`.
@@ -45,7 +46,10 @@ mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git p
   `## AAAA-MM-DD — título (vV)` com **Causa / Feito / Validação**) e linha no **Índice de versões**.
   Passou de ~10 entradas / 700 linhas? **Arquive as mais antigas** (texto + `<a id>` + linha do índice) no arquivo
   da faixa em `docs/aprendizados/`, depois de passar o que ainda vale para o `AGENTS.md` §2 ("Armadilhas que valem hoje").
-- Decisão nova do usuário → 1 linha em `DECISOES.md` (decisão revertida → mover a antiga para "Revogadas", no fim).
+- **Lição aplicada:** erro/armadilha nova → 1 linha curta no `AGENTS.md` §2 "Armadilhas que valem hoje" (mudou a
+  lógica da geração → §2 "Lógica da geração") no **mesmo commit** — o diário guarda só o detalhe.
+- Decisão nova do usuário → 1 linha em `DECISOES.md` **na seção do tema** (o fim do arquivo é "Revogadas"; decisão
+  revertida → mover a antiga para lá).
 - Pendência aberta/fechada → `PENDENCIAS.md`.
 - Mudou estrutura, aba, comando, chave do localStorage ou fluxo → atualizar `AGENTS.md` (e o **§7 Estado atual**).
 

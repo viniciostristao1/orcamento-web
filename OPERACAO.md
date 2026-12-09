@@ -36,8 +36,9 @@ grep -c "$ANT" /root/backups/Orcamento-v$ANT.html          # >= 1
 # 1) checagens — um de cada vez (VPS compartilhada)
 npm run typecheck
 npm run lint                                 # só ERROS bloqueiam
-timeout 590 npm test                        # ~270–365 s; se cair 1 teste de tela, rodar de novo 1 vez
-                                             # (ver §3). Se falhar de novo, NÃO publicar.
+nohup npm test > /tmp/orc-suite.log 2>&1 &   # ~300–365 s, em segundo plano (um `timeout 590` já matou a suíte
+                                             # sob carga); esperar "Tests  N passed" no fim do log. Se cair 1
+                                             # teste de tela, rodar de novo 1 vez (ver §3). Falhou de novo = NÃO publicar.
 
 # 2) versão nos dois lugares
 #    package.json  -> "version": "$V"
@@ -49,7 +50,9 @@ grep -c '<script[^>]*src=' dist/index.html
 grep -c '<link[^>]*rel="stylesheet"' dist/index.html
 
 # 4) registro: entrada nova no APRENDIZADOS.md (+ linha no índice do topo); passou de ~10 entradas/700 linhas →
-#    arquivar as mais antigas em docs/aprendizados/ (regra no topo do APRENDIZADOS.md)
+#    arquivar as mais antigas em docs/aprendizados/ (regra no topo do APRENDIZADOS.md).
+#    LIÇÃO APLICADA: erro/armadilha nova → 1 linha curta no AGENTS.md §2 "Armadilhas" (mudou a lógica da
+#    geração → §2 "Lógica da geração") no MESMO commit. Decisão nova → DECISOES.md na seção do tema (o fim é "Revogadas").
 
 # 5) commit + push
 git add -A && git commit -m "v$V: <resumo>" && git push
@@ -131,7 +134,7 @@ ela regravar um registro, esses campos novos podem se perder.
 | Sintoma | O que fazer |
 |---|---|
 | `npm test` falha em **1** teste de tela (timeout/flaky) | Rodar de novo **uma** vez. Passou = ok (registrar no APRENDIZADOS). Falhou de novo = bug, não publicar. |
-| Teste de tela falha por tempo ao rodar **só alguns arquivos** | `npx vitest run <arquivo>` usa o limite padrão de **5 s**; o `npm test` usa `--testTimeout=20000`. Rodar arquivos avulsos sempre com `npx vitest run --testTimeout=20000 <arquivos>` (v0.238: o app_smoke passou de 5 s sob carga — não era defeito do teste). |
+| Teste de tela falha por tempo ao rodar **só alguns arquivos** | Desde 09/12/2026 o `vite.config.ts` fixa 20 s para qualquer `npx vitest run <arquivos>` (antes o avulso usava 5 s — v0.238 e v0.249 tiveram falso timeout). Com a VPS apertada, rodar os arquivos pesados em série: `npx vitest run --no-file-parallelism <arquivos>`. |
 | `tests/versao.test.ts` falha | `package.json` e `src/utils/versao.ts` com versões diferentes. |
 | Build com `<script src=` ou `<link rel="stylesheet">` | Algo externo entrou (CDN/fonte). Proibido — trocar por `@fontsource`/import local. |
 | `gh release create` diz que a tag já existe | Versão repetida: subir o número. Se a Release ficou pela metade: `gh release upload vX.Y.Z <arquivo> --clobber`. |
