@@ -1105,12 +1105,15 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
               collapsible
               defaultOpen={true}
               actions={
+                // data-botao-escuro: no tema Colheita os 5 botões do cabeçalho do
+                // CLAUDE usam o escuro do tema (pedido de 10/12/2026; index.css).
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={novoOrcamento}
                     aria-label="Limpar tudo para novo orçamento"
                     title="Novo orçamento: limpa lista, revisão, nome, WhatsApp, placa, chassi, Nº e data (desconto e parcelas ficam) — Alt+N"
+                    data-botao-escuro
                     className="flex items-center justify-center p-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shadow-2xl cursor-pointer active:scale-95"
                   >
                     <Plus size={18} />
@@ -1120,17 +1123,19 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
                     onClick={novoOrcamentoManual}
                     aria-label="Novo orçamento manual"
                     title="Novo orçamento manual (limpo, só com o item 1)"
+                    data-botao-escuro
                     className="flex items-center justify-center p-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shadow-2xl cursor-pointer active:scale-95"
                   >
                     <FilePlus size={18} />
                   </button>
                   {/* v0.235: mesmo botão/ação do Histórico do SISTEMA. */}
-                  <BotaoHistorico onClick={onAbrirHistorico} />
+                  <BotaoHistorico onClick={onAbrirHistorico} escuro />
                   <button
                     type="button"
                     onClick={voltarAoUltimo}
                     aria-label="Voltar ao último orçamento"
                     title="Voltar ao último orçamento (traz de volta os dados e o documento do último gerado) — Alt+V"
+                    data-botao-escuro
                     className="flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
                   >
                     <Undo2 size={18} />
@@ -1145,6 +1150,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
                       setAjustesManuais('');
                     }}
                     label="Limpar revisão, peças e ajuste"
+                    escuro
                   />
                 </div>
               }

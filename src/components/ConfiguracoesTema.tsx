@@ -129,6 +129,7 @@ const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange })
         type="button"
         onClick={() => { setBackupVez((v) => v + 1); setAberto((a) => !a); }}
         aria-label="Configurações"
+        data-botao-escuro
         title={avisoBackup ? `Configurações — ${textoBackup} (faça um backup!)` : 'Configurações'}
         className={`relative flex items-center justify-center p-3 rounded-xl transition-all border cursor-pointer active:scale-95 ${
           aberto

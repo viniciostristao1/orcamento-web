@@ -669,18 +669,26 @@
 [data-tema='colheita'] [data-dados-tabela] tbody :is(input[type='text'], [data-grifo]) {
   font-weight: 400;
 }
-/* Colheita: setas e "Hoje" do Calendário com o escuro do tema (= fundo do MENU DADOS);
-   letra creme (contraste 15,9). */
-[data-tema='colheita'] [data-cal-nav] {
+/* Colheita: botões com o escuro do tema (= fundo do MENU DADOS), letra creme (contraste
+   15,9) — pedidos do usuário em 10/12/2026: setas e "Hoje" do Calendário, os do topo ao
+   lado da versão (cadeado, sino, notas, engrenagem) e os 5 do cabeçalho do CLAUDE (os dois
+   roxos inclusive). Só a cor NORMAL (bege/roxo) muda: aberto (laranja), notas abertas
+   (dourado) e o vermelho da borracha no hover continuam avisando. */
+[data-tema='colheita'] [data-botao-escuro]:is(.bg-slate-800, .bg-violet-600) {
   background-color: #1D1E1C;
   border-color: #1D1E1C;
   color: #FFF8F1;
+  box-shadow: none;
 }
-[data-tema='colheita'] [data-cal-nav]:hover {
+[data-tema='colheita'] [data-botao-escuro]:is(.bg-slate-800, .bg-violet-600):hover {
   background-color: #3A3B38;
   border-color: #3A3B38;
 }
-[data-tema='colheita'] [data-cal-nav]:focus-visible {
+[data-tema='colheita'] [data-botao-escuro].hover\:bg-red-600:hover {
+  background-color: #B3352B;
+  border-color: #B3352B;
+}
+[data-tema='colheita'] [data-botao-escuro]:focus-visible {
   outline: 2px solid #FA5D00;
   outline-offset: 2px;
 }

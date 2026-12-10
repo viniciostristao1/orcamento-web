@@ -127,13 +127,16 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   texto escuro em `.bg-blue-600.text-white`. Tema claro: cor LITERAL clara some no branco (`text-white` do nome na lista da
   Revisões, `text-amber-400` dos avisos) e acento = âmbar junta Orçamento e Pneus no Calendário → ver Revisões, Calendário e
   lembretes no Chrome; `tests/temas_css.test.ts` trava as variáveis de cada tema (Colheita, v0.253). Ajuste de tema numa
-  tela só = gancho `data-*` (`data-dados-tabela`, `data-cal-nav`; trava `tests/temas_ganchos.test.tsx`);
-  na tabela de Dados o campo e o grifo da busca mudam JUNTOS (peso/tamanho), senão o grifo desalinha do texto (v0.254).
+  tela só = gancho `data-*` (`data-dados-tabela`; `data-botao-escuro` = botão no preto do tema — Calendário, topo e
+  cabeçalho do CLAUDE; trava `tests/temas_ganchos.test.tsx`). Componente compartilhado (`BotaoHistorico`, `ClearButton`)
+  recebe o gancho por prop opcional (`escuro`) só onde o pedido vale — o Histórico do SISTEMA fica como estava. A regra
+  troca só a cor NORMAL (`:is(.bg-slate-800, .bg-violet-600)`), para o aberto (laranja/dourado) e o vermelho da borracha
+  seguirem avisando. Na tabela de Dados o campo e o grifo da busca mudam JUNTOS (peso/tamanho), senão o grifo desalinha (v0.254).
 - **Pesos da fonte:** a Inter embutida só tem 400/700/900 — `font-semibold` cai no 700 e `font-medium` no 400. Peso novo =
   `@font-face` com NOME PRÓPRIO, usado só onde se quer (o 600 foi testado assim nos campos do CLAUDE e o usuário preferiu o
   900 original, 2026-12-10); importar o peso na família `'Inter'` mudaria todo `font-semibold`, inclusive nas saídas.
   Conferir no build que o `src` do `@font-face` virou `data:`.
-- **Testes:** 635 testes em 59 arquivos: 634 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com os ajustes finais do Colheita (verde na 1ª rodada).
+- **Testes:** 637 testes em 60 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com os botões pretos do Colheita e o COPIAR PNEUS recolhível (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -218,11 +221,13 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 _Só fatos conferidos._
 - **Data:** 2026-12-10.
 - **Versão:** v0.253.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.253.0 — conferir com `gh release list`).
-- **Testes:** 635 testes em 59 arquivos: 634 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com os ajustes finais do Colheita (verde na 1ª rodada).
+- **Testes:** 637 testes em 60 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com os botões pretos do Colheita e o COPIAR PNEUS recolhível (verde na 1ª rodada).
 - **Publicado:** v0.253.0 (10/12/2026) — tema **Colheita (claro)** (estilo Getharvest). Cópia da v0.252.0 em
   `/root/backups/Orcamento-v0.252.0.html`.
 - **Em preparo (commit local, sem versão e sem Release):** ajustes do Colheita pedidos em 10/12 (tabelas de Dados sem
-  negrito; setas e "Hoje" do Calendário escuros; campos do CLAUDE mantidos no negrito original); publicar só com o "pode executar" (vira a v0.254.0).
+  negrito; setas e "Hoje" do Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do
+  CLAUDE mantidos no negrito original) e o **COPIAR PNEUS recolhível** (seta; todos os temas); publicar só com o "pode
+  executar" (vira a v0.254.0).
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** "Copiar imagem" (Alt+C) colando no WhatsApp Web — o Chrome headless não testa a área de transferência;
   confirmar com o usuário no Chrome dele.
@@ -240,7 +245,7 @@ original é contrato).
 | Aba | Pasta | O que faz |
 |---|---|---|
 | **Orçamentos** | `src/components/OrcamentosApp.tsx` + `src/sistema/` | Lista de itens colada (card **CLAUDE**) ou PDF/print do sistema (card **SISTEMA**, pdf.js + OCR) → soma, desconto em peças, parcelas → prévia → **PNG** + histórico |
-| **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (7 layouts) → PNG; a borracha do DADOS DA TABELA limpa tabela + CONTATO, nunca o histórico (v0.236) |
+| **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (7 layouts) → PNG; a borracha do DADOS DA TABELA limpa tabela + CONTATO, nunca o histórico (v0.236); COPIAR PNEUS recolhível pela seta (v0.254) |
 | **Dados** | `src/dados/` | Tabelas e notas de apoio em sub-abas (peças, O.S's…), com busca |
 | **Revisões** | `src/revisoes/` | Passagens do HSV (portal Toyota; coluna esquerda: **HSV → PRÓXIMA REVISÃO → PASSAGENS**) → projeção da próxima revisão (10 mil km / 12 meses) + lista com lembrete e WhatsApp |
 | **Calendário** | `src/calendario/` | Grade do mês com os lembretes dos 3 históricos (só leitura, v0.199); legenda com a contagem do mês por tipo (v0.235); etiqueta mostra só o nome, a hora fica no tooltip (v0.236) |
@@ -256,7 +261,7 @@ Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx` — centro
 | Coluna | O que mora nela (de cima para baixo) | Detalhes que importam |
 |---|---|---|
 | Esquerda, 124px | **MENU DADOS** (`MenuDados.tsx`, fixo no topo ao rolar) | Só existe nesta aba |
-| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; botão **Voltar ao último orçamento** (`Undo2`, v0.245: reabre o mais recente do histórico) entre Histórico e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
+| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos; no Colheita os 5 botões ficam no preto do tema), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; botão **Voltar ao último orçamento** (`Undo2`, v0.245: reabre o mais recente do histórico) entre Histórico e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
 | Centro, RESUMO LÍQUIDO | 1º item **Peças na Revisão** com **Desconto em Peças (%)** estreito à direita; 4 cartões numa linha (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO — `sm:grid-cols-4`) | Peças recalcula na hora (`trocarPecasDaRevisao`). **DESC. e VALOR LÍQUIDO só aparecem depois do play "Calcular desconto"** (traço "—" antes; esmaecidos + "Desatualizado — recalcular" quando peças/itens/revisão/% mudam — `descCalc`/`calcularDesconto`); o play grava o % no registro da tela (`atualizarDescontoHistorico`); fórmula de sempre (`recalcularComSelecao`). O campo de desconto só existe com documento na tela |
 | Direita, 404px | Fileira de 9 botões (imprimir, baixar imagem, **copiar imagem**, copiar como texto, WhatsApp, V/P/X, voltar à original; 52px com gap 8px = 532 de 539px CSS, v0.252) → faixa colorida do estado V/P/X (só na tela) → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
 
@@ -321,7 +326,8 @@ dist/index.html                  build único (~17 MB, fora do git) — é o que
 **Chaves do localStorage** (todas com sufixo `_v1`; o backup geral cobre as listadas em
 `CHAVES_BACKUP` de `src/utils/backup.ts`): `orcamentos_historico`, `orcamento_ultimo`,
 `orcamento_rascunho`, `orcamento_colapsados`, `orcamentos_tema`, `flyer_historico`,
-`flyer_layout`, `dados_tabelas`, `rotulos`, `lembretes_rapidos`, `notas_gerais`,
+`flyer_layout`, `flyer_copiar_recolhido` (COPIAR PNEUS recolhido; chave própria — a `orcamento_colapsados` é regravada
+inteira pela aba Orçamentos), `dados_tabelas`, `rotulos`, `lembretes_rapidos`, `notas_gerais`,
 `revisoes_historico`, `revisoes_ordem_lista`, `revisoes_texto`, `revisoes_ultima_busca`,
 `app_bloqueio_senha`, `backup_ultimo`, `zap_*` (legado da aba Whats, só para restaurar backup antigo).
 

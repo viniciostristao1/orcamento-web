@@ -144,6 +144,7 @@ const NotasGerais: React.FC = () => {
         }}
         aria-label="Notas gerais"
         title="Notas gerais (anotações livres)"
+        data-botao-escuro
         className={`relative flex items-center justify-center p-3 rounded-xl transition-all border cursor-pointer active:scale-95 ${
           aberto
             ? 'bg-amber-500 text-black border-amber-400'

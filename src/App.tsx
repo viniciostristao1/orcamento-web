@@ -241,6 +241,7 @@ const AppInterno: React.FC = () => {
               onClick={() => setBloqueado(true)}
               aria-label="Sair"
               title="Sair (bloqueia a tela com senha)"
+              data-botao-escuro
               className="flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
             >
               <Lock size={18} />

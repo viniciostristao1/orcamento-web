@@ -12,6 +12,7 @@ import { IconeWhatsApp } from '../components/BotaoWhats';
 import FlyerHistoryModal from './components/FlyerHistoryModal';
 import { adicionarAoFlyerHistorico, type FlyerSalvo } from './utils/historicoFlyer';
 import { lerLayoutFlyer, salvarLayoutFlyer, type LayoutFlyer } from './utils/layoutFlyer';
+import { lerCopiarPneusRecolhido, salvarCopiarPneusRecolhido } from './utils/copiarPneus';
 import SeletorLayoutFlyer from './components/SeletorLayoutFlyer';
 import { ALTURA_BOTAO_GERAR } from '../components/alturaBotoes';
 
@@ -40,6 +41,13 @@ const TireFlyerApp: React.FC<{
   const [layout, setLayout] = useState<LayoutFlyer>(lerLayoutFlyer);
   const [alturaFlyer, setAlturaFlyer] = useState(0);
   const [copiadoDescricao, setCopiadoDescricao] = useState(false);
+  // COPIAR PNEUS recolhido (seta no cabeçalho); lembrado ao reabrir o app.
+  const [copiarRecolhido, setCopiarRecolhido] = useState(lerCopiarPneusRecolhido);
+  const alternarCopiar = () => {
+    const novo = !copiarRecolhido;
+    setCopiarRecolhido(novo);
+    salvarCopiarPneusRecolhido(novo);
+  };
   const flyerRef = useRef<HTMLDivElement>(null);
   // Impressão: gera a MESMA imagem do PNG (pixelRatio 2, 1500px) e imprime
   // ela a 100% da área útil — proporções e cores idênticas às do cliente.
@@ -269,11 +277,15 @@ const TireFlyerApp: React.FC<{
           </NeonCard>
 
           {/* Descrição pronta para o WhatsApp — mesma janela dos demais
-              (NeonCard) e logo abaixo do CONTATO. */}
+              (NeonCard) e logo abaixo do CONTATO. Recolhível pela seta
+              (10/12/2026): recolhido, o botão de copiar continua no cabeçalho. */}
           <NeonCard
             title="COPIAR PNEUS"
             borderColor="blue-600"
             compact
+            collapsible
+            aberto={!copiarRecolhido}
+            onAlternar={alternarCopiar}
             actions={
               <button
                 type="button"

@@ -238,6 +238,7 @@ const SinoLembretes: React.FC<{ aberturaExterna?: SinoAberturaExterna | null }> 
         }}
         aria-label="Lembretes"
         title="Lembretes (rápidos + históricos)"
+        data-botao-escuro
         className={`relative flex items-center justify-center p-3 rounded-xl transition-all border cursor-pointer active:scale-95 ${
           aberto
             ? 'bg-blue-600 text-white border-blue-500'
