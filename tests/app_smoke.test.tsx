@@ -434,6 +434,13 @@ describe('App — smoke test (render + processar)', () => {
     expect(screen.queryByText('Duna (claro)')).toBeNull(); // fecha o menu ao escolher
     expect(document.documentElement.dataset.tema).toBe('duna');
     expect(localStorage.getItem('orcamentos_tema_v1')).toBe('duna');
+
+    // Colheita (claro): creme + cartões brancos + laranja (estilo Getharvest, 10/12/2026)
+    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
+    fireEvent.click(screen.getByText('Colheita (claro)'));
+    expect(screen.queryByText('Colheita (claro)')).toBeNull();
+    expect(document.documentElement.dataset.tema).toBe('colheita');
+    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('colheita');
   });
 
   it('abas superiores: sublinhado âmbar na ativa (ideia 01)', () => {

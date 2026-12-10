@@ -544,6 +544,125 @@
   background-color: #1B2033;
 }
 
+/* Colheita (claro) = fundo creme + cartões BRANCOS flutuando + UM laranja de destaque.
+   Referência: estilo "Getharvest" do catálogo Refero Styles (escolha do usuário, 10/12/2026).
+   As fontes da Harvest são proprietárias → Fraunces (serifa, títulos) + Inter (conteúdo).
+   Paleta: creme #FFF8F1 · branco #FFFFFF · Chama da Colheita #FA5D00 (ação, aba ativa) ·
+   ouro #FAA600 (lembretes/Pneus — a cor do brilho dos cartões do site; laranja ≠ ouro para o
+   Calendário separar Orçamento de Pneus) · Pergaminho #E3D6C5 (sombra/borda) · Preto Tinta
+   #1D1E1C · Madeira de ferro #4A4A47 · Pedra Quente #615F5C · Ash #777571 · Bone #C0BBB6 (campo).
+   O Calêndula #FEE3B5 do site é só decorativo e não entrou (o brilho dos cartões usa o ouro).
+   Contrastes (WCAG): tinta/creme 15,9 · tinta/branco 16,7 · #6C6A67 (suave)/creme 5,1 ·
+   Ash (placeholder)/branco 4,6 · laranja de texto #C24A00/creme 4,7 · ouro de texto
+   #8A5A00/creme 5,6 · erro #B3352B 5,8+ · sucesso #287042 5,7+ · preto/ouro 10,5. O laranja
+   #FA5D00 é só FUNDO de botão/indicador (branco sobre ele 3,2 — texto em negrito, como no site). */
+[data-tema='colheita'] {
+  --tema-fundo: #FFF8F1; --tema-campo: #FFFFFF; --tema-painel: #FFFFFF;
+  --tema-borda-forte: #E3D6C5; --tema-borda-media: #EDE4D8;
+  --tema-texto-fraco: #777571; --tema-texto-suave: #6C6A67; --tema-texto-medio: #615F5C;
+  --tema-texto-medio2: #4A4A47; --tema-texto: #1D1E1C; --tema-titulo: #1D1E1C;
+  --tema-acento: #FA5D00; --tema-acento-2: #E25400; --tema-acento-claro: #C24A00;
+  --tema-acento-clarissimo: #B34400; --tema-acento-escuro: #C94C00; --tema-acento-texto: #FFFFFF;
+  --tema-sucesso: #287042; --tema-sucesso-2: #2F8A4E; --tema-sucesso-claro: #2E7D4F; --tema-sucesso-escuro: #BBE4C9;
+  --tema-ambar: #FAA600; --tema-ambar-claro: #8A5A00; --tema-sombra-sucesso: #BBE4C9;
+  --tema-tracking-widest: 0.08em;
+  --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
+}
+
+/* Colheita: cartão BRANCO sólido (sem o véu de 60%), borda quase invisível e a
+   profundidade vinda da sombra: pergaminho colada + brilho dourado deslocado (a
+   sombra dos cartões do site, mais suave) — decorativo, nunca funcional. O brilho
+   neon do cartão some (como nos temas chapados). */
+[data-tema='colheita'] [data-neon-box] {
+  background-color: #FFFFFF;
+  border-color: #F1E8DC;
+  box-shadow: 0 1px 3px rgba(227, 214, 197, 0.9), 6px 4px 24px rgba(250, 166, 0, 0.16);
+}
+[data-tema='colheita'] [data-neon-glow] {
+  display: none !important;
+}
+[data-tema='colheita'] [data-neon-dot] {
+  background-color: var(--tema-acento) !important;
+  box-shadow: none !important;
+}
+/* Botões chapados; só o primário (laranja) ganha a leve elevação do site. */
+[data-tema='colheita'] button {
+  box-shadow: none;
+}
+[data-tema='colheita'] button.bg-blue-600:not(#printable-quote *) {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Colheita CLARO: campos com borda Bone e letra preto-tinta; foco laranja. */
+[data-tema='colheita'] .campo-tema {
+  border-color: #C0BBB6;
+  color: #1D1E1C;
+}
+[data-tema='colheita'] .campo-tema:focus {
+  border-color: #FA5D00;
+  box-shadow: 0 0 0 3px rgba(250, 93, 0, 0.18);
+}
+[data-tema='colheita'] .subaba-fechada {
+  background-color: #F6ECDF;
+  color: #1D1E1C;
+}
+[data-tema='colheita'] .subaba-fechada:hover {
+  background-color: #EFE1CF;
+}
+[data-tema='colheita'] .logo-toyota {
+  filter: brightness(0) opacity(0.85);
+}
+[data-tema='colheita'] nav.menu-dados {
+  background-color: #1D1E1C;
+}
+/* Aba ativa do topo: o traço é laranja (o "indicador de navegação ativa" do site),
+   não o ouro dos lembretes. */
+[data-tema='colheita'] header nav span.bg-amber-500 {
+  background-color: #FA5D00;
+}
+[data-tema='colheita'] ::selection {
+  background: rgba(250, 93, 0, 0.22);
+  color: #1D1E1C;
+}
+
+/* Colheita CLARO: pastéis dos cartões do histórico (mesmos escuros do Duna, com os
+   cinzas quentes do tema) — azul e âmbar continuam distintos do laranja. */
+[data-tema='colheita'] [data-historico] .text-sky-300 { color: #1c4e80; }
+[data-tema='colheita'] [data-historico] .text-blue-300 { color: #1d4e9e; }
+[data-tema='colheita'] [data-historico] .text-teal-300 { color: #0b6b5f; }
+[data-tema='colheita'] [data-historico] .text-green-300 { color: #1e7a45; }
+[data-tema='colheita'] [data-historico] .text-violet-300 { color: #5b3fa8; }
+[data-tema='colheita'] [data-historico] .text-red-300 { color: #B3352B; }
+[data-tema='colheita'] [data-historico] .text-red-400 { color: #B3352B; }
+[data-tema='colheita'] [data-historico] .text-green-400 { color: #287042; }
+[data-tema='colheita'] [data-historico] .text-slate-400 { color: #4A4A47; }
+[data-tema='colheita'] [data-historico] .text-slate-500 { color: #615F5C; }
+[data-tema='colheita'] [data-historico] .text-slate-600 { color: #615F5C; }
+
+/* Colheita CLARO: % do relatório + Sim/Não da coluna APROVADO (idem Duna). */
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-green-400 { color: #287042; }
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-red-400 { color: #B3352B; }
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-blue-300 { color: #1d4e9e; }
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-400 { color: #4A4A47; }
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-500 { color: #615F5C; }
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-600 { color: #615F5C; }
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #4A4A47; }
+[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #1D1E1C; }
+
+/* Colheita CLARO: cores CLARAS literais (não remapeadas pelo tema) que somem no branco:
+   erro/confirmação (Sino, Bloqueio…), o amarelo dos avisos (lembretes, linhas ignoradas,
+   "Desatualizado", nota não salva, veículo na Revisões), o nome do cliente na lista da
+   Revisões (letra branca) e o chip "Parcial" (letra no tom do fundo). O MENU DADOS (fundo
+   escuro) e as saídas ficam de fora de propósito — o PNG e o flyer não mudam. */
+[data-tema='colheita'] .text-red-400:not(#printable-quote *, [data-saida='flyer'] *) { color: #B3352B; }
+[data-tema='colheita'] .text-green-400:not(#printable-quote *, [data-saida='flyer'] *) { color: #287042; }
+[data-tema='colheita'] :is(.text-amber-400, .text-amber-400\/90):not(#printable-quote *, [data-saida='flyer'] *, nav.menu-dados *),
+[data-tema='colheita'] .hover\:text-amber-400:hover:not(#printable-quote *, [data-saida='flyer'] *, nav.menu-dados *) {
+  color: #8A5A00;
+}
+[data-tema='colheita'] input.bg-transparent.text-white:not(#printable-quote *, [data-saida='flyer'] *) { color: #1D1E1C; }
+[data-tema='colheita'] .bg-amber-500.text-slate-950:not(#printable-quote *, [data-saida='flyer'] *) { color: #1D1E1C; }
+
 /* Dark (tipo Taskix) = preto quente + terracota + serifada. Fraunces + Inter. */
 [data-tema='dark'] {
   --tema-fundo: #1E1D1C; --tema-campo: #1E1D1C; --tema-painel: #262524;

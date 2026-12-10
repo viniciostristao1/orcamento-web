@@ -21,6 +21,7 @@ const OPCOES: { id: Tema; nome: string; descricao: string; fundo: string; acento
   { id: 'latte', nome: 'Latte (claro)', descricao: 'Fundo latte + marrom-escuro, serifada', fundo: '#dbc9b0', acento: '#6e4a2e' },
   { id: 'creme', nome: 'Creme (claro)', descricao: 'Bege + botões pretos + terracota, serifada', fundo: '#F5F0E6', acento: '#1B1B1B' },
   { id: 'duna', nome: 'Duna (claro)', descricao: 'Bege quente + marinho + dourado, serifada', fundo: '#F4EEE3', acento: '#1B2033' },
+  { id: 'colheita', nome: 'Colheita (claro)', descricao: 'Creme + cartões brancos + laranja, serifada', fundo: '#FFF8F1', acento: '#FA5D00' },
 ];
 
 const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange }) => {

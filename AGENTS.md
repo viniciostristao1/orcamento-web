@@ -124,8 +124,10 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
 - **PNG:** `html-to-image` reduz `font-size` 0,1px no clone → `exportarPng` usa `toSvg` + restaura fontes + espera
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
-  texto escuro em `.bg-blue-600.text-white`.
-- **Testes:** 619 testes em 57 arquivos: 618 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.252.0 (verde na 1ª rodada).
+  texto escuro em `.bg-blue-600.text-white`. Tema claro: cor LITERAL clara some no branco (`text-white` do nome na lista da
+  Revisões, `text-amber-400` dos avisos) e acento = âmbar junta Orçamento e Pneus no Calendário → ver Revisões, Calendário e
+  lembretes no Chrome; `tests/temas_css.test.ts` trava as variáveis de cada tema (Colheita, 2026-12-10).
+- **Testes:** 633 testes em 58 arquivos: 632 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com o tema Colheita (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -208,10 +210,13 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-09.
+- **Data:** 2026-12-10.
 - **Versão:** v0.252.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.252.0 — conferir com `gh release list`).
-- **Testes:** 619 testes em 57 arquivos: 618 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-09, em segundo plano, antes de publicar a v0.252.0 (verde na 1ª rodada).
+- **Testes:** 633 testes em 58 arquivos: 632 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com o tema Colheita (verde na 1ª rodada).
 - **Publicado:** v0.252.0 (09/12/2026). Cópia da v0.251.0 em `/root/backups/Orcamento-v0.251.0.html`.
+- **Em preparo (commit local, sem versão e sem Release):** tema **Colheita (claro)** — estilo Getharvest (creme `#FFF8F1`,
+  cartões brancos, laranja `#FA5D00` só em ação/aba ativa, lembretes e Pneus em dourado `#FAA600`). Prévia (fotos Duna ×
+  Colheita) mostrada ao usuário em 10/12; publicar só com o "pode executar" (vira a v0.253.0).
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** "Copiar imagem" (Alt+C) colando no WhatsApp Web — o Chrome headless não testa a área de transferência;
   confirmar com o usuário no Chrome dele.
@@ -314,9 +319,10 @@ dist/index.html                  build único (~17 MB, fora do git) — é o que
 `revisoes_historico`, `revisoes_ordem_lista`, `revisoes_texto`, `revisoes_ultima_busca`,
 `app_bloqueio_senha`, `backup_ultimo`, `zap_*` (legado da aba Whats, só para restaurar backup antigo).
 
-**Temas** (10, `src/utils/tema.ts` → `TEMAS_VALIDOS`): azul (padrão), papel, whatsapp, grafite,
-meianoite, cobre, latte, creme, dark, duna. Adicionar tema = slug no `tema.ts` + bloco
-`[data-tema='x']` no `index.css` + entrada `OPCOES` em `ConfiguracoesTema.tsx`.
+**Temas** (11, `src/utils/tema.ts` → `TEMAS_VALIDOS`): azul (padrão), papel, whatsapp, grafite,
+meianoite, cobre, latte, creme, dark, duna, colheita. Adicionar tema = slug no `tema.ts` + bloco
+`[data-tema='x']` no `index.css` com TODAS as variáveis `--tema-*` (o `tests/temas_css.test.ts` confere) + entrada
+`OPCOES` em `ConfiguracoesTema.tsx` (+ `claro` no `App.tsx` se o fundo for claro).
 
 
 **Ambiente:** Node 20, Vite 8, React 19, Tailwind 4, vitest 4 + jsdom, oxlint, TypeScript ~6.0; fontes

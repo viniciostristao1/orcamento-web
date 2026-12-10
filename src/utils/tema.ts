@@ -8,11 +8,12 @@ export type Tema =
   | 'latte'
   | 'creme'
   | 'dark'
-  | 'duna';
+  | 'duna'
+  | 'colheita';
 
 export const TEMA_KEY = 'orcamentos_tema_v1';
 
-const TEMAS_VALIDOS: readonly Tema[] = [
+export const TEMAS_VALIDOS: readonly Tema[] = [
   'azul',
   'papel',
   'whatsapp',
@@ -23,6 +24,7 @@ const TEMAS_VALIDOS: readonly Tema[] = [
   'creme',
   'dark',
   'duna',
+  'colheita',
 ];
 
 /**

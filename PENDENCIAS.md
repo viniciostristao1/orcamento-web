@@ -6,6 +6,14 @@
 ## Abertas
 
 ### Funcionalidade
+- **Tema Colheita (claro): aguardando o usuário** — pronto em commit local (sem versão/Release) em 10/12/2026; a prévia
+  com fotos Duna × Colheita foi mostrada a ele. Publicar só com o "pode executar" (v0.253.0, skill `publicar-orcamento`).
+
+- **Temas claros (Duna, Creme, Latte, Papel): textos claros que somem** — na lista da Revisões o nome do cliente é
+  `text-white` (quase invisível) e o modelo do carro `text-amber-400`; os avisos em `text-amber-400` (lembretes, linhas
+  ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS dele; nos outros, só com o OK do
+  usuário (muda a aparência de temas que ele já usa). Visto em 10/12/2026.
+
 - **Copiar imagem (v0.252): confirmar no Chrome do usuário** que o botão / Alt+C cola a imagem no WhatsApp Web com Ctrl+V — o Chrome headless não testa a área de transferência. Se não colar, o app avisa para usar "Baixar imagem".
 
 - **"Novo orçamento manual" não limpa `ajustesManuais`, `revDesc`/`revDados`** — o registro novo sai com ajustes zerados, mas os campos em tela mantêm o valor anterior (só vale o digitado seguinte ao gerar). Observado em 30/11/2026 (v0.228); sem mexer por enquanto, a pedido do usuário.

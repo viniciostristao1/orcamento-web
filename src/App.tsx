@@ -165,15 +165,24 @@ const AppInterno: React.FC = () => {
   // Nos claros (papel/creme/latte) o texto é preto: os tons slate são remapeados pelo tema
   // (`@theme inline`), então aqui vão hex literais (não remapeiam e não somem).
   // Latte idem, no seu tom mais escuro (igual aos campos Nº/DATA).
-  const claro = tema === 'papel' || tema === 'latte' || tema === 'creme' || tema === 'duna';
-  const abaAtiva = tema === 'latte' ? 'text-[#2a1d12]' : tema === 'duna' ? 'text-[#1B2033]' : claro ? 'text-[#0f172a]' : 'text-white';
+  // Colheita: preto-tinta na ativa (o traço laranja vem do `--tema-ambar`) e pedra-quente nas outras.
+  const claro = tema === 'papel' || tema === 'latte' || tema === 'creme' || tema === 'duna' || tema === 'colheita';
+  const abaAtiva = tema === 'latte'
+    ? 'text-[#2a1d12]'
+    : tema === 'duna'
+      ? 'text-[#1B2033]'
+      : tema === 'colheita'
+        ? 'text-[#1D1E1C]'
+        : claro ? 'text-[#0f172a]' : 'text-white';
   const abaNormal = tema === 'latte'
     ? 'text-[#8b7558] hover:text-[#2a1d12]'
     : tema === 'duna'
       ? 'text-[#5B6274] hover:text-[#1B2033]'
-      : claro
-        ? 'text-[#64748b] hover:text-[#0f172a]'
-        : 'text-slate-400 hover:text-slate-200';
+      : tema === 'colheita'
+        ? 'text-[#615F5C] hover:text-[#1D1E1C]'
+        : claro
+          ? 'text-[#64748b] hover:text-[#0f172a]'
+          : 'text-slate-400 hover:text-slate-200';
   const abaEditandoBorda = tema === 'grafite' ? 'border-amber-500' : 'border-blue-500';
 
   return (
