@@ -6,13 +6,11 @@
 ## Abertas
 
 ### Funcionalidade
-- **Tema Colheita (claro): aguardando o usuário** — pronto em commit local (sem versão/Release) em 10/12/2026; a prévia
-  com fotos Duna × Colheita foi mostrada a ele. Publicar só com o "pode executar" (v0.253.0, skill `publicar-orcamento`).
-
 - **Temas claros (Duna, Creme, Latte, Papel): textos claros que somem** — na lista da Revisões o nome do cliente é
   `text-white` (quase invisível) e o modelo do carro `text-amber-400`; os avisos em `text-amber-400` (lembretes, linhas
-  ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS dele; nos outros, só com o OK do
-  usuário (muda a aparência de temas que ele já usa). Visto em 10/12/2026.
+  ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS do próprio tema; nos outros, só com o
+  OK do usuário (muda a aparência de temas já em uso). Visto no Duna em 10/12/2026; Creme, Latte e Papel usam as mesmas
+  classes sem correção no CSS (conferir no Chrome ao corrigir).
 
 - **Copiar imagem (v0.252): confirmar no Chrome do usuário** que o botão / Alt+C cola a imagem no WhatsApp Web com Ctrl+V — o Chrome headless não testa a área de transferência. Se não colar, o app avisa para usar "Baixar imagem".
 
@@ -33,6 +31,7 @@
   hora: pedir ao Suporte do GitHub ("remove cached views / sensitive data") citando o repo.
 
 ## Fechadas
+- 10/12/2026 (v0.253.0) — Tema **Colheita (claro)** (estilo Getharvest) publicado, depois da prévia com fotos Duna × Colheita aprovada pelo usuário.
 - 09/12/2026 (v0.252.0) — Gerar depois de fechar e reabrir o app DUPLICAVA o orçamento (o vínculo com o registro se perdia); linha excluída no PNG sumia ao reabrir (a prévia salva nunca era lida); "+" apertado antes de fechar o app era esquecido.
 - 09/12/2026 (v0.251.0) — Desconto em Peças vazio virava "NaN" no GERAR (agora vale 0%). Também: "1.600" lido como 1,60; total/soma da lista entrando como item; data antiga no documento ao regerar (validade vencida); histórico de 100 cortando lembretes em silêncio.
 - 02/12/2026 — `APRENDIZADOS.md` enxugado (6.594 → ~200 linhas; histórico em `docs/aprendizados/`), `DECISOES.md` com seção "Revogadas", AGENTS com "Armadilhas que valem hoje" e tabela do layout de Orçamentos.

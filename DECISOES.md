@@ -52,6 +52,7 @@
 - **Calendário estreito no desktop** (container 60% da largura, quadrados compactos; só na aba Calendário) (v0.230.0).
 - Botões **ícone-only** com `aria-label` + `title` (v0.8.0).
 - Tema vale **só para a interface**; PNG e flyer não mudam com tema (v0.5).
+- Tema **Colheita (claro)** no estilo Getharvest escolhido pelo usuário: fundo creme, cartões brancos, laranja só em botão de ação e aba ativa, lembretes e Pneus em dourado; títulos em Fraunces e texto em Inter (v0.253, 10/12/2026).
 - Abas em **sublinhado** (só texto, traço na ativa) (v0.102).
 - Header só com logo + selo de versão (v0.119).
 - MENU DADOS lateral esquerda com **124px** = largura do maior item (BUSCAR + lupa) com respiro; prévia do orçamento em **404px / escala 0,45** (v0.239, 01/12/2026: "quero o tamanho que estava antes, bem menor"); a largura do menu vai para o centro (CLAUDE). Não aumentar a prévia sem o usuário pedir.

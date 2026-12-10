@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.253.0](#v25300) — 2026-12-10 — Tema Colheita (claro), estilo Getharvest: creme, cartões brancos e um laranja (v0.253.0)
 - [v0.252.0](#v25200) — 2026-12-09 — Atalhos, Copiar imagem, Desfazer do Gerar de novo, PNG editado → lista, lembrete em 1 clique, itens frequentes (v0.252.0)
 - [v0.251.0](#v25100) — 2026-12-09 — "1.600" = mil e seiscentos, total/desconto na lista, data nova ao regerar, histórico de 500 com proteção (v0.251.0)
 - [v0.250.0](#v25000) — 2026-12-06 — Gerar de novo sobrescreve em QUALQUER ajuste (inclusive trocar nome/telefone) (v0.250.0)
@@ -35,8 +36,29 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 - [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
-- [v0.243.0](#v24300) — 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25300"></a>
+## 2026-12-10 — Tema Colheita (claro), estilo Getharvest: creme, cartões brancos e um laranja (v0.253.0)
+
+**Causa:** pedido do usuário: tema novo a partir do estilo "Getharvest" do catálogo Refero Styles (fundo creme em vez de
+branco, cartões brancos "flutuando", laranja só de destaque, títulos serifados e texto sem serifa), para ver se ficava
+parecido com o Duna. A prévia com fotos Duna × Colheita foi aprovada ("Sim. Execute.").
+**Feito:** slug `colheita` em `tema.ts` (`TEMAS_VALIDOS` passou a ser exportado), `OPCOES` em `ConfiguracoesTema.tsx`,
+`claro` e cores das abas no `App.tsx`; bloco `[data-tema='colheita']` no `index.css` com as 27 variáveis — creme `#FFF8F1`,
+painel e campo `#FFFFFF`, acento `#FA5D00` (texto laranja `#C24A00`, que lê no creme), âmbar = dourado `#FAA600` (lembretes e
+Pneus), Fraunces + Inter. Cartão (`[data-neon-box]`) branco com sombra pergaminho + brilho dourado; o brilho neon some; traço
+da aba ativa laranja; campos com borda `#C0BBB6` e foco laranja. As cores literais claras que sumiam no branco (nome
+`text-white` e veículo `text-amber-400` na lista da Revisões, avisos âmbar, vermelho/verde de erro e confirmação, chip
+"Parcial") ganham versão escura só no Colheita, sempre com `:not(#printable-quote *, [data-saida='flyer'] *)`.
+**Validação:** trava nova `tests/temas_css.test.ts` (14: todo tema define todas as `--tema-*`, o reset das saídas cobre
+todas, as regras globais do Colheita excluem as saídas) + troca de tema no `app_smoke`; suíte inteira verde (número no §7
+do AGENTS). Chrome headless: os 234 elementos do `#printable-quote` saem com o mesmo estilo do Duna (o único ≠ do Azul é o
+"+" de `data-ui`, que não vai para o PNG — igual no Duna) e o flyer é idêntico nos 3 temas; o `dist` final bate pixel a
+pixel com a prévia (Revisões).
+**Gotchas:** com acento = âmbar, o Calendário pintava Orçamento e Pneus do mesmo laranja → âmbar dourado. No Duna (e nos
+outros claros) o nome da lista da Revisões já some e os amarelos ficam fracos — pendência aberta, sem mexer sem o OK do
+usuário. As fontes da Harvest são pagas: ficaram a Fraunces e a Inter, já embutidas.
 
 <a id="v25200"></a>
 ## 2026-12-09 — Atalhos, Copiar imagem, Desfazer do Gerar de novo, PNG editado → lista, lembrete em 1 clique, itens frequentes (v0.252.0)
@@ -198,20 +220,3 @@ horizontal; fileira Nome|WhatsApp|Revisão|Parcelas 212/212/164/88 em 1280; 4 ca
 (pior caso "88.888,88 / 51.526,79"); margem esquerda ≈ direita.
 **Validação:** `tests/voto_registro.test.tsx` (classe da grade); captura no Chrome em 1280/1366/1920.
 **Gotcha:** o caminho `w-[85%]` no próprio centro deixava a sobra só à direita — o pedido era centralizar o conjunto.
-
-<a id="v24300"></a>
-## 2026-12-03 — Nome editável no histórico e janelas dos Históricos mais altas (v0.243.0)
-
-**Causa:** pedido do usuário: (1) poder adicionar o nome depois, no histórico, em orçamento gerado sem nome; (2) janela do
-Histórico "um pouco pequena" — depois pediu o mesmo no Histórico do Tire Flyer.
-**Feito:** (1) `atualizarNomeHistorico(id, nome)` em `historico.ts` (só troca `nome`: maiúsculo, espaços colapsados, 60 chars;
-`id`/`criadoEm` intactos). Em `HistoryModal.tsx` o "(sem nome)" do cartão virou botão (editor com Enter/✓/Esc, mesmo padrão do
-chassi); nome existente também é clicável para corrigir; apagar volta a "(sem nome)". A placa passou a aparecer na 2ª linha
-mesmo sem nome. (2) `HistoricoBase.tsx` (casca dos dois históricos): `max-h-[93vh]` → `max-h-[calc((100vh-4rem)/0.75)]`.
-**Por quê:** a casca é `.ui-compacta` (zoom .75); o `93vh` entra DENTRO do zoom e rendia ≈70% da tela. Dividir por 0,75
-compensa; `4rem` = o respiro `sm:p-8` do overlay.
-**Medidas (Chrome, viewport 1366×900):** janela 836px (topo 32, base 868) nos dois históricos (antes ≈70% da tela).
-**Validação:** `tests/nome_cliente_claude.test.tsx` (adicionar, corrigir, apagar nome no histórico; mesmo `id`/`criadoEm`; 1 registro).
-**Gotchas:** o registro de teste semeado por `scripts/capturar.mjs` (`o1`) é incompleto e derruba o Histórico — limpar
-`orcamentos_historico_v1` antes de abrir o modal numa captura. Regerar na tela um registro cujo nome foi editado no histórico
-não duplica (a comparação `soChassi` ignora a diferença que vem do histórico).
