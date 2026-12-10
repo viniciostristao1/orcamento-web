@@ -6,8 +6,8 @@
 ## Abertas
 
 ### Funcionalidade
-- **Ajustes do Colheita: aguardando o usuário** — tabelas de Dados e campos do CLAUDE sem negrito; setas e "Hoje" do
-  Calendário escuros. Prontos em commit local em 10/12/2026 (prévia antes × depois mostrada). Publicar só com o "pode
+- **Ajustes do Colheita: aguardando o usuário** — tabelas de Dados sem negrito, campos do CLAUDE com negrito discreto
+  (600); setas e "Hoje" do Calendário escuros. Prontos em commit local em 10/12/2026 (prévia antes × depois mostrada). Publicar só com o "pode
   executar" (v0.254.0, skill `publicar-orcamento`).
 
 - **Temas claros (Duna, Creme, Latte, Papel): textos claros que somem** — na lista da Revisões o nome do cliente é

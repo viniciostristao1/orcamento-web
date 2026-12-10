@@ -24,6 +24,16 @@ describe('Colheita: ganchos dos ajustes de 10/12/2026', () => {
     expect(css).toContain("[data-tema='colheita'] [data-cal-nav] {");
   });
 
+  it('campos do CLAUDE em seminegrito (600) com família própria — o 600 não entra na Inter', () => {
+    expect(css).toMatch(/font-family: 'Inter Campo';[\s\S]{0,80}font-weight: 600;/);
+    expect(css).toContain(
+      "[data-tema='colheita'] [data-claude-campos] :is(input, select) {\n  font-family: 'Inter Campo', 'Inter', sans-serif;\n  font-weight: 600;",
+    );
+    // A 'Inter' embutida fica em 400/700/900: um 600 nela mudaria todo texto com
+    // font-semibold (hoje desenhado no 700), inclusive nas saídas (PNG e flyer).
+    expect(css).not.toContain('@fontsource/inter/latin-600.css');
+  });
+
   it('os ganchos existem nas telas (Calendário, CLAUDE e Dados)', () => {
     localStorage.setItem(
       'dados_tabelas_v1',

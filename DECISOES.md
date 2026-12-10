@@ -53,7 +53,7 @@
 - Botões **ícone-only** com `aria-label` + `title` (v0.8.0).
 - Tema vale **só para a interface**; PNG e flyer não mudam com tema (v0.5).
 - Tema **Colheita (claro)** no estilo Getharvest escolhido pelo usuário: fundo creme, cartões brancos, laranja só em botão de ação e aba ativa, lembretes e Pneus em dourado; títulos em Fraunces e texto em Inter (v0.253, 10/12/2026).
-- Colheita: células das tabelas da aba Dados e campos do CLAUDE (nome, WhatsApp, revisão aprovada, parcelas) **sem negrito**; setas e "Hoje" do Calendário com o **escuro do tema** (= fundo do MENU DADOS) — os outros temas não mudam (10/12/2026).
+- Colheita: células das tabelas da aba Dados **sem negrito**; campos do CLAUDE (nome, WhatsApp, revisão aprovada, parcelas) com **negrito discreto** (seminegrito 600 — o 900 era grosso demais e sem negrito ficou estranho); setas e "Hoje" do Calendário com o **escuro do tema** (= fundo do MENU DADOS) — os outros temas não mudam (10/12/2026).
 - Abas em **sublinhado** (só texto, traço na ativa) (v0.102).
 - Header só com logo + selo de versão (v0.119).
 - MENU DADOS lateral esquerda com **124px** = largura do maior item (BUSCAR + lupa) com respiro; prévia do orçamento em **404px / escala 0,45** (v0.239, 01/12/2026: "quero o tamanho que estava antes, bem menor"); a largura do menu vai para o centro (CLAUDE). Não aumentar a prévia sem o usuário pedir.
@@ -91,6 +91,7 @@
 
 ## Revogadas (histórico — NÃO valem mais)
 
+- ~~Colheita: campos do CLAUDE **sem negrito** (10/12/2026).~~ → trocado no mesmo dia, antes de publicar, por **negrito discreto** (seminegrito 600): sem negrito ficou estranho.
 - ~~**Campo único REVISÃO APROVADA** (sai "Peças na Revisão"): o valor vai para a linha Revisão Aprovada do PNG; PNG continua BRUTO (TOTAL = revisão + adicional); desconto em peças só no RESUMO LÍQUIDO da tela; registros/rascunhos antigos abrem sem mudar o PNG; "+" e borrachas limpam o campo (v0.231, 01/12/2026).~~ → revogada antes de publicar (01/12/2026): o RESUMO LÍQUIDO precisa das peças.
 - ~~Tabela de Revisões em **largura fixa** (854px, colunas definidas, sem vãos); a folga da tela vai para COLAR PASSAGENS; nome do cliente e modelo podem abreviar com "…" (v0.231, 01/12/2026).~~ → larguras revistas na v0.233.
 - ~~Aba Revisões: tabela em **largura fixa de 992px** (nome do cliente 280px), coluna esquerda (HSV) com o resto, **mínimo 540px** (títulos em 1 linha); sem rolagem horizontal em 1280+ mesmo com barra de rolagem; nome e modelo podem abreviar com "…" (v0.233, 01/12/2026).~~ → larguras revistas na v0.234.
