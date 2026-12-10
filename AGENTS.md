@@ -126,8 +126,10 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`. Tema claro: cor LITERAL clara some no branco (`text-white` do nome na lista da
   Revisões, `text-amber-400` dos avisos) e acento = âmbar junta Orçamento e Pneus no Calendário → ver Revisões, Calendário e
-  lembretes no Chrome; `tests/temas_css.test.ts` trava as variáveis de cada tema (Colheita, v0.253).
-- **Testes:** 633 testes em 58 arquivos: 632 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, antes de publicar a v0.253.0 (verde na 1ª rodada).
+  lembretes no Chrome; `tests/temas_css.test.ts` trava as variáveis de cada tema (Colheita, v0.253). Ajuste de tema numa
+  tela só = gancho `data-*` (`data-dados-tabela`, `data-claude-campos`, `data-cal-nav`; trava `tests/temas_ganchos.test.tsx`);
+  na tabela de Dados o campo e o grifo da busca mudam JUNTOS (peso/tamanho), senão o grifo desalinha do texto (v0.254).
+- **Testes:** 635 testes em 59 arquivos: 634 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com os ajustes do Colheita (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -212,9 +214,11 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 _Só fatos conferidos._
 - **Data:** 2026-12-10.
 - **Versão:** v0.253.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.253.0 — conferir com `gh release list`).
-- **Testes:** 633 testes em 58 arquivos: 632 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, antes de publicar a v0.253.0 (verde na 1ª rodada).
+- **Testes:** 635 testes em 59 arquivos: 634 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com os ajustes do Colheita (verde na 1ª rodada).
 - **Publicado:** v0.253.0 (10/12/2026) — tema **Colheita (claro)** (estilo Getharvest). Cópia da v0.252.0 em
   `/root/backups/Orcamento-v0.252.0.html`.
+- **Em preparo (commit local, sem versão e sem Release):** ajustes do Colheita pedidos em 10/12 (tabelas de Dados e campos
+  do CLAUDE sem negrito; setas e "Hoje" do Calendário escuros); publicar só com o "pode executar" (vira a v0.254.0).
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** "Copiar imagem" (Alt+C) colando no WhatsApp Web — o Chrome headless não testa a área de transferência;
   confirmar com o usuário no Chrome dele.

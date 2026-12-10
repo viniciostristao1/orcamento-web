@@ -6,6 +6,10 @@
 ## Abertas
 
 ### Funcionalidade
+- **Ajustes do Colheita: aguardando o usuário** — tabelas de Dados e campos do CLAUDE sem negrito; setas e "Hoje" do
+  Calendário escuros. Prontos em commit local em 10/12/2026 (prévia antes × depois mostrada). Publicar só com o "pode
+  executar" (v0.254.0, skill `publicar-orcamento`).
+
 - **Temas claros (Duna, Creme, Latte, Papel): textos claros que somem** — na lista da Revisões o nome do cliente é
   `text-white` (quase invisível) e o modelo do carro `text-amber-400`; os avisos em `text-amber-400` (lembretes, linhas
   ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS do próprio tema; nos outros, só com o

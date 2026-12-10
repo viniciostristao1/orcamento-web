@@ -663,6 +663,30 @@
 [data-tema='colheita'] input.bg-transparent.text-white:not(#printable-quote *, [data-saida='flyer'] *) { color: #1D1E1C; }
 [data-tema='colheita'] .bg-amber-500.text-slate-950:not(#printable-quote *, [data-saida='flyer'] *) { color: #1D1E1C; }
 
+/* Colheita: letra SEM negrito onde o usuário pediu (10/12/2026) — células das tabelas da
+   aba Dados e os campos do CLAUDE (nome, WhatsApp, revisão aprovada, parcelas). Na tabela,
+   o campo e o grifo da busca mudam JUNTOS (senão o grifo desalinha do texto); os títulos
+   das colunas seguem em negrito. Inter 400 já vem embutida. */
+[data-tema='colheita'] [data-dados-tabela] tbody :is(input[type='text'], [data-grifo]),
+[data-tema='colheita'] [data-claude-campos] :is(input, select) {
+  font-weight: 400;
+}
+/* Colheita: setas e "Hoje" do Calendário com o escuro do tema (= fundo do MENU DADOS);
+   letra creme (contraste 15,9). */
+[data-tema='colheita'] [data-cal-nav] {
+  background-color: #1D1E1C;
+  border-color: #1D1E1C;
+  color: #FFF8F1;
+}
+[data-tema='colheita'] [data-cal-nav]:hover {
+  background-color: #3A3B38;
+  border-color: #3A3B38;
+}
+[data-tema='colheita'] [data-cal-nav]:focus-visible {
+  outline: 2px solid #FA5D00;
+  outline-offset: 2px;
+}
+
 /* Dark (tipo Taskix) = preto quente + terracota + serifada. Fraunces + Inter. */
 [data-tema='dark'] {
   --tema-fundo: #1E1D1C; --tema-campo: #1E1D1C; --tema-painel: #262524;

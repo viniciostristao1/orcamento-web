@@ -1050,8 +1050,9 @@ const DadosApp: React.FC<{
               >
                 <div className="overflow-x-auto">
                   {/* A tabela preenche o cartão (sem vão à direita quando há poucas
-                      colunas); o mínimo é a soma das colunas (rola se passar). */}
-                  <table className="border-collapse" style={{ tableLayout: 'fixed', width: '100%', minWidth: larguraTotal }}>
+                      colunas); o mínimo é a soma das colunas (rola se passar).
+                      data-dados-tabela: o tema Colheita tira o negrito das células (index.css). */}
+                  <table data-dados-tabela className="border-collapse" style={{ tableLayout: 'fixed', width: '100%', minWidth: larguraTotal }}>
                     <colgroup>
                       {tabela.larguras.map((largura, coluna) => (
                         <col key={coluna} style={{ width: largura }} />

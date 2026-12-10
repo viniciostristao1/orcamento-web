@@ -67,12 +67,15 @@ const CalendarioApp: React.FC = () => {
     // Grade do mês mais estreita no desktop (60% em telas grandes; no celular
     // mantém a largura de antes para continuar legível).
     <div data-calendario className="w-[92%] sm:w-[80%] lg:w-[60%] mx-auto">
+      {/* data-cal-nav: o tema Colheita pinta as setas e o "Hoje" com o escuro do tema
+          (o mesmo fundo do MENU DADOS) — regra no index.css. */}
       <div className="flex items-center justify-center gap-2 mb-2">
         <button
           type="button"
           onClick={() => irPara(-1)}
           aria-label="Mês anterior"
           title="Mês anterior"
+          data-cal-nav
           className={botaoNavegar}
         >
           <ChevronLeft size={18} />
@@ -90,6 +93,7 @@ const CalendarioApp: React.FC = () => {
           onClick={() => irPara(1)}
           aria-label="Próximo mês"
           title="Próximo mês"
+          data-cal-nav
           className={botaoNavegar}
         >
           <ChevronRight size={18} />
@@ -99,6 +103,7 @@ const CalendarioApp: React.FC = () => {
           onClick={() => setReferencia(agora())}
           aria-label="Voltar ao mês atual"
           title="Voltar ao mês atual"
+          data-cal-nav
           className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95 text-xs font-black uppercase tracking-widest"
         >
           Hoje
