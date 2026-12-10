@@ -1155,9 +1155,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
                     "(51) 99999-0000" pede 209px; Revisão "12.345,67" pede 161px;
                     Parcelas na largura do rótulo (70px → 88px). v0.240: o Desconto
                     em Peças (%) foi para o RESUMO LÍQUIDO (era a 3ª coluna, 172px).
-                    Em tela pequena volta a 2 por linha. WhatsApp não sai no PNG.
-                    data-claude-campos: o tema Colheita tira o negrito destes campos (index.css). */}
-                <div data-claude-campos className="grid grid-cols-2 md:grid-cols-[minmax(150px,1.3fr)_minmax(212px,1.3fr)_minmax(164px,1fr)_88px] gap-2">
+                    Em tela pequena volta a 2 por linha. WhatsApp não sai no PNG. */}
+                <div className="grid grid-cols-2 md:grid-cols-[minmax(150px,1.3fr)_minmax(212px,1.3fr)_minmax(164px,1fr)_88px] gap-2">
                   <div className="space-y-1 col-span-2 md:col-span-1">
                     <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Nome do cliente</label>
                     <input

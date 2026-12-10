@@ -669,23 +669,6 @@
 [data-tema='colheita'] [data-dados-tabela] tbody :is(input[type='text'], [data-grifo]) {
   font-weight: 400;
 }
-/* Colheita: campos do CLAUDE (nome, WhatsApp, revisão aprovada, parcelas) com negrito
-   DISCRETO = seminegrito 600 (o 900 de antes era grosso demais e sem negrito ficou
-   estranho — usuário, 10/12/2026). A Inter embutida só tem 400/700/900, por isso o 600
-   entra com NOME PRÓPRIO ('Inter Campo') e só aqui: importado na família 'Inter', ele
-   mudaria em todos os temas qualquer texto em Inter com font-semibold (hoje desenhado no
-   700), inclusive nas saídas. */
-@font-face {
-  font-family: 'Inter Campo';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2');
-}
-[data-tema='colheita'] [data-claude-campos] :is(input, select) {
-  font-family: 'Inter Campo', 'Inter', sans-serif;
-  font-weight: 600;
-}
 /* Colheita: setas e "Hoje" do Calendário com o escuro do tema (= fundo do MENU DADOS);
    letra creme (contraste 15,9). */
 [data-tema='colheita'] [data-cal-nav] {
