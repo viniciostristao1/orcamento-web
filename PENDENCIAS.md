@@ -6,11 +6,6 @@
 ## Abertas
 
 ### Funcionalidade
-- **Ajustes do Colheita + COPIAR PNEUS: aguardando o usuário** — tabelas de Dados sem negrito; setas e "Hoje" do
-  Calendário, botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema (os campos do CLAUDE ficaram como estavam, a
-  pedido); COPIAR PNEUS recolhível pela seta (todos os temas). Prontos em commit local em 10/12/2026 (prévia antes ×
-  depois mostrada). Publicar só com o "pode executar" (v0.254.0, skill `publicar-orcamento`).
-
 - **Temas claros (Duna, Creme, Latte, Papel): textos claros que somem** — na lista da Revisões o nome do cliente é
   `text-white` (quase invisível) e o modelo do carro `text-amber-400`; os avisos em `text-amber-400` (lembretes, linhas
   ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS do próprio tema; nos outros, só com o
@@ -36,6 +31,7 @@
   hora: pedir ao Suporte do GitHub ("remove cached views / sensitive data") citando o repo.
 
 ## Fechadas
+- 10/12/2026 (v0.254.0) — Ajustes do Colheita: tabelas de Dados sem negrito; setas e "Hoje" do Calendário, botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema (campos do CLAUDE no negrito original, a pedido); **COPIAR PNEUS recolhível** pela seta (todos os temas). Publicado com o "pode executar" do usuário, depois da galeria antes × depois.
 - 10/12/2026 (v0.253.0) — Tema **Colheita (claro)** (estilo Getharvest) publicado, depois da prévia com fotos Duna × Colheita aprovada pelo usuário.
 - 09/12/2026 (v0.252.0) — Gerar depois de fechar e reabrir o app DUPLICAVA o orçamento (o vínculo com o registro se perdia); linha excluída no PNG sumia ao reabrir (a prévia salva nunca era lida); "+" apertado antes de fechar o app era esquecido.
 - 09/12/2026 (v0.251.0) — Desconto em Peças vazio virava "NaN" no GERAR (agora vale 0%). Também: "1.600" lido como 1,60; total/soma da lista entrando como item; data antiga no documento ao regerar (validade vencida); histórico de 100 cortando lembretes em silêncio.

@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.254.0](#v25400) — 2026-12-10 — Colheita: botões pretos (topo e CLAUDE), tabelas de Dados sem negrito, Calendário escuro; COPIAR PNEUS recolhível (v0.254.0)
 - [v0.253.0](#v25300) — 2026-12-10 — Tema Colheita (claro), estilo Getharvest: creme, cartões brancos e um laranja (v0.253.0)
 - [v0.252.0](#v25200) — 2026-12-09 — Atalhos, Copiar imagem, Desfazer do Gerar de novo, PNG editado → lista, lembrete em 1 clique, itens frequentes (v0.252.0)
 - [v0.251.0](#v25100) — 2026-12-09 — "1.600" = mil e seiscentos, total/desconto na lista, data nova ao regerar, histórico de 500 com proteção (v0.251.0)
@@ -35,8 +36,34 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.247.0](#v24700) — 2026-12-03 — Aviso de chassi repetido só na hora do play (v0.247.0)
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
-- [v0.244.0](#v24400) — 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25400"></a>
+## 2026-12-10 — Colheita: botões pretos, tabelas de Dados sem negrito, Calendário escuro; COPIAR PNEUS recolhível (v0.254.0)
+
+**Causa:** pedidos do usuário depois de usar o Colheita (v0.253.0): (1) células das tabelas da aba Dados sem negrito;
+(2) setas e "Hoje" do Calendário com a cor escura do tema (= fundo do MENU DADOS); (3) campos do CLAUDE sem negrito →
+"negrito bem discreto" → "prefiro mais grosso como estava antes" (ficou o 900 original); (4) botões do cabeçalho do CLAUDE
+"dois meio iguais e os outros sem cor" (2 roxos + 3 bege) e os do topo, ao lado da versão, "pretos, daquela cor mais escura
+do tema"; (5) COPIAR PNEUS com "um botão para minimizar, como uma seta".
+**Feito:** CSS só do Colheita no `index.css`, por ganchos `data-*`: `[data-dados-tabela] tbody :is(input[type='text'],
+[data-grifo])` com peso 400 (campo e grifo da busca juntos; títulos das colunas seguem 900); `data-botao-escuro`
+(Calendário, cadeado/sino/notas/engrenagem e os 5 do CLAUDE; substitui o `data-cal-nav`) com
+`:is(.bg-slate-800, .bg-violet-600)` → `#1D1E1C` e ícone creme `#FFF8F1`, hover `#3A3B38`, foco laranja — o aberto
+(laranja/dourado) e o vermelho da borracha (`.hover\:bg-red-600:hover`) continuam. `BotaoHistorico` e `ClearButton`
+ganharam a prop opcional `escuro` (o Histórico do SISTEMA não muda). COPIAR PNEUS: `NeonCard` recolhível controlado +
+`src/tire/utils/copiarPneus.ts` (`flyer_copiar_recolhido_v1`, no `CHAVES_BACKUP`); recolhido, o copiar fica no cabeçalho
+(copia do estado, não do `<pre>`).
+**Validação:** `tests/temas_ganchos.test.tsx` (2: regras no CSS, os 12 botões marcados, só 1 Histórico escuro, gancho da
+tabela) e `tests/copiar_pneus_recolher.test.tsx` (2: recolhe/mostra, lembra ao reabrir, padrão aberto, no backup); suíte
+inteira verde na 1ª rodada (número no §7 do AGENTS). Chrome headless, dados fictícios: os 12 botões `rgb(29,30,28)` com
+letra `rgb(255,248,241)`, engrenagem aberta laranja, notas abertas douradas, Histórico do SISTEMA bege; células de Dados
+400 e títulos 900; saídas iguais (234 elementos, hash `462dd2fc`).
+**Arquivo:** v0.244 movida para `docs/aprendizados/v0.242-v0.244.md` (regra das ~10 entradas).
+**Gotchas:** a Inter embutida só tem 400/700/900 — o "negrito discreto" (600) precisou de `@font-face` com nome próprio
+para não mudar todo `font-semibold`, inclusive nas saídas (revertido a pedido; regra no AGENTS §2). O recolher do COPIAR
+PNEUS tem chave própria: a `orcamento_colapsados_v1` é regravada inteira pela aba Orçamentos e uma aba apagaria a escolha
+da outra.
 
 <a id="v25300"></a>
 ## 2026-12-10 — Tema Colheita (claro), estilo Getharvest: creme, cartões brancos e um laranja (v0.253.0)
@@ -206,17 +233,3 @@ DATA INICIAL (mostrado em âmbar)".
 **Arquivo:** v0.236–v0.238 movidas para `docs/aprendizados/v0.236-v0.238.md` (regra das ~10 entradas).
 **Gotcha:** o aria-label "Nome do cliente" existe nas abas Orçamentos e Revisões ao mesmo tempo (a inativa fica `hidden` mas montada) —
 em teste de Revisões usar o placeholder.
-
-<a id="v24400"></a>
-## 2026-12-03 — Coluna do centro a 85% da largura e conjunto centralizado (v0.244.0)
-
-**Causa:** pedido do usuário: reduzir a LARGURA da coluna do centro (CLAUDE / RESUMO LÍQUIDO / SISTEMA) para ~85% da atual,
-com as outras colunas iguais e a sobra de espaço nos dois lados da tela. (Diferente da v0.242, que reduziu o zoom.)
-**Feito (`OrcamentosApp.tsx`):** grade `xl:grid-cols-[124px_minmax(0,.85fr)_404px] xl:justify-center`. Truque do CSS grid:
-quando a soma das `fr` é < 1, as faixas `fr` pegam só essa fração do espaço livre — o centro fica com 85% do que tinha — e o
-`justify-content:center` reparte a sobra entre esquerda e direita. Nada de largura em px nem `max-w` no centro.
-**Medidas (px reais, com `.ui-compacta-centro` .675):** centro 596 → 507 (1280 com barra), ~594 (1366), ~636 (1920); sem rolagem
-horizontal; fileira Nome|WhatsApp|Revisão|Parcelas 212/212/164/88 em 1280; 4 cartões do RESUMO a 169 (1280), sem corte
-(pior caso "88.888,88 / 51.526,79"); margem esquerda ≈ direita.
-**Validação:** `tests/voto_registro.test.tsx` (classe da grade); captura no Chrome em 1280/1366/1920.
-**Gotcha:** o caminho `w-[85%]` no próprio centro deixava a sobra só à direita — o pedido era centralizar o conjunto.

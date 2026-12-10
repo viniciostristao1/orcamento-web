@@ -220,14 +220,12 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-10.
-- **Versão:** v0.253.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.253.0 — conferir com `gh release list`).
+- **Versão:** v0.254.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.254.0 — conferir com `gh release list`).
 - **Testes:** 637 testes em 60 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-10, em segundo plano, com os botões pretos do Colheita e o COPIAR PNEUS recolhível (verde na 1ª rodada).
-- **Publicado:** v0.253.0 (10/12/2026) — tema **Colheita (claro)** (estilo Getharvest). Cópia da v0.252.0 em
-  `/root/backups/Orcamento-v0.252.0.html`.
-- **Em preparo (commit local, sem versão e sem Release):** ajustes do Colheita pedidos em 10/12 (tabelas de Dados sem
-  negrito; setas e "Hoje" do Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do
-  CLAUDE mantidos no negrito original) e o **COPIAR PNEUS recolhível** (seta; todos os temas); publicar só com o "pode
-  executar" (vira a v0.254.0).
+- **Publicado:** v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
+  Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
+  o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
+  `/root/backups/Orcamento-v0.253.0.html`.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** "Copiar imagem" (Alt+C) colando no WhatsApp Web — o Chrome headless não testa a área de transferência;
   confirmar com o usuário no Chrome dele.
