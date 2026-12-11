@@ -535,6 +535,37 @@
 [data-tema='duna'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #424B60; }
 [data-tema='duna'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #1B2033; }
 
+/* Duna CLARO (pedido do usuário, 11/12/2026): azul-marinho do botão play (#1B2033) em
+   (1) nome do cliente na lista da Revisões (letra branca sumia no bege), (2) faixa
+   APROVADO/PARCIAL/NÃO APROVADO (letra -300 clara sumia; o fundo translúcido fica),
+   (3) botões "+" e "novo manual" do CLAUDE, (4) setas/"Hoje" e células dos dias do
+   Calendário. Só a cor NORMAL muda; o vermelho da borracha no hover segue. */
+[data-tema='duna'] input.bg-transparent.text-white:not(#printable-quote *, [data-saida='flyer'] *) { color: #1B2033; }
+[data-tema='duna'] [data-aprovacao='aprovado'] { color: #1E6B3D; border-color: #287042; }
+[data-tema='duna'] [data-aprovacao='parcial'] { color: #7A4F00; border-color: #B7791F; }
+[data-tema='duna'] [data-aprovacao='naoAprovado'] { color: #A12D24; border-color: #B3352B; }
+[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, .bg-violet-600) {
+  background-color: #1B2033;
+  border-color: #1B2033;
+  color: #F6F1E7;
+  box-shadow: none;
+}
+[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, .bg-violet-600):hover {
+  background-color: #2A3350;
+  border-color: #2A3350;
+}
+[data-tema='duna'] [data-calendario] [data-botao-escuro].hover\:bg-red-600:hover {
+  background-color: #B3352B;
+  border-color: #B3352B;
+}
+[data-tema='duna'] [data-calendario] [data-dia-calendario] {
+  background-color: #1B2033;
+  border-color: #2A3350;
+}
+[data-tema='duna'] [data-calendario] [data-dia-calendario] .text-slate-300 { color: #E6DFD0; }
+[data-tema='duna'] [data-calendario] [data-dia-calendario] .text-slate-500 { color: #B8B2A4; }
+[data-tema='duna'] [data-calendario] [data-dia-calendario] .bg-slate-800 { background-color: #F6F1E7; color: #1B2033; }
+
 /* Duna CLARO: textos de erro e confirmação fora do histórico/relatório
    (Sino, Bloqueio — menu de configurações). Toda a interface é clara no tema,
    então o override global é seguro (as saídas resetam as variáveis). */

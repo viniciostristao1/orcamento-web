@@ -125,6 +125,7 @@ const CalendarioApp: React.FC = () => {
           ) : (
             <div
               key={`${referencia.ano}-${referencia.mes}-${celula.dia}`}
+              data-dia-calendario
               className="min-h-[44px] border border-slate-800 rounded-lg p-1 bg-slate-900/40"
             >
               <div
