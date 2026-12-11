@@ -1,6 +1,6 @@
 ---
 name: publicar-orcamento
-description: Publica uma versão nova do Gerador de Orçamentos (/root/orcamento-web) com todas as checagens — cópia da versão anterior em /root/backups/, typecheck, lint, suíte inteira 1×, build autocontido, versão sincronizada, APRENDIZADOS, docs, commit+push (sem rebase), Release com Orcamento.html e conferência do link fixo e do selo no arquivo servido. Usar SÓ quando o usuário disser "pode executar" para publicar aquela versão (ou pedir "publica", "solta a versão", "manda o link"). Não usar sem essa autorização (nesse caso: commit local e parar) nem para mudança só de documentação/skills/scripts (essa é só commit+push).
+description: Publica uma versão nova do Gerador de Orçamentos com todas as checagens, backup da versão anterior, Release com Orcamento.html e conferência do link fixo e do selo. Usar quando o dono disser "pode executar" para publicar (ou pedir "publica"). Sem essa autorização: commit local e parar. Não usar para mudança só de documentação, skills ou scripts.
 ---
 
 # Publicar versão — Gerador de Orçamentos

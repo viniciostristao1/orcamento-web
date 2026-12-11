@@ -1,6 +1,6 @@
 ---
 name: medir-layout
-description: Mede e captura o app Orçamentos no Chrome headless (larguras, alturas, rolagem horizontal, antes/depois em 1280, 1366 e 1920, com a barra de rolagem do Windows simulada em 1280) usando scripts/capturar.mjs. Usar quando o usuário pedir ajuste de largura/altura/coluna, "cabe em 1280?", "sem rolagem horizontal", "capturas antes/depois" ou "meça". Não usar para validar lógica ou cálculo (isso é teste vitest — o jsdom não mede largura) nem para publicar (skill publicar-orcamento).
+description: Mede e captura o app Orçamentos no Chrome headless: larguras, rolagem horizontal, antes e depois em 1280, 1366 e 1920. Usar para ajuste de largura, altura ou coluna, "cabe em 1280?" ou capturas antes e depois. Não usar para lógica ou cálculo (teste vitest) nem para publicar (publicar-orcamento).
 ---
 
 # Medir layout — Gerador de Orçamentos

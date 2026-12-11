@@ -1,6 +1,6 @@
 ---
 name: reproduzir-relato
-description: Reproduz um erro relatado pelo usuário no Gerador de Orçamentos (lista do CLAUDE que "sumiu linha", valor errado, item sobrando ou duplicado, sobra no PNG, histórico que duplicou ou perdeu registro) ANTES de corrigir — transcreve com dados FICTÍCIOS mantendo a forma, roda o diagnóstico linha a linha (tests/diagnostico_lista.test.ts com LISTA_ARQ) na versão atual e na versão que o usuário tem (git show), escreve o teste que falha, corrige e registra a lição em 1 linha. Usar quando o usuário mandar print ou relato de erro na geração, na lista ou no histórico. Não usar para pedido de largura/altura (skill medir-layout) nem para publicar (skill publicar-orcamento).
+description: Reproduz um erro relatado no Gerador de Orçamentos antes de corrigir: transcreve com dados fictícios, roda o diagnóstico na versão atual e na que o dono tem, escreve o teste que falha e só então corrige. Usar quando o dono mandar print ou relato de erro na geração, na lista ou no histórico. Não usar para largura ou altura (medir-layout) nem para publicar (publicar-orcamento).
 ---
 
 # Reproduzir relato — Gerador de Orçamentos
