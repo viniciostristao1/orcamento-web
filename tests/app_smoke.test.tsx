@@ -402,25 +402,19 @@ describe('App — smoke test (render + processar)', () => {
     expect(screen.queryByText('Suave Arredondado')).toBeNull();
 
     // temas escondidos atrás da seta: abre só no clique
-    expect(screen.queryByText('Papel')).toBeNull();
+    expect(screen.queryByText('Latte (claro)')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    expect(screen.getByText('Papel')).toBeTruthy();
+    expect(screen.getByText('Latte (claro)')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('Papel'));
-    expect(document.documentElement.dataset.tema).toBe('papel');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('papel');
+    fireEvent.click(screen.getByText('Latte (claro)'));
+    expect(document.documentElement.dataset.tema).toBe('latte');
+    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('latte');
 
     // um dos temas novos
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     fireEvent.click(screen.getByText('Verde WhatsApp'));
     expect(document.documentElement.dataset.tema).toBe('whatsapp');
     expect(localStorage.getItem('orcamentos_tema_v1')).toBe('whatsapp');
-
-    // Grafite (estilo tabela Claude)
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-    fireEvent.click(screen.getByText('Grafite'));
-    expect(document.documentElement.dataset.tema).toBe('grafite');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('grafite');
 
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     fireEvent.click(screen.getByText('Azul'));
@@ -465,18 +459,23 @@ describe('App — smoke test (render + processar)', () => {
     // tema claro: ativa preta (branco sumiria no fundo papel)
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    fireEvent.click(screen.getByText('Papel'));
-    expect(abaDados().className).toContain('text-[#0f172a]');
+    fireEvent.click(screen.getByText('Latte (claro)'));
+    expect(abaDados().className).toContain('text-[#2a1d12]');
     expect(sublinhados()).toHaveLength(1);
   });
 
-  it('tema Creme foi removido: não aparece na lista e o salvo cai no Papel', () => {
-    localStorage.setItem('orcamentos_tema_v1', 'creme');
-    render(<App />);
-    expect(document.documentElement.dataset.tema).toBe('papel');
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    expect(screen.queryByText('Creme (claro)')).toBeNull();
+  it('temas Creme, Papel e Grafite foram removidos: não aparecem e o salvo cai no Azul', () => {
+    for (const antigo of ['creme', 'papel', 'grafite']) {
+      localStorage.setItem('orcamentos_tema_v1', antigo);
+      const { unmount } = render(<App />);
+      expect(document.documentElement.dataset.tema).toBe('azul');
+      fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
+      for (const nome of ['Creme (claro)', 'Papel', 'Grafite']) {
+        expect(screen.queryByText(nome)).toBeNull();
+      }
+      unmount();
+    }
   });
 
   it('temas novos: Dark entra com fundo quente e terracota', () => {

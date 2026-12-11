@@ -107,57 +107,6 @@
    continuam resetadas mais abaixo, então o PNG do cliente não muda).
    ========================================================================== */
 
-/* Papel = off-white + botões pretos + detalhe verde. Space Grotesk + Inter. */
-[data-tema='papel'] {
-  --tema-fundo: #FAF8F5;
-  --tema-campo: #f0ebe4;
-  --tema-painel: #ffffff;
-  --tema-borda-forte: #ddd5c9;
-  --tema-borda-media: #e2dacd;
-  --tema-texto-fraco: #a09a90;
-  --tema-texto-suave: #7d776e;
-  --tema-texto-medio: #57524a;
-  --tema-texto-medio2: #3a352e;
-  --tema-texto: #24211c;
-  --tema-titulo: #1A1A1A;
-  --tema-acento: #1B1B1B;
-  --tema-acento-2: #2e2e2e;
-  --tema-acento-claro: #4a4a4a;
-  --tema-acento-clarissimo: #8a8a8a;
-  --tema-acento-escuro: #000000;
-  --tema-acento-texto: #3d3d3d;
-  --tema-sucesso: #15924A;
-  --tema-sucesso-2: #1E9E6A;
-  --tema-sucesso-claro: #3fbf8c;
-  --tema-sucesso-escuro: #bbe4c9;
-  --tema-ambar: #1E9E6A;
-  --tema-ambar-claro: #7ed3ac;
-  --tema-sombra-sucesso: #bbe4c9;
-  --tema-tracking-widest: 0.08em;
-  --tema-fonte-titulo: 'Space Grotesk', sans-serif;
-  --tema-fonte-conteudo: 'Inter', sans-serif;
-}
-
-/* Papel CLARO: campos com letra escura + sub-aba fechada em verde + logo
-   escuro (mesmo tratamento do Latte/Creme — preenchimentos brancos somem). */
-[data-tema='papel'] .campo-tema {
-  border-color: #d8d0c2;
-  color: #24211c;
-}
-
-/* Papel: sub-aba fechada em verde claro (detalhe do tema). */
-[data-tema='papel'] .subaba-fechada {
-  background-color: #d5edde;
-  color: #14714b;
-}
-[data-tema='papel'] .subaba-fechada:hover {
-  background-color: #c2e4d2;
-}
-/* Papel: o logo Toyota é branco puro (some no fundo claro) — escurece. */
-[data-tema='papel'] .logo-toyota {
-  filter: brightness(0) opacity(0.82);
-}
-
 /* Verde WhatsApp = escuro com verde do Zap. Poppins + Inter. */
 [data-tema='whatsapp'] {
   --tema-fundo: #0b141a;
@@ -189,69 +138,8 @@
   --tema-fonte-conteudo: 'Inter', sans-serif;
 }
 
-/* Grafite = estilo das TABELAS do Claude.ai: quase-preto, cabeçalho um tom mais
-   claro, linhas de grade sutis, texto claro, fonte Plus Jakarta Sans. Acento azul
-   suave (a referência é grayscale; azul p/ os botões terem contraste com texto branco). */
-[data-tema='grafite'] {
-  --tema-fundo: #0c0c0c;
-  --tema-campo: #0c0c0c;
-  --tema-painel: #161616;
-  --tema-borda-forte: #242424;
-  --tema-borda-media: #2f2f2f;
-  --tema-texto-fraco: #6e6e6c;
-  --tema-texto-suave: #8c8c88;
-  --tema-texto-medio: #ababa6;
-  --tema-texto-medio2: #cfcfcb;
-  --tema-texto: #ecece8;
-  --tema-titulo: #f7f5f6;
-  --tema-acento: #4c7ef3;
-  --tema-acento-2: #6b93f5;
-  --tema-acento-claro: #8fb0f8;
-  --tema-acento-clarissimo: #b9cdfb;
-  --tema-acento-escuro: #3a63c8;
-  --tema-acento-texto: #0a1428;
-  --tema-sucesso: #3fa968;
-  --tema-sucesso-2: #4cb874;
-  --tema-sucesso-claro: #6fcb90;
-  --tema-sucesso-escuro: #10331f;
-  --tema-ambar: #d9a441;
-  --tema-ambar-claro: #ecc677;
-  --tema-sombra-sucesso: #10331f;
-  --tema-tracking-widest: 0.06em;
-  --tema-fonte-titulo: 'Plus Jakarta Sans', sans-serif;
-  --tema-fonte-conteudo: 'Plus Jakarta Sans', sans-serif;
-}
-/* Grafite: chapado (sem neon/sombra) + o cabeçalho da tabela (Dados) fica mais
-   CLARO que o corpo (a marca do estilo Claude), e o conteúdo usa a fonte do tema.
-   Meia-noite usa o MESMO fundo de cabeçalho (painel) — é a cor da linha
-   ITEM/DESCRIÇÃO/VALOR que o usuário pediu igual à do grafite. */
-[data-tema='grafite'] button { box-shadow: none; }
-[data-tema='grafite'] [data-neon-glow] { display: none !important; }
-[data-tema='grafite'] [data-neon-dot] { background-color: var(--tema-acento) !important; box-shadow: none !important; }
-[data-tema='grafite'] [data-neon-box] { box-shadow: none !important; }
-[data-tema='grafite'] thead th,
+/* Meia-noite: cabeçalho da tabela (Dados) um tom mais claro (cor da linha ITEM/DESCRIÇÃO/VALOR). */
 [data-tema='meianoite'] thead th { background-color: var(--tema-painel) !important; }
-/* Grafite: TÍTULOS das colunas em NEGRITO (caixa normal), e as CÉLULAS do corpo em
-   peso normal — o inverso do estranho "célula em negrito, título não".
-   O overlay data-grifo precisa das MESMAS regras do input (senão o mark
-   descola do texto — bug "FACIL(FACIL)" no cabeçalho). */
-[data-tema='grafite'] thead th input,
-[data-tema='grafite'] thead th [data-grifo] {
-  color: var(--tema-texto);
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: 0;
-}
-[data-tema='grafite'] thead th [data-grifo] {
-  color: transparent;
-}
-[data-tema='grafite'] tbody td input,
-[data-tema='grafite'] tbody td [data-grifo] {
-  font-weight: 400;
-}
-[data-tema='grafite'] tbody td [data-grifo] {
-  color: transparent;
-}
 /* O mark do grifo nunca tem padding: padding desloca o termo de baixo e
    empurra o sufixo (fantasma/duplicação). Herda fonte/transform do overlay. */
 [data-grifo] mark {
@@ -266,8 +154,7 @@
    TEMAS SOFISTICADOS (galeria 10/2026) + CLAROS NOVOS — só paleta + fonte da
    INTERFACE. As saídas (#printable-quote / flyer) resetam tudo mais abaixo →
    o PNG do cliente NÃO muda. Acentos claros (bege/cobre) ganham texto ESCURO
-   no botão primário logo adiante. Creme/Papel têm acento PRETO: o branco do
-   botão segue legível, sem override.
+   no botão primário logo adiante. 
    ========================================================================== */
 
 /* 01 · Azul-meia-noite & Bege — navy escuro, botão bege, títulos serifados. */
@@ -409,29 +296,6 @@
 [data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #3a2a1c; }
 [data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #3a2a1c; }
 
-/* Papel CLARO: pastéis dos cartões do histórico somem no fundo claro.
-   Mesmos escuros do Latte (só dentro do histórico). */
-[data-tema='papel'] [data-historico] .text-sky-300 { color: #1c4e80; }
-[data-tema='papel'] [data-historico] .text-blue-300 { color: #1d4e9e; }
-[data-tema='papel'] [data-historico] .text-amber-300 { color: #8a5a00; }
-[data-tema='papel'] [data-historico] .text-teal-300 { color: #0b6b5f; }
-[data-tema='papel'] [data-historico] .text-green-300 { color: #1e7a45; }
-[data-tema='papel'] [data-historico] .text-violet-300 { color: #5b3fa8; }
-[data-tema='papel'] [data-historico] .text-red-300 { color: #b3352b; }
-[data-tema='papel'] [data-historico] .text-slate-400 { color: #5b4a38; }
-[data-tema='papel'] [data-historico] .text-slate-500 { color: #6e5b42; }
-[data-tema='papel'] [data-historico] .text-slate-600 { color: #6e5b42; }
-
-/* Papel CLARO: % do relatório + Sim/Não da coluna APROVADO (idem Latte). */
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-green-400 { color: #1e7a45; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-amber-300 { color: #8a5a00; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-red-400 { color: #b3352b; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-blue-300 { color: #1d4e9e; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-400 { color: #5b4a38; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-500 { color: #6e5b42; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-600 { color: #6e5b42; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #3a2a1c; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #3a2a1c; }
 
 /* Duna (claro) = bege quente + marinho + dourado. Fraunces (com itálico) + Inter.
    Contrastes medidos (WCAG): texto #1B2033/fundo 13,98 · título/fundo 15,25 ·
@@ -708,20 +572,16 @@
 }
 
 /* Interface chapada nos temas (sem brilho neon, sem sombra nos botões). */
-[data-tema='papel'] button,
 [data-tema='whatsapp'] button {
   box-shadow: none;
 }
-[data-tema='papel'] [data-neon-glow],
 [data-tema='whatsapp'] [data-neon-glow] {
   display: none !important;
 }
-[data-tema='papel'] [data-neon-dot],
 [data-tema='whatsapp'] [data-neon-dot] {
   background-color: var(--tema-acento) !important;
   box-shadow: none !important;
 }
-[data-tema='papel'] [data-neon-box],
 [data-tema='whatsapp'] [data-neon-box] {
   box-shadow: none !important;
 }
@@ -753,14 +613,8 @@ nav.menu-dados .menu-dados-busca {
 [data-tema='azul'] nav.menu-dados {
   background-color: #0A0F1C;
 }
-[data-tema='papel'] nav.menu-dados {
-  background-color: #1B1B1B;
-}
 [data-tema='whatsapp'] nav.menu-dados {
   background-color: #0B141A;
-}
-[data-tema='grafite'] nav.menu-dados {
-  background-color: #0C0C0C;
 }
 [data-tema='meianoite'] nav.menu-dados {
   background-color: #0E1B30;
