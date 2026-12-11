@@ -316,26 +316,26 @@
    sóbrio da galeria. */
 [data-tema='meianoite'] button,
 [data-tema='cobre'] button, [data-tema='latte'] button,
-[data-tema='creme'] button, [data-tema='dark'] button,
+[data-tema='dark'] button,
 [data-tema='duna'] button {
   box-shadow: none;
 }
 [data-tema='meianoite'] [data-neon-glow],
 [data-tema='cobre'] [data-neon-glow],
-[data-tema='latte'] [data-neon-glow], [data-tema='creme'] [data-neon-glow],
+[data-tema='latte'] [data-neon-glow],
 [data-tema='dark'] [data-neon-glow], [data-tema='duna'] [data-neon-glow] {
   display: none !important;
 }
 [data-tema='meianoite'] [data-neon-dot],
 [data-tema='cobre'] [data-neon-dot],
-[data-tema='latte'] [data-neon-dot], [data-tema='creme'] [data-neon-dot],
+[data-tema='latte'] [data-neon-dot],
 [data-tema='dark'] [data-neon-dot], [data-tema='duna'] [data-neon-dot] {
   background-color: var(--tema-acento) !important;
   box-shadow: none !important;
 }
 [data-tema='meianoite'] [data-neon-box],
 [data-tema='cobre'] [data-neon-box],
-[data-tema='latte'] [data-neon-box], [data-tema='creme'] [data-neon-box],
+[data-tema='latte'] [data-neon-box],
 [data-tema='dark'] [data-neon-box], [data-tema='duna'] [data-neon-box] {
   box-shadow: none !important;
 }
@@ -409,60 +409,29 @@
 [data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #3a2a1c; }
 [data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #3a2a1c; }
 
-/* Creme (claro) = bege + botões pretos + detalhe terracota. Fraunces + Inter. */
-[data-tema='creme'] {
-  --tema-fundo: #F5F0E6; --tema-campo: #ece3d2; --tema-painel: #fffdf9;
-  --tema-borda-forte: #d9cbae; --tema-borda-media: #e0d3b8;
-  --tema-texto-fraco: #a89a80; --tema-texto-suave: #8b7c62; --tema-texto-medio: #6e604a;
-  --tema-texto-medio2: #544832; --tema-texto: #3a3128; --tema-titulo: #2a2118;
-  --tema-acento: #1B1B1B; --tema-acento-2: #2e2e2e; --tema-acento-claro: #4a4a4a;
-  --tema-acento-clarissimo: #8f8a80; --tema-acento-escuro: #000000; --tema-acento-texto: #333333;
-  --tema-sucesso: #2e7d4f; --tema-sucesso-2: #389659; --tema-sucesso-claro: #4caf6e; --tema-sucesso-escuro: #bbe4c9;
-  --tema-ambar: #C96F4A; --tema-ambar-claro: #dd9a82; --tema-sombra-sucesso: #bbe4c9;
-  --tema-tracking-widest: 0.08em;
-  --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
-}
-
-/* Creme CLARO: campos com letra escura + sub-aba em terracota + logo escuro
-   (mesmo tratamento do Latte/Papel). */
-[data-tema='creme'] .campo-tema {
-  border-color: #d9cbae;
-  color: #2a2118;
-}
-[data-tema='creme'] .subaba-fechada {
-  background-color: #ecd9c8;
-  color: #8a4a2e;
-}
-[data-tema='creme'] .subaba-fechada:hover {
-  background-color: #e2c9b2;
-}
-[data-tema='creme'] .logo-toyota {
-  filter: brightness(0) opacity(0.82);
-}
-
-/* Papel/Creme CLAROS: pastéis dos cartões do histórico somem no fundo claro.
+/* Papel CLARO: pastéis dos cartões do histórico somem no fundo claro.
    Mesmos escuros do Latte (só dentro do histórico). */
-[data-tema='papel'] [data-historico] .text-sky-300, [data-tema='creme'] [data-historico] .text-sky-300 { color: #1c4e80; }
-[data-tema='papel'] [data-historico] .text-blue-300, [data-tema='creme'] [data-historico] .text-blue-300 { color: #1d4e9e; }
-[data-tema='papel'] [data-historico] .text-amber-300, [data-tema='creme'] [data-historico] .text-amber-300 { color: #8a5a00; }
-[data-tema='papel'] [data-historico] .text-teal-300, [data-tema='creme'] [data-historico] .text-teal-300 { color: #0b6b5f; }
-[data-tema='papel'] [data-historico] .text-green-300, [data-tema='creme'] [data-historico] .text-green-300 { color: #1e7a45; }
-[data-tema='papel'] [data-historico] .text-violet-300, [data-tema='creme'] [data-historico] .text-violet-300 { color: #5b3fa8; }
-[data-tema='papel'] [data-historico] .text-red-300, [data-tema='creme'] [data-historico] .text-red-300 { color: #b3352b; }
-[data-tema='papel'] [data-historico] .text-slate-400, [data-tema='creme'] [data-historico] .text-slate-400 { color: #5b4a38; }
-[data-tema='papel'] [data-historico] .text-slate-500, [data-tema='creme'] [data-historico] .text-slate-500 { color: #6e5b42; }
-[data-tema='papel'] [data-historico] .text-slate-600, [data-tema='creme'] [data-historico] .text-slate-600 { color: #6e5b42; }
+[data-tema='papel'] [data-historico] .text-sky-300 { color: #1c4e80; }
+[data-tema='papel'] [data-historico] .text-blue-300 { color: #1d4e9e; }
+[data-tema='papel'] [data-historico] .text-amber-300 { color: #8a5a00; }
+[data-tema='papel'] [data-historico] .text-teal-300 { color: #0b6b5f; }
+[data-tema='papel'] [data-historico] .text-green-300 { color: #1e7a45; }
+[data-tema='papel'] [data-historico] .text-violet-300 { color: #5b3fa8; }
+[data-tema='papel'] [data-historico] .text-red-300 { color: #b3352b; }
+[data-tema='papel'] [data-historico] .text-slate-400 { color: #5b4a38; }
+[data-tema='papel'] [data-historico] .text-slate-500 { color: #6e5b42; }
+[data-tema='papel'] [data-historico] .text-slate-600 { color: #6e5b42; }
 
-/* Papel/Creme CLAROS: % do relatório + Sim/Não da coluna APROVADO (idem Latte). */
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-green-400, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-green-400 { color: #1e7a45; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-amber-300, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-amber-300 { color: #8a5a00; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-red-400, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-red-400 { color: #b3352b; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-blue-300, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-blue-300 { color: #1d4e9e; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-400, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-400 { color: #5b4a38; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-500, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-500 { color: #6e5b42; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-600, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-600 { color: #6e5b42; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #3a2a1c; }
-[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200, [data-tema='creme'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #3a2a1c; }
+/* Papel CLARO: % do relatório + Sim/Não da coluna APROVADO (idem Latte). */
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-green-400 { color: #1e7a45; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-amber-300 { color: #8a5a00; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-red-400 { color: #b3352b; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-blue-300 { color: #1d4e9e; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-400 { color: #5b4a38; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-500 { color: #6e5b42; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-600 { color: #6e5b42; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #3a2a1c; }
+[data-tema='papel'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #3a2a1c; }
 
 /* Duna (claro) = bege quente + marinho + dourado. Fraunces (com itálico) + Inter.
    Contrastes medidos (WCAG): texto #1B2033/fundo 13,98 · título/fundo 15,25 ·
@@ -544,13 +513,13 @@
 [data-tema='duna'] [data-aprovacao='aprovado'] { color: #1E6B3D; border-color: #287042; }
 [data-tema='duna'] [data-aprovacao='parcial'] { color: #7A4F00; border-color: #B7791F; }
 [data-tema='duna'] [data-aprovacao='naoAprovado'] { color: #A12D24; border-color: #B3352B; }
-[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, .bg-violet-600) {
+[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, header *, .bg-violet-600) {
   background-color: #1B2033;
   border-color: #1B2033;
   color: #F6F1E7;
   box-shadow: none;
 }
-[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, .bg-violet-600):hover {
+[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, header *, .bg-violet-600):hover {
   background-color: #2A3350;
   border-color: #2A3350;
 }
@@ -738,13 +707,6 @@
   --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
 }
 
-/* Creme: conteúdo das células (aba Dados) sem negrito (input + grifo juntos,
-   senão as larguras divergem e o destaque desalinha). Cabeçalho segue bold. */
-[data-tema='creme'] tbody td input[type='text'],
-[data-tema='creme'] tbody td [data-grifo] {
-  font-weight: 400;
-}
-
 /* Interface chapada nos temas (sem brilho neon, sem sombra nos botões). */
 [data-tema='papel'] button,
 [data-tema='whatsapp'] button {
@@ -808,9 +770,6 @@ nav.menu-dados .menu-dados-busca {
 }
 [data-tema='latte'] nav.menu-dados {
   background-color: #553720;
-}
-[data-tema='creme'] nav.menu-dados {
-  background-color: #1B1B1B;
 }
 [data-tema='dark'] nav.menu-dados {
   background-color: #1E1D1C;

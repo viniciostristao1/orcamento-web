@@ -6,7 +6,6 @@ export type Tema =
   | 'meianoite'
   | 'cobre'
   | 'latte'
-  | 'creme'
   | 'dark'
   | 'duna'
   | 'colheita';
@@ -21,7 +20,6 @@ export const TEMAS_VALIDOS: readonly Tema[] = [
   'meianoite',
   'cobre',
   'latte',
-  'creme',
   'dark',
   'duna',
   'colheita',
@@ -36,6 +34,7 @@ export const TEMAS_VALIDOS: readonly Tema[] = [
 const LEGADO: Record<string, Tema> = {
   original: 'azul',
   claude: 'azul',
+  creme: 'papel', // removido na v0.255.0
 };
 
 export const lerTemaSalvo = (): Tema => {

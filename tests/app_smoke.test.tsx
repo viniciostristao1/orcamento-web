@@ -470,14 +470,13 @@ describe('App — smoke test (render + processar)', () => {
     expect(sublinhados()).toHaveLength(1);
   });
 
-  it('temas novos: Creme entra com fundo bege e acento preto', () => {
-    localStorage.removeItem('orcamentos_tema_v1');
+  it('tema Creme foi removido: não aparece na lista e o salvo cai no Papel', () => {
+    localStorage.setItem('orcamentos_tema_v1', 'creme');
     render(<App />);
+    expect(document.documentElement.dataset.tema).toBe('papel');
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    fireEvent.click(screen.getByText('Creme (claro)'));
-    expect(document.documentElement.dataset.tema).toBe('creme');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('creme');
+    expect(screen.queryByText('Creme (claro)')).toBeNull();
   });
 
   it('temas novos: Dark entra com fundo quente e terracota', () => {

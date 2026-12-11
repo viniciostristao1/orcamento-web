@@ -162,11 +162,11 @@ const AppInterno: React.FC = () => {
   };
 
   // Ideia 01 (sublinhado): só texto, ativa com traço âmbar embaixo.
-  // Nos claros (papel/creme/latte) o texto é preto: os tons slate são remapeados pelo tema
+  // Nos claros (papel/latte) o texto é preto: os tons slate são remapeados pelo tema
   // (`@theme inline`), então aqui vão hex literais (não remapeiam e não somem).
   // Latte idem, no seu tom mais escuro (igual aos campos Nº/DATA).
   // Colheita: preto-tinta na ativa (o traço laranja vem do `--tema-ambar`) e pedra-quente nas outras.
-  const claro = tema === 'papel' || tema === 'latte' || tema === 'creme' || tema === 'duna' || tema === 'colheita';
+  const claro = tema === 'papel' || tema === 'latte' || tema === 'duna' || tema === 'colheita';
   const abaAtiva = tema === 'latte'
     ? 'text-[#2a1d12]'
     : tema === 'duna'

@@ -55,6 +55,8 @@
 - Tema **Colheita (claro)** no estilo Getharvest escolhido pelo usuário: fundo creme, cartões brancos, laranja só em botão de ação e aba ativa, lembretes e Pneus em dourado; títulos em Fraunces e texto em Inter (v0.253, 10/12/2026).
 - Colheita: células das tabelas da aba Dados **sem negrito**; setas e "Hoje" do Calendário com o **escuro do tema** (= fundo do MENU DADOS); campos do CLAUDE (nome, WhatsApp, revisão aprovada, parcelas) ficam com o **negrito original** — testados sem negrito e com seminegrito 600, o usuário preferiu o de antes. Os outros temas não mudam (v0.254, 10/12/2026).
 - Colheita: os **4 botões do topo** (cadeado, sino, notas, engrenagem) e os **5 do cabeçalho do CLAUDE** (+ e novo manual, que eram roxos, Histórico, Voltar ao último, borracha) no **preto do tema** com ícone creme ("dois meio iguais e os outros sem cor"). Aberto continua laranja (notas: dourado) e a borracha vermelha ao passar o mouse; o Histórico do SISTEMA e o copiar do COPIAR PNEUS seguem bege até o usuário pedir (v0.254, 10/12/2026).
+- Duna claro (11/12/2026): nome do cliente na lista da Revisões, letra da faixa APROVADO/PARCIAL/NÃO APROVADO, "+" e "novo manual" do CLAUDE, os 4 botões do topo e setas/"Hoje"/dias do Calendário no **azul-marinho do play** (`#1B2033`).
+- Tema **Creme removido** (11/12/2026); quem o tinha salvo cai no Papel.
 - Tire Flyer: **COPIAR PNEUS minimizável** pela seta no cabeçalho, em todos os temas; recolhido, o botão de copiar fica à mão; a escolha é lembrada (`flyer_copiar_recolhido_v1`, no backup) (v0.254, 10/12/2026).
 - Abas em **sublinhado** (só texto, traço na ativa) (v0.102).
 - Header só com logo + selo de versão (v0.119).

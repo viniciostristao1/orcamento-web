@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.255.0](#v25500) — 2026-12-11 — Duna claro: nome do cliente, faixa APROVADO, botões + e topo, Calendário em azul-marinho; tema Creme removido (v0.255.0)
 - [v0.254.0](#v25400) — 2026-12-10 — Colheita: botões pretos (topo e CLAUDE), tabelas de Dados sem negrito, Calendário escuro; COPIAR PNEUS recolhível (v0.254.0)
 - [v0.253.0](#v25300) — 2026-12-10 — Tema Colheita (claro), estilo Getharvest: creme, cartões brancos e um laranja (v0.253.0)
 - [v0.252.0](#v25200) — 2026-12-09 — Atalhos, Copiar imagem, Desfazer do Gerar de novo, PNG editado → lista, lembrete em 1 clique, itens frequentes (v0.252.0)
@@ -37,6 +38,19 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25500"></a>
+## 2026-12-11 — Duna claro em azul-marinho; tema Creme removido (v0.255.0)
+
+**Causa:** prints do usuário no Duna Claro: nome do cliente (`text-white`) e letra da faixa APROVADO (`text-green-300`) sumiam no
+bege; pediu os botões "+" do CLAUDE, os do topo ao lado da versão e as setas/"Hoje"/dias do Calendário no azul-marinho do
+play (`#1B2033`); e a remoção do tema Creme.
+**Feito:** CSS só do Duna no `index.css`: `input.bg-transparent.text-white` → marinho; `[data-aprovacao=…]` com letra escura
+(verde/âmbar/vermelho); `[data-botao-escuro]:is([data-calendario] *, header *, .bg-violet-600)` → `#1B2033`, letra `#F6F1E7`,
+hover `#2A3350` (o aberto — `bg-blue-600`/âmbar — e os botões bege do CLAUDE ficam como estavam); gancho novo
+`data-dia-calendario` nas células dos dias (fundo marinho, número claro, "hoje" em bege). Creme: saiu de `Tema`,
+`TEMAS_VALIDOS`, `OPCOES`, `App.tsx` e de todo o CSS; quem tinha `creme` salvo vai para **Papel** (`LEGADO`).
+**Validação:** typecheck, lint, suíte inteira (635 verdes, 1 pulado) e build autocontido.
 
 <a id="v25400"></a>
 ## 2026-12-10 — Colheita: botões pretos, tabelas de Dados sem negrito, Calendário escuro; COPIAR PNEUS recolhível (v0.254.0)
