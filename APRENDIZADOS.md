@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.256.0](#v25600) — 2026-12-11 — Temas Papel e Grafite removidos (salvos → Azul) (v0.256.0)
 - [v0.255.0](#v25500) — 2026-12-11 — Duna claro: nome do cliente, faixa APROVADO, botões + e topo, Calendário em azul-marinho; tema Creme removido (v0.255.0)
 - [v0.254.0](#v25400) — 2026-12-10 — Colheita: botões pretos (topo e CLAUDE), tabelas de Dados sem negrito, Calendário escuro; COPIAR PNEUS recolhível (v0.254.0)
 - [v0.253.0](#v25300) — 2026-12-10 — Tema Colheita (claro), estilo Getharvest: creme, cartões brancos e um laranja (v0.253.0)
@@ -38,6 +39,15 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25600"></a>
+## 2026-12-11 — Temas Papel e Grafite removidos (v0.256.0)
+
+**Causa:** pedido do usuário ("Tema grafite pode remover. Tema papel pode remover.") logo depois do Creme.
+**Feito:** `papel` e `grafite` saíram de `Tema`, `TEMAS_VALIDOS`, `OPCOES`, `App.tsx` e do CSS (blocos, histórico/relatório,
+chapado, menu-dados). A regra `thead th` do Meia-noite dividia seletor com o Grafite → ficou própria. Quem tinha
+`creme`/`papel`/`grafite` salvo cai no **Azul** (validação de `TEMAS_VALIDOS`; o `LEGADO` do `creme→papel` saiu).
+**Validação:** typecheck, lint, suíte inteira (633 verdes, 1 pulado) e build autocontido.
 
 <a id="v25500"></a>
 ## 2026-12-11 — Duna claro em azul-marinho; tema Creme removido (v0.255.0)

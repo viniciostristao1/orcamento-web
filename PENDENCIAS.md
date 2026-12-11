@@ -6,10 +6,10 @@
 ## Abertas
 
 ### Funcionalidade
-- **Temas claros (Duna, Latte, Papel): textos claros que somem** — na lista da Revisões o nome do cliente é
+- **Temas claros (Duna, Latte): textos claros que somem** — na lista da Revisões o nome do cliente é
   `text-white` (quase invisível) e o modelo do carro `text-amber-400`; os avisos em `text-amber-400` (lembretes, linhas
   ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS do próprio tema; nos outros, só com o
-  OK do usuário (muda a aparência de temas já em uso). Duna corrigido em 11/12/2026 (v0.255.0); Latte e Papel usam as mesmas
+  OK do usuário (muda a aparência de temas já em uso). Duna corrigido em 11/12/2026 (v0.255.0); o Latte usam as mesmas
   classes sem correção no CSS (conferir no Chrome ao corrigir).
 
 - **Copiar imagem (v0.252): confirmar no Chrome do usuário** que o botão / Alt+C cola a imagem no WhatsApp Web com Ctrl+V — o Chrome headless não testa a área de transferência. Se não colar, o app avisa para usar "Baixar imagem".

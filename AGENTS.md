@@ -136,7 +136,7 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `@font-face` com NOME PRÓPRIO, usado só onde se quer (o 600 foi testado assim nos campos do CLAUDE e o usuário preferiu o
   900 original, 2026-12-10); importar o peso na família `'Inter'` mudaria todo `font-semibold`, inclusive nas saídas.
   Conferir no build que o `src` do `@font-face` virou `data:`.
-- **Testes:** 636 testes em 60 arquivos: 635 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-11, em segundo plano, com o Duna em azul-marinho e sem o Creme (verde na 1ª rodada).
+- **Testes:** 634 testes em 60 arquivos: 633 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-11, em segundo plano, sem Creme, Papel e Grafite (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -220,9 +220,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-11.
-- **Versão:** v0.255.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.255.0 — conferir com `gh release list`).
-- **Testes:** 636 testes em 60 arquivos: 635 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-11, em segundo plano, com o Duna em azul-marinho e sem o Creme (verde na 1ª rodada).
-- **Publicado:** v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
+- **Versão:** v0.256.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.256.0 — conferir com `gh release list`).
+- **Testes:** 636 testes em 60 arquivos: 635 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-11, em segundo plano, sem Creme, Papel e Grafite (verde na 1ª rodada).
+- **Publicado:** v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
   `/root/backups/Orcamento-v0.253.0.html`.
@@ -329,7 +329,7 @@ inteira pela aba Orçamentos), `dados_tabelas`, `rotulos`, `lembretes_rapidos`, 
 `revisoes_historico`, `revisoes_ordem_lista`, `revisoes_texto`, `revisoes_ultima_busca`,
 `app_bloqueio_senha`, `backup_ultimo`, `zap_*` (legado da aba Whats, só para restaurar backup antigo).
 
-**Temas** (10, `src/utils/tema.ts` → `TEMAS_VALIDOS`; o `creme` saiu na v0.255.0 e cai no `papel`): azul (padrão), papel, whatsapp, grafite,
+**Temas** (8, `src/utils/tema.ts` → `TEMAS_VALIDOS`; `creme` (v0.255), `papel` e `grafite` (v0.256) saíram e caem no `azul`): azul (padrão), whatsapp,
 meianoite, cobre, latte, dark, duna, colheita. Adicionar tema = slug no `tema.ts` + bloco
 `[data-tema='x']` no `index.css` com TODAS as variáveis `--tema-*` (o `tests/temas_css.test.ts` confere) + entrada
 `OPCOES` em `ConfiguracoesTema.tsx` (+ `claro` no `App.tsx` se o fundo for claro).
