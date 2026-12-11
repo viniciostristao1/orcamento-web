@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 // Relato 11/12/2026: "Contatados (32)" mas só 3 na tela, e o cliente chamado no WhatsApp não aparecia na busca.
-// Causa: a DATA INICIAL escondia as previsões antigas e a busca só procurava dentro do que a data deixava passar.
+// Causa: a data do campo (anotação da última pesquisa do usuário) filtrava a lista e a busca. Ela NÃO é filtro.
 const item = (i: number, nome: string, dataPrevista: string, chamado: boolean) => ({
   id: `seed-${i}`,
   criadoEm: new Date().toISOString(),
@@ -48,22 +48,21 @@ const abrir = () => {
   fireEvent.click(screen.getByRole('tab', { name: /Contatados/ }));
 };
 
-describe('Revisões: DATA INICIAL × contador × busca', () => {
-  it('avisa quantos contatados a DATA INICIAL está escondendo', () => {
+describe('Revisões: a data do campo é só anotação (não filtra)', () => {
+  it('Contatados mostra TODOS (contador = linhas), qualquer que seja a data anotada', () => {
     abrir();
     expect(screen.getByRole('tab', { name: /Contatados \(2\)/ })).toBeTruthy();
-    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(1);
-    expect(document.querySelector('[data-ocultos-data]')?.textContent).toContain('1 antes de 10/12/2026');
+    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(2);
+    expect(screen.getByText(/Exibindo 2 de 2 registros/)).toBeTruthy();
   });
 
-  it('a busca acha o contatado mesmo com previsão antes da DATA INICIAL', () => {
+  it('a busca acha o contatado com previsão antes da data anotada', () => {
     abrir();
     fireEvent.click(screen.getByRole('button', { name: 'Buscar na lista' }));
     fireEvent.change(screen.getByLabelText('Buscar por nome ou chassi'), { target: { value: 'ANTIGO' } });
     const linhas = document.querySelectorAll('tr[data-revisao]');
     expect(linhas).toHaveLength(1);
     expect(linhas[0].getAttribute('data-revisao')).toBe('seed-2');
-    expect(document.querySelector('[data-ocultos-data]')).toBeNull();
   });
 
   it('busca de quem está só na outra aba diz onde ele está', () => {

@@ -29,7 +29,6 @@ import {
   inputParaDataPtBr,
   filtrarListaRevisoes,
   filtrarPorChamado,
-  filtrarPorPeriodo,
   lerOrdemListaRevisoes,
   lerUltimaBusca,
   limparChamadosRevisoes,
@@ -167,18 +166,13 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   // Sub-aba: Contatados = com check, Próximas = sem check; busca e copiar
   // seguem o visível da sub-aba aberta.
   const listaPorAba = filtrarPorChamado(listaOrdenada, abaLista === 'contatados');
-  // Data inicial (um campo só): filtra por data prevista a partir dela, sem
-  // limite final; busca e copiar seguem o visível.
-  const listaPorPeriodo = filtrarPorPeriodo(listaPorAba, dataIni, '');
+  // v0.257: a data do campo NÃO filtra a lista — é só a anotação do usuário da última pesquisa que ele fez no
+  // sistema da empresa (quais passagens ele já trouxe). A lista mostra tudo da sub-aba, em qualquer data.
   // Busca (lupa): filtra por nome do cliente ou chassi; o copiar segue o visível.
-  // v0.257: a BUSCA ignora a DATA INICIAL (antes só procurava dentro do que a data deixava passar e um cliente
-  // com previsão antiga "sumia"); a sub-aba continua valendo e, se o nome está só na outra, a mensagem avisa.
-  const listaVisivelBase = busca.trim() ? filtrarListaRevisoes(listaPorAba, busca) : listaPorPeriodo;
+  const listaVisivelBase = busca.trim() ? filtrarListaRevisoes(listaPorAba, busca) : listaPorAba;
   const achadosNaOutraAba = busca.trim()
     ? filtrarListaRevisoes(filtrarPorChamado(listaOrdenada, abaLista !== 'contatados'), busca).length
     : 0;
-  // Quantas da sub-aba a DATA INICIAL está escondendo (o contador da aba conta todas).
-  const ocultosPelaData = busca.trim() ? 0 : listaPorAba.length - listaPorPeriodo.length;
   // Pin do destaque: enquanto data e busca forem as do clique no aviso/sino,
   // o item destacado entra na lista mesmo fora do filtro (na ordem geral, com
   // o anel âmbar); mudou a data ou a busca, o pin solta e ele filtra normal.
@@ -201,7 +195,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
         )
       : listaVisivelBase;
   // Contador "X de Y": o Y acompanha o pin (item fora do período conta junto).
-  const totalContador = (busca.trim() ? listaPorAba.length : listaPorPeriodo.length) + pinsFora.filter((p) => !listaPorPeriodo.some((r) => r.id === p.id)).length;
+  const totalContador = listaPorAba.length + pinsFora.filter((p) => !listaPorAba.some((r) => r.id === p.id)).length;
 
   // Troca a data inicial (pt-BR) e persiste no navegador; vazio limpa
   // o filtro (sem limite). Inválida não salva.
@@ -287,7 +281,6 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
     // Diz o que aconteceu e se o item estava fora do filtro.
     let aviso = jaExistia ? 'Atualizado na lista!' : 'Salvo na lista!';
     if (item.chamado) aviso = 'Atualizado — está em CONTATADOS';
-    else if (filtrarPorPeriodo([item], dataIni, '').length === 0) aviso = 'Salvo — fora da DATA INICIAL (mostrado em âmbar)';
     setSalvoAgora(aviso);
     window.setTimeout(() => setSalvoAgora(null), 3500);
   };
@@ -634,8 +627,8 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                 type="date"
                 value={dataPtBrParaInput(dataIni)}
                 onChange={(e) => trocarDataIni(e.target.value)}
-                aria-label="Data inicial"
-                title="Data inicial (mostra previsões a partir desta data)"
+                aria-label="Data da última pesquisa"
+                title="Data da sua última pesquisa no sistema da empresa (só anotação — não filtra a lista)"
                 className="campo-tema border border-slate-800 rounded-lg px-2 py-2 text-sm font-bold text-slate-200 focus:border-blue-500 outline-none [color-scheme:dark] w-[140px] shrink-0"
               />
               <button
@@ -693,9 +686,6 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             </div>
             <span className="text-sm font-bold text-slate-500 whitespace-nowrap pr-1">
               Exibindo {listaVisivel.length} de {totalContador} registros
-              {ocultosPelaData > 0 && (
-                <span data-ocultos-data className="text-amber-400"> · {ocultosPelaData} antes de {dataIni.trim()} (escondidos pela DATA INICIAL)</span>
-              )}
             </span>
           </div>
           {buscaAberta && (
@@ -733,9 +723,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             <p className="text-sm text-slate-500 font-bold uppercase tracking-widest py-6 text-center">
               {busca.trim()
                 ? `Nenhuma previsão com “${busca.trim()}” nesta aba${achadosNaOutraAba > 0 ? ` — há ${achadosNaOutraAba} na aba ${abaLista === 'contatados' ? 'Próximas' : 'Contatados'}` : ''}.`
-                : dataIni.trim()
-                  ? `Nenhuma previsão a partir de ${dataIni.trim()}.`
-                  : abaLista === 'contatados'
+                : abaLista === 'contatados'
                     ? 'Nenhum chamado ainda — marque a caixinha de um item.'
                     : 'Nenhuma previsão aqui — desmarque a caixinha para trazê-la.'}
             </p>

@@ -78,8 +78,8 @@ describe('Adicionar à lista (aba Revisões)', () => {
     expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('CONTATADOS');
   });
 
-  // Item adicionado fora do filtro de data (DATA INICIAL fica gravada no navegador): antes sumia da lista.
-  it('DATA INICIAL maior que a previsão: o item recém-adicionado aparece mesmo assim', () => {
+  // v0.257: a data do campo é só anotação (última pesquisa no sistema da empresa) e NÃO filtra a lista.
+  it('data do campo maior que a previsão: o item adicionado aparece, sem aviso de filtro', () => {
     vi.spyOn(window, 'alert').mockImplementation(() => {});
     localStorage.setItem('revisoes_ultima_busca_v1', '01/01/2030');
     render(<App />);
@@ -88,10 +88,10 @@ describe('Adicionar à lista (aba Revisões)', () => {
     adicionar();
     expect(salvos()).toHaveLength(1);
     expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).toContain('fora da DATA INICIAL');
-    // mudar a data solta o item (volta a respeitar o filtro)
-    fireEvent.change(screen.getByLabelText(/data inicial/i), { target: { value: '2031-01-01' } });
-    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Adicionar previsão à lista' }).textContent).not.toContain('fora da DATA');
+    // mudar a data não mexe na lista
+    fireEvent.change(screen.getByLabelText(/data da última pesquisa/i), { target: { value: '2031-01-01' } });
+    expect(document.querySelectorAll('tr[data-revisao]')).toHaveLength(1);
   });
 
   it('já estava em CONTATADOS: abre a aba CONTATADOS e mostra o item', () => {

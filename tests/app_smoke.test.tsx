@@ -3017,20 +3017,19 @@ describe('App — smoke test (render + processar)', () => {
       expect(document.querySelector('[data-revisao="r1"]')).toBeNull();
       fireEvent.click(screen.getByRole('tab', { name: 'Contatados (1)' }));
       expect(document.querySelector('[data-revisao="r1"]')?.className).toContain('opacity-50');
-      // data inicial filtra por data prevista (04/09 a partir de setembro)
-      const ini = screen.getByLabelText('Data inicial') as HTMLInputElement;
+      // a data é só anotação da última pesquisa: grava no navegador, mas NÃO filtra a lista
+      const ini = screen.getByLabelText('Data da última pesquisa') as HTMLInputElement;
       expect(screen.queryByLabelText('Data final')).toBeNull();
       expect(ini.value).toBe('');
       fireEvent.change(ini, { target: { value: '2026-09-01' } });
       expect(ini.value).toBe('2026-09-01');
       expect(localStorage.getItem('revisoes_ultima_busca_v1')).toBe('01/09/2026');
       expect(document.querySelector('[data-revisao="r1"]')).toBeTruthy();
-      // inicial além da previsão esconde o item (sem limite final)
+      // data além da previsão NÃO esconde o item
       fireEvent.change(ini, { target: { value: '2026-10-01' } });
       expect(localStorage.getItem('revisoes_ultima_busca_v1')).toBe('01/10/2026');
-      expect(document.querySelector('[data-revisao="r1"]')).toBeNull();
-      expect(screen.getByText('Nenhuma previsão a partir de 01/10/2026.')).toBeTruthy();
-      // limpar a inicial mostra tudo de novo e apaga o salvo
+      expect(document.querySelector('[data-revisao="r1"]')).toBeTruthy();
+      // limpar a data apaga o salvo
       fireEvent.change(ini, { target: { value: '' } });
       expect(localStorage.getItem('revisoes_ultima_busca_v1')).toBeNull();
       expect(document.querySelector('[data-revisao="r1"]')).toBeTruthy();

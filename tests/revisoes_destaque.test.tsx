@@ -60,39 +60,34 @@ afterEach(() => {
 });
 
 describe('destaque sem apagar a data (aba Revisões)', () => {
-  it('data setada + destaque em item filtrado: campo e storage intactos, card visível e contador correto', () => {
-    semear('20/01/2027'); // esconde A e B
+  it('data anotada + destaque: lista inteira visível, campo e storage intactos, card destacado', () => {
+    semear('20/01/2027'); // anotação do usuário: NÃO esconde nada (v0.257)
     const { container, rerender } = render(<RevisoesApp destaqueId={null} destaqueVez={0} />);
-    expect(cartoes(container)).toEqual([]);
-    // destaca B (fora do filtro): entra na lista com o anel, sem tocar na data
+    expect(cartoes(container)).toEqual([CHASSI_A, CHASSI_B]);
     rerender(<RevisoesApp destaqueId="b" destaqueVez={1} />);
-    const campo = screen.getByLabelText('Data inicial') as HTMLInputElement;
+    const campo = screen.getByLabelText('Data da última pesquisa') as HTMLInputElement;
     expect(campo.value).toBe('2027-01-20');
     expect(localStorage.getItem(REVISOES_ULTIMA_BUSCA_KEY)).toBe('20/01/2027');
-    expect(cartoes(container)).toEqual([CHASSI_B]);
+    expect(cartoes(container)).toEqual([CHASSI_A, CHASSI_B]);
     expect(container.querySelector('[data-destaque="1"]')).not.toBeNull();
-    // contador reflete o pin: 1 visível de 1 (0 no período + 1 pinado)
     fireEvent.click(screen.getByRole('button', { name: 'Buscar na lista' }));
-    expect(screen.getByText('Exibindo 1 de 1 registros')).toBeTruthy();
+    expect(screen.getByText('Exibindo 2 de 2 registros')).toBeTruthy();
   });
 
-  it('o pin solta quando a data muda (volta a filtrar normal)', () => {
+  it('mudar a data não mexe na lista nem no destaque', () => {
     semear('20/01/2027');
     const { container, rerender } = render(<RevisoesApp destaqueId={null} destaqueVez={0} />);
     rerender(<RevisoesApp destaqueId="b" destaqueVez={1} />);
-    expect(cartoes(container)).toEqual([CHASSI_B]);
-    // usuário muda a data: B volta a passar no filtro por conta própria
-    fireEvent.change(screen.getByLabelText('Data inicial'), { target: { value: '2026-12-01' } });
-    expect((screen.getByLabelText('Data inicial') as HTMLInputElement).value).toBe('2026-12-01');
+    fireEvent.change(screen.getByLabelText('Data da última pesquisa'), { target: { value: '2026-12-01' } });
+    expect((screen.getByLabelText('Data da última pesquisa') as HTMLInputElement).value).toBe('2026-12-01');
     expect(localStorage.getItem(REVISOES_ULTIMA_BUSCA_KEY)).toBe('01/12/2026');
     expect(cartoes(container)).toEqual([CHASSI_A, CHASSI_B]);
   });
 
-  it('o pin solta quando a busca muda (sem ficar fixo)', () => {
+  it('a busca filtra normalmente com destaque ativo', () => {
     semear('20/01/2027');
     const { container, rerender } = render(<RevisoesApp destaqueId={null} destaqueVez={0} />);
     rerender(<RevisoesApp destaqueId="b" destaqueVez={1} />);
-    expect(cartoes(container)).toEqual([CHASSI_B]);
     fireEvent.click(screen.getByRole('button', { name: 'Buscar na lista' }));
     fireEvent.change(screen.getByLabelText('Buscar por nome ou chassi'), { target: { value: 'ZZZ' } });
     expect(cartoes(container)).toEqual([]);
@@ -105,6 +100,6 @@ describe('destaque sem apagar a data (aba Revisões)', () => {
     expect(cartoes(container)).toEqual([CHASSI_A, CHASSI_B]);
     rerender(<RevisoesApp destaqueId="fantasma" destaqueVez={1} />);
     expect(cartoes(container)).toEqual([CHASSI_A, CHASSI_B]);
-    expect((screen.getByLabelText('Data inicial') as HTMLInputElement).value).toBe('2026-12-01');
+    expect((screen.getByLabelText('Data da última pesquisa') as HTMLInputElement).value).toBe('2026-12-01');
   });
 });
