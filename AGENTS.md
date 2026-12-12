@@ -137,7 +137,7 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `@font-face` com NOME PRÓPRIO, usado só onde se quer (o 600 foi testado assim nos campos do CLAUDE e o usuário preferiu o
   900 original, 2026-12-10); importar o peso na família `'Inter'` mudaria todo `font-semibold`, inclusive nas saídas.
   Conferir no build que o `src` do `@font-face` virou `data:`.
-- **Testes:** 634 testes em 60 arquivos: 633 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-11, em segundo plano, sem Creme, Papel e Grafite (verde na 1ª rodada).
+- **Testes:** 637 testes em 61 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-12, em segundo plano, com a data das Revisões sem filtro (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -220,10 +220,10 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-11.
-- **Versão:** v0.256.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.256.0 — conferir com `gh release list`).
-- **Testes:** 636 testes em 60 arquivos: 635 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-11, em segundo plano, sem Creme, Papel e Grafite (verde na 1ª rodada).
-- **Publicado:** v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
+- **Data:** 2026-12-12.
+- **Versão:** v0.257.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.257.0 — conferir com `gh release list`).
+- **Testes:** 636 testes em 60 arquivos: 635 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-12, em segundo plano, com a data das Revisões sem filtro (verde na 1ª rodada).
+- **Publicado:** v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
   `/root/backups/Orcamento-v0.253.0.html`.

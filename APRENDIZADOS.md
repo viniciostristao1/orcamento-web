@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.257.0](#v25700) — 2026-12-12 — Revisões: a data ao lado da lupa não filtra mais (só anotação); busca acha em toda a aba (v0.257.0)
 - [v0.256.0](#v25600) — 2026-12-11 — Temas Papel e Grafite removidos (salvos → Azul) (v0.256.0)
 - [v0.255.0](#v25500) — 2026-12-11 — Duna claro: nome do cliente, faixa APROVADO, botões + e topo, Calendário em azul-marinho; tema Creme removido (v0.255.0)
 - [v0.254.0](#v25400) — 2026-12-10 — Colheita: botões pretos (topo e CLAUDE), tabelas de Dados sem negrito, Calendário escuro; COPIAR PNEUS recolhível (v0.254.0)
@@ -39,6 +40,18 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25700"></a>
+## 2026-12-12 — Revisões: a data do campo não filtra; busca em toda a aba (v0.257.0)
+
+**Causa:** relato do usuário: "Contatados (32)" com 3 linhas na tela e cliente chamado no WhatsApp não achado na busca. A data ao
+lado da lupa (DATA INICIAL = 10/12/2026) filtrava a lista e a busca só olhava o que ela deixava passar; o contador da sub-aba
+contava todas. Depois o usuário esclareceu: a data é só a anotação da última pesquisa dele no sistema da empresa, **não** filtro.
+**Feito:** `RevisoesApp.tsx` sem `filtrarPorPeriodo`: a lista mostra tudo da sub-aba; a busca procura em toda a aba e a mensagem
+de vazio diz se o nome está na outra (`achadosNaOutraAba`); campo renomeado `aria-label` "Data da última pesquisa" (dica: só
+anotação); saíram o aviso "fora da DATA INICIAL" e "Nenhuma previsão a partir de…". Reproduzido ANTES com teste que falhava
+(`tests/revisoes_busca_data.test.tsx`); 5 testes antigos que supunham o filtro foram reescritos.
+**Validação:** typecheck, lint, suíte inteira (636 verdes, 1 pulado) e build autocontido.
 
 <a id="v25600"></a>
 ## 2026-12-11 — Temas Papel e Grafite removidos (v0.256.0)
