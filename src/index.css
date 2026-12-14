@@ -601,6 +601,13 @@
   font-weight: 400;
 }
 
+/* Grafite & Cobre, Dark e Verde WhatsApp: idem (pedido do usuário, 14/12/2026) — células da aba
+   Dados sem negrito (input + grifo juntos); só os títulos das colunas ficam em negrito. */
+:is([data-tema='cobre'], [data-tema='dark'], [data-tema='whatsapp']) tbody td input[type='text'],
+:is([data-tema='cobre'], [data-tema='dark'], [data-tema='whatsapp']) tbody td [data-grifo] {
+  font-weight: 400;
+}
+
 /* MENU DADOS: o fundo é a cor MAIS ESCURA de cada tema (nada de azul fora de
    lugar). Borda e campo de busca em branco translúcido (valem em todos).
    Letras claras (hex literais no componente) valem em todos. */
