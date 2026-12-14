@@ -107,37 +107,6 @@
    continuam resetadas mais abaixo, então o PNG do cliente não muda).
    ========================================================================== */
 
-/* Verde WhatsApp = escuro com verde do Zap. Poppins + Inter. */
-[data-tema='whatsapp'] {
-  --tema-fundo: #0b141a;
-  --tema-campo: #0b141a;
-  --tema-painel: #111b21;
-  --tema-borda-forte: #233138;
-  --tema-borda-media: #2f3f47;
-  --tema-texto-fraco: #6b7a84;
-  --tema-texto-suave: #8696a0;
-  --tema-texto-medio: #aebac2;
-  --tema-texto-medio2: #cdd6db;
-  --tema-texto: #e9edef;
-  --tema-titulo: #ffffff;
-  --tema-acento: #25d366;
-  --tema-acento-2: #25d366;
-  --tema-acento-claro: #4ae585;
-  --tema-acento-clarissimo: #7ef0a6;
-  --tema-acento-escuro: #1da851;
-  --tema-acento-texto: #06331a;
-  --tema-sucesso: #25d366;
-  --tema-sucesso-2: #22c55e;
-  --tema-sucesso-claro: #4ae585;
-  --tema-sucesso-escuro: #0b3d24;
-  --tema-ambar: #f5b400;
-  --tema-ambar-claro: #ffd24d;
-  --tema-sombra-sucesso: #0b3d24;
-  --tema-tracking-widest: 0.08em;
-  --tema-fonte-titulo: 'Poppins', sans-serif;
-  --tema-fonte-conteudo: 'Inter', sans-serif;
-}
-
 /* Meia-noite: cabeçalho da tabela (Dados) um tom mais claro (cor da linha ITEM/DESCRIÇÃO/VALOR). */
 [data-tema='meianoite'] thead th { background-color: var(--tema-painel) !important; }
 /* O mark do grifo nunca tem padding: padding desloca o termo de baixo e
@@ -185,44 +154,27 @@
   --tema-fonte-titulo: 'Space Grotesk', sans-serif; --tema-fonte-conteudo: 'Inter', sans-serif;
 }
 
-/* 18 · Latte & Marrom-escuro — CLARO: fundo latte, acento café, Fraunces + Inter. */
-[data-tema='latte'] {
-  --tema-fundo: #dbc9b0; --tema-campo: #e7d9c3; --tema-painel: #efe4d3;
-  --tema-borda-forte: #c8b291; --tema-borda-media: #d3c0a3;
-  --tema-texto-fraco: #a08b6e; --tema-texto-suave: #8b7558; --tema-texto-medio: #6e5b42;
-  --tema-texto-medio2: #51402c; --tema-texto: #3a2a1c; --tema-titulo: #2a1d12;
-  --tema-acento: #6e4a2e; --tema-acento-2: #7e5736; --tema-acento-claro: #916a45;
-  --tema-acento-clarissimo: #b59274; --tema-acento-escuro: #553720; --tema-acento-texto: #f3e9db;
-  --tema-sucesso: #2e7d4f; --tema-sucesso-2: #389659; --tema-sucesso-claro: #4caf6e; --tema-sucesso-escuro: #bbe4c9;
-  --tema-ambar: #b5812a; --tema-ambar-claro: #d0a24e; --tema-sombra-sucesso: #bbe4c9;
-  --tema-tracking-widest: 0.08em;
-  --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
-}
-
 /* Chapado (sem neon/sombra) nos temas sofisticados + claros novos — estilo
    sóbrio da galeria. */
 [data-tema='meianoite'] button,
-[data-tema='cobre'] button, [data-tema='latte'] button,
+[data-tema='cobre'] button,
 [data-tema='dark'] button,
 [data-tema='duna'] button {
   box-shadow: none;
 }
 [data-tema='meianoite'] [data-neon-glow],
 [data-tema='cobre'] [data-neon-glow],
-[data-tema='latte'] [data-neon-glow],
 [data-tema='dark'] [data-neon-glow], [data-tema='duna'] [data-neon-glow] {
   display: none !important;
 }
 [data-tema='meianoite'] [data-neon-dot],
 [data-tema='cobre'] [data-neon-dot],
-[data-tema='latte'] [data-neon-dot],
 [data-tema='dark'] [data-neon-dot], [data-tema='duna'] [data-neon-dot] {
   background-color: var(--tema-acento) !important;
   box-shadow: none !important;
 }
 [data-tema='meianoite'] [data-neon-box],
 [data-tema='cobre'] [data-neon-box],
-[data-tema='latte'] [data-neon-box],
 [data-tema='dark'] [data-neon-box], [data-tema='duna'] [data-neon-box] {
   box-shadow: none !important;
 }
@@ -251,51 +203,6 @@
 [data-tema='cobre'] [data-calendario] .cal-orcamento {
   color: var(--tema-acento-texto);
 }
-
-/* Latte é CLARO: campos com letra escura (os preenchimentos usam branco, que
-   some no claro) e sub-aba fechada em marrom (mesmo tratamento do tema Papel).
-   O logo Toyota é branco → escurece no cabeçalho (só na interface, não na saída). */
-[data-tema='latte'] .campo-tema {
-  border-color: #c8b291;
-  color: #2a1d12;
-}
-[data-tema='latte'] .subaba-fechada {
-  background-color: #e4d3b8;
-  color: #6e4a2e;
-}
-[data-tema='latte'] .subaba-fechada:hover {
-  background-color: #dcc8a8;
-}
-[data-tema='latte'] .logo-toyota {
-  filter: brightness(0) opacity(0.82);
-}
-
-/* Latte CLARO: os pastéis dos cartões do histórico (nome, placa, chassi, telefone,
-   Nº, datas, contagens — orçamentos e flyer) somem no bege. Versões bem escuras só
-   dentro do histórico (saídas e resto da interface intactos). */
-[data-tema='latte'] [data-historico] .text-sky-300 { color: #1c4e80; }
-[data-tema='latte'] [data-historico] .text-blue-300 { color: #1d4e9e; }
-[data-tema='latte'] [data-historico] .text-amber-300 { color: #8a5a00; }
-[data-tema='latte'] [data-historico] .text-teal-300 { color: #0b6b5f; }
-[data-tema='latte'] [data-historico] .text-green-300 { color: #1e7a45; }
-[data-tema='latte'] [data-historico] .text-violet-300 { color: #5b3fa8; }
-[data-tema='latte'] [data-historico] .text-red-300 { color: #b3352b; }
-[data-tema='latte'] [data-historico] .text-slate-400 { color: #5b4a38; }
-[data-tema='latte'] [data-historico] .text-slate-500 { color: #6e5b42; }
-[data-tema='latte'] [data-historico] .text-slate-600 { color: #6e5b42; }
-
-/* Latte CLARO: % do relatório + Sim/Não da coluna APROVADO. Só textos e células
-   (span/td/th/p/label — os botões têm só ícone svg, não são afetados). */
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-green-400 { color: #1e7a45; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-amber-300 { color: #8a5a00; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-red-400 { color: #b3352b; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-blue-300 { color: #1d4e9e; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-400 { color: #5b4a38; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-500 { color: #6e5b42; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-600 { color: #6e5b42; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #3a2a1c; }
-[data-tema='latte'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #3a2a1c; }
-
 
 /* Duna (claro) = bege quente + marinho + dourado. Fraunces (com itálico) + Inter.
    Contrastes medidos (WCAG): texto #1B2033/fundo 13,98 · título/fundo 15,25 ·
@@ -571,21 +478,6 @@
   --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
 }
 
-/* Interface chapada nos temas (sem brilho neon, sem sombra nos botões). */
-[data-tema='whatsapp'] button {
-  box-shadow: none;
-}
-[data-tema='whatsapp'] [data-neon-glow] {
-  display: none !important;
-}
-[data-tema='whatsapp'] [data-neon-dot] {
-  background-color: var(--tema-acento) !important;
-  box-shadow: none !important;
-}
-[data-tema='whatsapp'] [data-neon-box] {
-  box-shadow: none !important;
-}
-
 /* Azul: idem — conteúdo das células da aba Dados sem negrito (input + grifo
    juntos, senão as larguras divergem e o destaque desalinha). Cabeçalho segue bold. */
 [data-tema='azul'] tbody td input[type='text'],
@@ -601,10 +493,10 @@
   font-weight: 400;
 }
 
-/* Grafite & Cobre, Dark e Verde WhatsApp: idem (pedido do usuário, 14/12/2026) — células da aba
+/* Grafite & Cobre e Dark: idem (pedido do usuário, 14/12/2026) — células da aba
    Dados sem negrito (input + grifo juntos); só os títulos das colunas ficam em negrito. */
-:is([data-tema='cobre'], [data-tema='dark'], [data-tema='whatsapp']) tbody td input[type='text'],
-:is([data-tema='cobre'], [data-tema='dark'], [data-tema='whatsapp']) tbody td [data-grifo] {
+:is([data-tema='cobre'], [data-tema='dark']) tbody td input[type='text'],
+:is([data-tema='cobre'], [data-tema='dark']) tbody td [data-grifo] {
   font-weight: 400;
 }
 
@@ -620,17 +512,11 @@ nav.menu-dados .menu-dados-busca {
 [data-tema='azul'] nav.menu-dados {
   background-color: #0A0F1C;
 }
-[data-tema='whatsapp'] nav.menu-dados {
-  background-color: #0B141A;
-}
 [data-tema='meianoite'] nav.menu-dados {
   background-color: #0E1B30;
 }
 [data-tema='cobre'] nav.menu-dados {
   background-color: #1F2124;
-}
-[data-tema='latte'] nav.menu-dados {
-  background-color: #553720;
 }
 [data-tema='dark'] nav.menu-dados {
   background-color: #1E1D1C;

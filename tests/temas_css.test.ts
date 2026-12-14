@@ -54,8 +54,8 @@ describe('temas (index.css)', () => {
     for (const l of globais) expect(l).toContain(':not(#printable-quote *');
   });
 
-  it('Dados sem negrito nas células em Cobre, Dark e WhatsApp (input + grifo juntos)', () => {
-    const regra = css.indexOf(":is([data-tema='cobre'], [data-tema='dark'], [data-tema='whatsapp']) tbody td input[type='text']");
+  it('Dados sem negrito nas células em Cobre e Dark (input + grifo juntos)', () => {
+    const regra = css.indexOf(":is([data-tema='cobre'], [data-tema='dark']) tbody td input[type='text']");
     expect(regra).toBeGreaterThanOrEqual(0);
     const trecho = css.slice(regra, css.indexOf('}', regra));
     expect(trecho).toContain('tbody td [data-grifo]');

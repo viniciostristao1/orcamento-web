@@ -1,9 +1,7 @@
 export type Tema =
   | 'azul'
-  | 'whatsapp'
   | 'meianoite'
   | 'cobre'
-  | 'latte'
   | 'dark'
   | 'duna'
   | 'colheita';
@@ -12,10 +10,8 @@ export const TEMA_KEY = 'orcamentos_tema_v1';
 
 export const TEMAS_VALIDOS: readonly Tema[] = [
   'azul',
-  'whatsapp',
   'meianoite',
   'cobre',
-  'latte',
   'dark',
   'duna',
   'colheita',
@@ -25,7 +21,7 @@ export const TEMAS_VALIDOS: readonly Tema[] = [
  * Nomes antigos → novos (usuários que já tinham um tema salvo não perdem nada).
  * Temas removidos (`terracota`, `executivo` na v0.29.0; `suave` na v0.119.0;
  * `tecnico`, `grafiteterra`, `chocolate` na v0.184.0; `creme` na v0.255.0;
- * `papel` e `grafite` na v0.256.0) caem no padrão `azul`
+ * `papel` e `grafite` na v0.256.0; `latte` e `whatsapp` na v0.259.0) caem no padrão `azul`
  * pela validação de `TEMAS_VALIDOS`.
  */
 const LEGADO: Record<string, Tema> = {

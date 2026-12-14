@@ -12,11 +12,9 @@ interface ConfiguracoesTemaProps {
 // `fundo`/`acento` alimentam a mini-amostra de cor ao lado de cada tema.
 const OPCOES: { id: Tema; nome: string; descricao: string; fundo: string; acento: string }[] = [
   { id: 'azul', nome: 'Azul', descricao: 'Visual clássico (azul e cinza-escuro)', fundo: '#0f172a', acento: '#3b82f6' },
-  { id: 'whatsapp', nome: 'Verde WhatsApp', descricao: 'Escuro com o verde do Zap', fundo: '#0b141a', acento: '#25d366' },
   { id: 'dark', nome: 'Dark', descricao: 'Preto quente + terracota, serifada', fundo: '#1E1D1C', acento: '#D97757' },
   { id: 'meianoite', nome: 'Azul-meia-noite', descricao: 'Navy escuro + bege, títulos serifados', fundo: '#0e1b30', acento: '#e4d5b7' },
   { id: 'cobre', nome: 'Grafite & Cobre', descricao: 'Grafite frio + cobre, Space Grotesk', fundo: '#1f2124', acento: '#b87333' },
-  { id: 'latte', nome: 'Latte (claro)', descricao: 'Fundo latte + marrom-escuro, serifada', fundo: '#dbc9b0', acento: '#6e4a2e' },
   { id: 'duna', nome: 'Duna (claro)', descricao: 'Bege quente + marinho + dourado, serifada', fundo: '#F4EEE3', acento: '#1B2033' },
   { id: 'colheita', nome: 'Colheita (claro)', descricao: 'Creme + cartões brancos + laranja, serifada', fundo: '#FFF8F1', acento: '#FA5D00' },
 ];

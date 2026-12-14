@@ -402,19 +402,13 @@ describe('App — smoke test (render + processar)', () => {
     expect(screen.queryByText('Suave Arredondado')).toBeNull();
 
     // temas escondidos atrás da seta: abre só no clique
-    expect(screen.queryByText('Latte (claro)')).toBeNull();
+    expect(screen.queryByText('Dark')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    expect(screen.getByText('Latte (claro)')).toBeTruthy();
+    expect(screen.getByText('Dark')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('Latte (claro)'));
-    expect(document.documentElement.dataset.tema).toBe('latte');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('latte');
-
-    // um dos temas novos
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-    fireEvent.click(screen.getByText('Verde WhatsApp'));
-    expect(document.documentElement.dataset.tema).toBe('whatsapp');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('whatsapp');
+    fireEvent.click(screen.getByText('Dark'));
+    expect(document.documentElement.dataset.tema).toBe('dark');
+    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('dark');
 
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     fireEvent.click(screen.getByText('Azul'));
@@ -459,19 +453,19 @@ describe('App — smoke test (render + processar)', () => {
     // tema claro: ativa preta (branco sumiria no fundo papel)
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    fireEvent.click(screen.getByText('Latte (claro)'));
-    expect(abaDados().className).toContain('text-[#2a1d12]');
+    fireEvent.click(screen.getByText('Duna (claro)'));
+    expect(abaDados().className).toContain('text-[#1B2033]');
     expect(sublinhados()).toHaveLength(1);
   });
 
-  it('temas Creme, Papel e Grafite foram removidos: não aparecem e o salvo cai no Azul', () => {
-    for (const antigo of ['creme', 'papel', 'grafite']) {
+  it('temas Creme, Papel, Grafite, Latte e WhatsApp foram removidos: não aparecem e o salvo cai no Azul', () => {
+    for (const antigo of ['creme', 'papel', 'grafite', 'latte', 'whatsapp']) {
       localStorage.setItem('orcamentos_tema_v1', antigo);
       const { unmount } = render(<App />);
       expect(document.documentElement.dataset.tema).toBe('azul');
       fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
       fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-      for (const nome of ['Creme (claro)', 'Papel', 'Grafite']) {
+      for (const nome of ['Creme (claro)', 'Papel', 'Grafite', 'Latte (claro)', 'Verde WhatsApp']) {
         expect(screen.queryByText(nome)).toBeNull();
       }
       unmount();
@@ -2550,7 +2544,7 @@ describe('App — smoke test (render + processar)', () => {
     }
   });
 
-  it('histórico: lista tem gancho data-historico (contraste no latte)', () => {
+  it('histórico: lista tem gancho data-historico (contraste nos temas claros)', () => {
     localStorage.setItem(
       'orcamentos_historico_v1',
       JSON.stringify([registro('1', 'ABC1D23', '24/09/2026 12:30:00')]),
