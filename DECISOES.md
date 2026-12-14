@@ -37,6 +37,7 @@
 - **Aviso de chassi repetido só na hora do play (ou texto colado)** — nunca reaparece depois de adicionar (v0.247, 03/12/2026).
 - **Botão "Copiar como texto"** do orçamento (itens, resumo financeiro e não aprovados; nunca dados do cliente) (v0.246, 03/12/2026).
 - **Estado aprovado/parcial/não aprovado bem visível:** faixa colorida sobre a prévia + anel; etiqueta e listra no cartão do Histórico; nada disso no PNG (v0.246, 03/12/2026).
+- Aba Dados: células **sem negrito** em Azul, Azul-meia-noite, Colheita, Cobre, Dark e Verde WhatsApp (14/12/2026); só os títulos das colunas em negrito. Latte e Duna ainda não pedidos.
 - **Revisões: a data ao lado da lupa NÃO filtra** (11/12/2026): é só a anotação da última pesquisa do usuário no sistema da empresa; a lista mostra todas as previsões da sub-aba e a busca procura em toda a aba.
 - **Revisões — Adicionar à lista**: o item adicionado/atualizado aparece na lista mesmo fora da DATA INICIAL/aba (em âmbar) e o botão diz o que aconteceu; falha de gravação avisa (v0.245, 03/12/2026).
 - OXI fica **literal** nos registros novos (v0.223).

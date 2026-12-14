@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.258.0](#v25800) — 2026-12-14 — Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp (v0.258.0)
 - [v0.257.0](#v25700) — 2026-12-12 — Revisões: a data ao lado da lupa não filtra mais (só anotação); busca acha em toda a aba (v0.257.0)
 - [v0.256.0](#v25600) — 2026-12-11 — Temas Papel e Grafite removidos (salvos → Azul) (v0.256.0)
 - [v0.255.0](#v25500) — 2026-12-11 — Duna claro: nome do cliente, faixa APROVADO, botões + e topo, Calendário em azul-marinho; tema Creme removido (v0.255.0)
@@ -40,6 +41,15 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25800"></a>
+## 2026-12-14 — Dados: células sem negrito em Cobre, Dark e WhatsApp (v0.258.0)
+
+**Causa:** pedido do usuário (print no Grafite & Cobre): conteúdo das células da aba Dados sem negrito, só os títulos das colunas.
+**Feito:** uma regra no `index.css` com `:is([data-tema='cobre'], [data-tema='dark'], [data-tema='whatsapp']) tbody td
+:is(input[type='text'], [data-grifo])` → `font-weight: 400` (campo e grifo da busca juntos, como no Azul/Meia-noite/Colheita);
+trava em `tests/temas_css.test.ts`. Latte e Duna seguem com negrito (não foram pedidos).
+**Validação:** typecheck, lint, suíte inteira (637 verdes, 1 pulado) e build autocontido.
 
 <a id="v25700"></a>
 ## 2026-12-12 — Revisões: a data do campo não filtra; busca em toda a aba (v0.257.0)
