@@ -37,7 +37,7 @@
 - **Aviso de chassi repetido só na hora do play (ou texto colado)** — nunca reaparece depois de adicionar (v0.247, 03/12/2026).
 - **Botão "Copiar como texto"** do orçamento (itens, resumo financeiro e não aprovados; nunca dados do cliente) (v0.246, 03/12/2026).
 - **Estado aprovado/parcial/não aprovado bem visível:** faixa colorida sobre a prévia + anel; etiqueta e listra no cartão do Histórico; nada disso no PNG (v0.246, 03/12/2026).
-- Aba Dados: células **sem negrito** em Azul, Azul-meia-noite, Colheita, Cobre, Dark e Verde WhatsApp (14/12/2026); só os títulos das colunas em negrito. Latte e Duna ainda não pedidos.
+- Aba Dados: células **sem negrito** em Azul, Azul-meia-noite, Colheita, Cobre e Dark (14/12/2026); só os títulos das colunas em negrito. Duna ainda não pedido.
 - **Revisões: a data ao lado da lupa NÃO filtra** (11/12/2026): é só a anotação da última pesquisa do usuário no sistema da empresa; a lista mostra todas as previsões da sub-aba e a busca procura em toda a aba.
 - **Revisões — Adicionar à lista**: o item adicionado/atualizado aparece na lista mesmo fora da DATA INICIAL/aba (em âmbar) e o botão diz o que aconteceu; falha de gravação avisa (v0.245, 03/12/2026).
 - OXI fica **literal** nos registros novos (v0.223).
@@ -58,7 +58,7 @@
 - Colheita: células das tabelas da aba Dados **sem negrito**; setas e "Hoje" do Calendário com o **escuro do tema** (= fundo do MENU DADOS); campos do CLAUDE (nome, WhatsApp, revisão aprovada, parcelas) ficam com o **negrito original** — testados sem negrito e com seminegrito 600, o usuário preferiu o de antes. Os outros temas não mudam (v0.254, 10/12/2026).
 - Colheita: os **4 botões do topo** (cadeado, sino, notas, engrenagem) e os **5 do cabeçalho do CLAUDE** (+ e novo manual, que eram roxos, Histórico, Voltar ao último, borracha) no **preto do tema** com ícone creme ("dois meio iguais e os outros sem cor"). Aberto continua laranja (notas: dourado) e a borracha vermelha ao passar o mouse; o Histórico do SISTEMA e o copiar do COPIAR PNEUS seguem bege até o usuário pedir (v0.254, 10/12/2026).
 - Duna claro (11/12/2026): nome do cliente na lista da Revisões, letra da faixa APROVADO/PARCIAL/NÃO APROVADO, "+" e "novo manual" do CLAUDE, os 4 botões do topo e setas/"Hoje"/dias do Calendário no **azul-marinho do play** (`#1B2033`).
-- Temas **Creme, Papel e Grafite removidos** (11/12/2026); quem os tinha salvo cai no Azul.
+- Temas **Creme, Papel, Grafite, Latte e Verde WhatsApp removidos** (11 e 15/12/2026); quem os tinha salvo cai no Azul.
 - Tire Flyer: **COPIAR PNEUS minimizável** pela seta no cabeçalho, em todos os temas; recolhido, o botão de copiar fica à mão; a escolha é lembrada (`flyer_copiar_recolhido_v1`, no backup) (v0.254, 10/12/2026).
 - Abas em **sublinhado** (só texto, traço na ativa) (v0.102).
 - Header só com logo + selo de versão (v0.119).

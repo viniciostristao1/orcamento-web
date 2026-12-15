@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.259.0](#v25900) — 2026-12-15 — Temas Latte e Verde WhatsApp removidos (salvos → Azul) (v0.259.0)
 - [v0.258.0](#v25800) — 2026-12-14 — Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp (v0.258.0)
 - [v0.257.0](#v25700) — 2026-12-12 — Revisões: a data ao lado da lupa não filtra mais (só anotação); busca acha em toda a aba (v0.257.0)
 - [v0.256.0](#v25600) — 2026-12-11 — Temas Papel e Grafite removidos (salvos → Azul) (v0.256.0)
@@ -41,6 +42,16 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25900"></a>
+## 2026-12-15 — Temas Latte e Verde WhatsApp removidos (v0.259.0)
+
+**Causa:** pedido do usuário ("Temas Latte e Verde whatsapp pode excluir"), depois de Creme, Papel e Grafite.
+**Feito:** `latte` e `whatsapp` saíram de `Tema`, `TEMAS_VALIDOS`, `OPCOES`, `App.tsx` (cores da aba ativa/normal só para
+Duna e Colheita) e do CSS (definições, chapado, campos/histórico/relatório do Latte, menu-dados, células sem negrito).
+Quem tinha um deles salvo cai no **Azul** pela validação. Sobram 6 temas: azul, dark, meianoite, cobre, duna, colheita.
+Testes: o de troca de temas usa Dark e Duna; o de removidos cobre creme/papel/grafite/latte/whatsapp.
+**Validação:** typecheck, lint, suíte inteira (635 verdes, 1 pulado) e build autocontido.
 
 <a id="v25800"></a>
 ## 2026-12-14 — Dados: células sem negrito em Cobre, Dark e WhatsApp (v0.258.0)
