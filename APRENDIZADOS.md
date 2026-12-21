@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.259.1](#v25901) — 2026-12-21 — Duna claro: veículo da lista de previsões e aviso de chassi repetido legíveis (v0.259.1)
 - [v0.259.0](#v25900) — 2026-12-15 — Temas Latte e Verde WhatsApp removidos (salvos → Azul) (v0.259.0)
 - [v0.258.0](#v25800) — 2026-12-14 — Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp (v0.258.0)
 - [v0.257.0](#v25700) — 2026-12-12 — Revisões: a data ao lado da lupa não filtra mais (só anotação); busca acha em toda a aba (v0.257.0)
@@ -42,6 +43,13 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v25901"></a>
+## 2026-12-21 — Duna claro: amarelo ilegível nas Revisões (v0.259.1)
+
+**Causa:** `text-amber-400` (veículo na lista de previsões) e `text-amber-200` sobre `bg-amber-500/15` (aviso "Este chassi já está na lista"; também o `text-amber-300` das linhas ignoradas) são cores literais claras: no fundo bege do Duna quase somem.
+**Feito:** ganchos `data-veiculo-previsao` e `data-aviso-ambar` (+ o `data-chassi-repetido` que já existia) em `RevisoesApp.tsx`; regras só do Duna em `index.css` (veículo `#7A4F00`, avisos `#5C3B00`, fundo do aviso `#F6E3B4`, borda `#B7791F`). Outros temas intactos. Trava em `tests/temas_ganchos.test.tsx`.
+**Validação:** typecheck, lint, suíte inteira (636 verdes, 1 pulado) e build autocontido. Cor não conferida em tela real (headless sem o Duna aberto): o usuário confere no Chrome.
 
 <a id="v25900"></a>
 ## 2026-12-15 — Temas Latte e Verde WhatsApp removidos (v0.259.0)

@@ -125,7 +125,7 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`. Tema claro: cor LITERAL clara some no branco (`text-white` do nome na lista da
-  Revisões, `text-amber-400` dos avisos) e acento = âmbar junta Orçamento e Pneus no Calendário → ver Revisões, Calendário e
+  Revisões, `text-amber-400` dos avisos; no Duna o veículo e os avisos âmbar das Revisões têm ganchos `data-veiculo-previsao`/`data-aviso-ambar`, v0.259.1) e acento = âmbar junta Orçamento e Pneus no Calendário → ver Revisões, Calendário e
   lembretes no Chrome; `tests/temas_css.test.ts` trava as variáveis de cada tema (Colheita, v0.253). Ajuste de tema numa
   tela só = gancho `data-*` (`data-dados-tabela`; `data-botao-escuro` = botão no preto do tema — Calendário, topo e
   cabeçalho do CLAUDE; trava `tests/temas_ganchos.test.tsx`). Componente compartilhado (`BotaoHistorico`, `ClearButton`)
@@ -137,7 +137,7 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `@font-face` com NOME PRÓPRIO, usado só onde se quer (o 600 foi testado assim nos campos do CLAUDE e o usuário preferiu o
   900 original, 2026-12-10); importar o peso na família `'Inter'` mudaria todo `font-semibold`, inclusive nas saídas.
   Conferir no build que o `src` do `@font-face` virou `data:`.
-- **Testes:** 636 testes em 61 arquivos: 635 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-15, em segundo plano, sem Latte e WhatsApp (verde na 1ª rodada).
+- **Testes:** 637 testes em 61 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-21, em segundo plano (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -220,10 +220,10 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-15.
-- **Versão:** v0.259.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.259.0 — conferir com `gh release list`).
-- **Testes:** 636 testes em 61 arquivos: 635 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-15, em segundo plano, sem Latte e WhatsApp (verde na 1ª rodada).
-- **Publicado:** v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
+- **Data:** 2026-12-21.
+- **Versão:** v0.259.1 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.259.1 — conferir com `gh release list`).
+- **Testes:** 637 testes em 61 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-21, em segundo plano (verde na 1ª rodada).
+- **Publicado:** v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
   `/root/backups/Orcamento-v0.253.0.html`.
