@@ -424,7 +424,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   </div>
                 </div>
                 {dados && dados.ignoradas > 0 && (
-                  <p className="mt-2 text-[11px] font-bold text-amber-300">
+                  <p data-aviso-ambar className="mt-2 text-[11px] font-bold text-amber-300">
                     ⚠ {dados.ignoradas} linha(s) da tabela fora do padrão foram ignoradas — confira se alguma revisão ficou de fora.
                   </p>
                 )}
@@ -480,6 +480,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   <p
                     role="status"
                     data-chassi-repetido="1"
+                    data-aviso-ambar
                     className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 px-4 py-2 text-sm font-bold text-amber-200"
                   >
                     ⚠ Este chassi já está na lista ({jaNaLista.chamado ? 'CONTATADOS' : 'PRÓXIMAS'}
@@ -807,7 +808,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                     </td>
                     <td className="px-2 py-1 align-middle">
                       {item.veiculo && (
-                        <div className="text-sm font-black uppercase tracking-wide text-amber-400 truncate min-w-0" title={item.veiculo}>
+                        <div data-veiculo-previsao className="text-sm font-black uppercase tracking-wide text-amber-400 truncate min-w-0" title={item.veiculo}>
                           {item.veiculo}
                         </div>
                       )}

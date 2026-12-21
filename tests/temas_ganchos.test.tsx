@@ -17,6 +17,17 @@ afterEach(() => {
   localStorage.clear();
 });
 
+describe('Duna: amarelo legível nas Revisões', () => {
+  it('o CSS do Duna escurece o veículo e os avisos âmbar, e o JSX mantém os ganchos', () => {
+    expect(css).toContain("[data-tema='duna'] [data-veiculo-previsao] { color: #7A4F00; }");
+    expect(css).toContain("[data-tema='duna'] [data-aviso-ambar] { color: #5C3B00; }");
+    expect(css).toContain("[data-tema='duna'] [data-chassi-repetido] {");
+    const jsx = readFileSync(`${process.cwd()}/src/revisoes/RevisoesApp.tsx`, 'utf8') as unknown as string;
+    expect(jsx).toContain('data-veiculo-previsao');
+    expect(jsx.match(/data-aviso-ambar/g)?.length).toBe(2);
+  });
+});
+
 describe('Colheita: ganchos dos ajustes de 10/12/2026', () => {
   it('o CSS do Colheita usa os ganchos e só troca a cor NORMAL dos botões', () => {
     expect(css).toContain("[data-tema='colheita'] [data-dados-tabela] tbody :is(input[type='text'], [data-grifo])");

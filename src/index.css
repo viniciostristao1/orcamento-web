@@ -281,6 +281,10 @@
    (3) botões "+" e "novo manual" do CLAUDE, (4) setas/"Hoje" e células dos dias do
    Calendário. Só a cor NORMAL muda; o vermelho da borracha no hover segue. */
 [data-tema='duna'] input.bg-transparent.text-white:not(#printable-quote *, [data-saida='flyer'] *) { color: #1B2033; }
+/* Duna: o amarelo do Tailwind some no bege. Revisões: veículo da lista e avisos em âmbar escuro (contraste > 5:1). */
+[data-tema='duna'] [data-veiculo-previsao] { color: #7A4F00; }
+[data-tema='duna'] [data-aviso-ambar] { color: #5C3B00; }
+[data-tema='duna'] [data-chassi-repetido] { background-color: #F6E3B4; border-color: #B7791F; }
 [data-tema='duna'] [data-aprovacao='aprovado'] { color: #1E6B3D; border-color: #287042; }
 [data-tema='duna'] [data-aprovacao='parcial'] { color: #7A4F00; border-color: #B7791F; }
 [data-tema='duna'] [data-aprovacao='naoAprovado'] { color: #A12D24; border-color: #B3352B; }
