@@ -2,10 +2,10 @@ import React, { useEffect, useState, useRef } from 'react';
 import { PromoInfo } from './types';
 import { parseInput } from './utils/parser';
 import { Flyer } from './components/Flyer';
-import { exportarPng } from '../utils/exportImage';
+import { dataUrlParaBlob, exportarPng } from '../utils/exportImage';
 import NeonCard from '../components/NeonCard';
 import ClearButton from '../components/ClearButton';
-import { Play, Image as ImageIcon, History, Eraser, Copy, Check, Printer } from 'lucide-react';
+import { Play, Image as ImageIcon, History, Eraser, Copy, Check, Images, Printer } from 'lucide-react';
 import { montarDescricaoWhats } from './utils/descricaoWhats';
 import { abrirWhats, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from '../components/BotaoWhats';
@@ -25,6 +25,9 @@ const DEFAULT_INPUT = `265/60R18	MARCA/MODELO	À PRAZO 10x	À VISTA (10%)	ESTOQU
 4265252005	Dunlop	R$ 1.383,02	R$ 1.245,07	0`;
 
 const ESCALA_PREVIEW = 0.5;
+
+/** Mesma imagem ao baixar, copiar e imprimir (1500px de largura). */
+const OPCOES_PNG = { quality: 1, pixelRatio: 2, backgroundColor: '#ffffff' };
 
 const TireFlyerApp: React.FC<{
   /** Vindo do clique no aviso: abre o histórico destacando o cartão. */
@@ -117,11 +120,7 @@ const TireFlyerApp: React.FC<{
   const handleDownload = async () => {
     if (flyerRef.current) {
       try {
-        const dataUrl = await exportarPng(flyerRef.current, {
-          quality: 1,
-          pixelRatio: 2,
-          backgroundColor: '#ffffff'
-        });
+        const dataUrl = await exportarPng(flyerRef.current, OPCOES_PNG);
         const link = document.createElement('a');
         link.download = `Promocao-${promoData.measure.replace(/\//g, '-') || 'Pneus'}.png`;
         link.href = dataUrl;
@@ -130,6 +129,34 @@ const TireFlyerApp: React.FC<{
         console.error('Erro ao gerar imagem:', error);
         alert('Erro ao gerar imagem. Tente novamente.');
       }
+    }
+  };
+
+  // Copia a IMAGEM do flyer (o mesmo PNG do baixar) para colar no WhatsApp Web
+  // com Ctrl+V — mesmo comportamento do botão da aba ORÇAMENTOS.
+  const [imagemCopiada, setImagemCopiada] = useState(false);
+  const copiarImagem = async () => {
+    const no = flyerRef.current;
+    if (!no) return;
+    if (promoData.tires.length === 0) {
+      alert('O flyer está vazio: cole a tabela de pneus e clique em processar antes de copiar a imagem.');
+      return;
+    }
+    const Item = (window as unknown as { ClipboardItem?: typeof ClipboardItem }).ClipboardItem;
+    if (!Item || !navigator.clipboard?.write) {
+      alert('Este navegador não deixa copiar imagem. Use "Confirmar e Baixar Imagem".');
+      return;
+    }
+    try {
+      // A promessa vai direto para o ClipboardItem: o navegador mantém a permissão
+      // do clique enquanto a imagem é gerada (~1 s).
+      const blob = exportarPng(no, OPCOES_PNG).then(dataUrlParaBlob);
+      await navigator.clipboard.write([new Item({ 'image/png': blob })]);
+      setImagemCopiada(true);
+      window.setTimeout(() => setImagemCopiada(false), 2000);
+    } catch (error) {
+      console.error('Erro ao copiar imagem:', error);
+      alert('Não deu para copiar a imagem. Use "Confirmar e Baixar Imagem".');
     }
   };
 
@@ -161,11 +188,7 @@ const TireFlyerApp: React.FC<{
       return;
     }
     try {
-      const dataUrl = await exportarPng(flyerRef.current, {
-        quality: 1,
-        pixelRatio: 2,
-        backgroundColor: '#ffffff'
-      });
+      const dataUrl = await exportarPng(flyerRef.current, OPCOES_PNG);
       setImagemImpressao(dataUrl);
     } catch (error) {
       console.error('Erro ao preparar impressão:', error);
@@ -319,7 +342,7 @@ const TireFlyerApp: React.FC<{
             {/* WhatsApp do cliente: abre só a conversa (sem texto), com o
                 telefone do CONTATO — mesmo estilo e comportamento do botão da
                 aba ORÇAMENTOS. Fora do nó do flyer: não sai no PNG. */}
-            {/* Imprimir + WhatsApp acima do flyer: mesma fileira, mesmo
+            {/* Imprimir + copiar imagem + WhatsApp acima do flyer: mesma fileira, mesmo
                 tamanho. A impressão usa a MESMA imagem do PNG (só o flyer,
                 sem CONTATO) — fora do nó, não sai no PNG. */}
             <div className="mb-4 print:hidden flex items-center justify-center gap-3">
@@ -332,6 +355,17 @@ const TireFlyerApp: React.FC<{
               >
                 <span className="group-hover:scale-110 transition-transform inline-flex">
                   <Printer size={24} />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={copiarImagem}
+                aria-label="Copiar imagem do flyer"
+                title={imagemCopiada ? 'Imagem copiada!' : 'Copiar a imagem do flyer (para colar no WhatsApp com Ctrl+V)'}
+                className="flex items-center justify-center bg-teal-600 hover:bg-teal-500 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
+              >
+                <span className="group-hover:scale-110 transition-transform inline-flex">
+                  {imagemCopiada ? <Check size={24} strokeWidth={3} /> : <Images size={24} />}
                 </span>
               </button>
               <button
