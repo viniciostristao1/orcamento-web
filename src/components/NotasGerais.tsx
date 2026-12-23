@@ -144,23 +144,16 @@ const NotasGerais: React.FC = () => {
         }}
         aria-label="Notas gerais"
         title="Notas gerais (anotações livres)"
-        data-botao-escuro
-        className={`relative flex items-center justify-center p-3 rounded-xl transition-all border cursor-pointer active:scale-95 ${
-          aberto
-            ? 'bg-amber-500 text-black border-amber-400'
-            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-        }`}
+        aria-expanded={aberto}
+        className="item-lateral"
       >
-        <StickyNote size={18} />
-        {notas.length > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-amber-500 text-black text-[10px] font-black flex items-center justify-center">
-            {notas.length > 99 ? '99' : notas.length}
-          </span>
-        )}
+        <StickyNote size={20} />
+        Notas
+        {notas.length > 0 && <span className="selo-lateral">{notas.length > 99 ? '99' : notas.length}</span>}
       </button>
 
       {aberto && (
-        <div className="absolute right-0 top-full mt-3 w-[32rem] max-w-[90vw] max-h-[70vh] overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl p-3 z-[120]">
+        <div className="absolute z-[120] left-0 bottom-full mb-2 lg:left-full lg:bottom-0 lg:mb-0 lg:ml-4 ui-compacta w-[32rem] max-w-[90vw] max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-3">
           <div className="flex items-center justify-between px-1 pb-2">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
               Notas gerais ({notas.length})

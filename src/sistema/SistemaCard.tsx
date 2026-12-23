@@ -1,8 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, ClipboardPaste, Plus } from 'lucide-react';
-import NeonCard from '../components/NeonCard';
+import { ChevronDown, ChevronRight, ClipboardPaste, FilePlus, FileUp } from 'lucide-react';
 import ClearButton from '../components/ClearButton';
-import BotaoHistorico from '../components/BotaoHistorico';
 import {
   ehLayoutComplementar,
   extrairCabecalho,
@@ -34,8 +32,6 @@ interface SistemaCardProps {
   onLimparContato: () => void;
   /** Limpa revisão, ajustes, DADOS e DESCRIÇÃO (borracha do card). */
   onLimparValores: () => void;
-  /** Abre o histórico de orçamentos. */
-  onAbrirHistorico: () => void;
   /** Texto em revisão (controlado pelo app: o play usa quando os campos vazios). */
   revDesc: string;
   revDados: string;
@@ -52,9 +48,6 @@ interface SistemaCardProps {
   dadosRecolhido?: boolean;
   onAlternarDesc?: () => void;
   onAlternarDados?: () => void;
-  /** Card inteiro recolhido = só o cabeçalho (título + botões + setinha). */
-  sistemaRecolhido?: boolean;
-  onAlternarSistema?: () => void;
 }
 
 const ehPdf = (f: File) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
@@ -83,7 +76,6 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
   onCabecalho,
   onLimparContato,
   onLimparValores,
-  onAbrirHistorico,
   revDesc,
   revDados,
   onRevDesc,
@@ -95,8 +87,6 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
   dadosRecolhido = false,
   onAlternarDesc,
   onAlternarDados,
-  sistemaRecolhido = false,
-  onAlternarSistema,
 }: SistemaCardProps) => {
   const [estado, setEstado] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -217,24 +207,18 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
   };
 
   return (
-    <NeonCard
-      title="ORÇAMENTO DO SISTEMA"
-      borderColor="blue-500"
-      compact
-      collapsible
-      aberto={!sistemaRecolhido}
-      onAlternar={onAlternarSistema}
-      actions={
-        <div className="flex items-center gap-2">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => fileRefCompl.current?.click()}
             disabled={ocupado}
             aria-label="Anexar complementar (novo layout)"
-            title="Anexar complementar (novo layout)"
-            className="flex items-center justify-center p-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-xl transition-all shadow-2xl cursor-pointer active:scale-95"
+            title="Abrir o PDF de serviços complementares (layout novo)"
+            className="bt bt-principal"
           >
-            <Plus size={18} />
+            <FilePlus size={18} />
+            PDF complementar
           </button>
           <input
             ref={fileRefCompl}
@@ -249,10 +233,11 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
             onClick={() => fileRef.current?.click()}
             disabled={ocupado}
             aria-label="Novo arquivo"
-            title="Novo arquivo (extrai na hora)"
-            className="flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
+            title="Abrir PDF ou print do orçamento do sistema (lê na hora)"
+            className="bt"
           >
-            <Plus size={18} />
+            <FileUp size={18} />
+            Outro PDF ou print
           </button>
           <input
             ref={fileRef}
@@ -262,44 +247,38 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
             className="hidden"
             onChange={escolher}
           />
-          <BotaoHistorico onClick={onAbrirHistorico} />
           <ClearButton onClick={limpar} label="Limpar extração" />
         </div>
-      }
-    >
-      <div className="space-y-3">
         {(estado || msg) && (
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
+          <p className="text-sm font-bold text-slate-400">
             {estado || msg}
           </p>
         )}
 
         {/* Cabeçalho detectado (editável; vai para o histórico na hora de processar) */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="space-y-1">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Nº orçamento</label>
+        <div className="grid grid-cols-[.7fr_1fr_1.25fr] gap-2.5">
+          <label className="caixa min-w-0">
+            <span>Nº orçamento</span>
             <input
               type="text"
               value={numero}
               onChange={(e) => onNumero(e.target.value)}
               placeholder="Ex.: 4471"
               maxLength={20}
-              className="w-full campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-blue-500 outline-none"
             />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Data</label>
+          </label>
+          <label className="caixa min-w-0">
+            <span>Data</span>
             <input
               type="text"
               value={dataDoc}
               onChange={(e) => onDataDoc(e.target.value)}
               placeholder="Ex.: 24/09/2026"
               maxLength={10}
-              className="w-full campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-blue-500 outline-none"
             />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Telefone</label>
+          </label>
+          <label className="caixa min-w-0">
+            <span>Telefone</span>
             <input
               type="tel"
               inputMode="numeric"
@@ -307,52 +286,48 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
               onChange={(e) => onTelefone(e.target.value)}
               placeholder="Ex.: 51 99999-9999"
               maxLength={20}
-              className="w-full campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-blue-500 outline-none"
             />
-          </div>
+          </label>
         </div>
 
         {/* Placa | Nome | Chassi nas MESMAS larguras da fileira de cima
             (Placa = Nº, Nome = Data, Chassi = Telefone). */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="space-y-1">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Placa</label>
+        <div className="grid grid-cols-[.7fr_1fr_1.25fr] gap-2.5">
+          <label className="caixa min-w-0">
+            <span>Placa</span>
             <input
               type="text"
               value={placa}
               onChange={(e) => onPlaca(e.target.value.toUpperCase())}
               placeholder="Ex.: ABC1D23"
               maxLength={10}
-              className="w-full campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white uppercase tracking-wide focus:border-blue-500 outline-none"
             />
-          </div>
-          <div className="space-y-1 min-w-0">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Nome</label>
+          </label>
+          <label className="caixa min-w-0">
+            <span>Nome</span>
             <input
               type="text"
               value={nome}
               onChange={(e) => onNome(e.target.value.toUpperCase())}
               placeholder="Ex.: JOÃO DA SILVA"
               maxLength={60}
-              className="w-full campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white uppercase tracking-wide focus:border-blue-500 outline-none"
             />
-          </div>
-          <div className="space-y-1 min-w-0">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Chassi</label>
+          </label>
+          <label className="caixa min-w-0">
+            <span>Chassi</span>
             <input
               type="text"
               value={chassi}
               onChange={(e) => onChassi(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
               placeholder="Ex.: 9BRKC3F33R8269071"
               maxLength={17}
-              className="w-full campo-tema border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-white uppercase tracking-wide focus:border-blue-500 outline-none"
             />
-          </div>
+          </label>
         </div>
 
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">DESCRIÇÃO</label>
+            <span className="rotulo-campo text-slate-500">Descrição</span>
             <button
               type="button"
               onClick={onAlternarDesc}
@@ -371,14 +346,14 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
               placeholder="As reclamações do cliente aparecem aqui para revisão…"
               aria-label="Descrição extraída para revisão"
               wrap="off"
-              className="w-full h-[138px] campo-tema border border-slate-800 rounded-2xl p-4 text-base font-medium leading-relaxed focus:border-blue-500 outline-none resize-none overflow-x-auto whitespace-pre scrollbar-hide"
+              className="w-full h-[84px] campo-tema border border-slate-800 rounded-xl px-4 py-3 text-sm leading-relaxed focus:border-blue-500 outline-none resize-none overflow-x-auto whitespace-pre scrollbar-hide"
             />
           )}
         </div>
 
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">DADOS</label>
+            <span className="rotulo-campo text-slate-500">Peças e serviços</span>
             <button
               type="button"
               onClick={onAlternarDados}
@@ -390,9 +365,6 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
               {dadosRecolhido ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
             </button>
           </div>
-          {/* Altura medida para o card terminar junto do RESUMO LÍQUIDO
-              (medido em tela a 1600px; zoom .75 da interface incluso;
-              compensa a DESCRIÇÃO acima para o total não mudar). */}
           {!dadosRecolhido && (
             <textarea
               value={revDados}
@@ -400,7 +372,7 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
               placeholder="Os itens (peças/serviços) aparecem aqui para revisão…"
               aria-label="Dados extraídos para revisão"
               wrap="off"
-              className="w-full h-[251px] campo-tema border border-slate-800 rounded-2xl p-4 text-base font-mono leading-relaxed focus:border-blue-500 outline-none resize-none overflow-x-auto whitespace-pre scrollbar-hide"
+              className="w-full h-[150px] campo-tema border border-slate-800 rounded-xl px-4 py-3 text-sm leading-relaxed focus:border-blue-500 outline-none resize-none overflow-x-auto whitespace-pre scrollbar-hide"
             />
           )}
         </div>
@@ -410,18 +382,17 @@ const SistemaCard: React.FC<SistemaCardProps> = ({
           onClick={() => {
             if (!temTexto) return;
             onUsarLista(converterBrutoParaLista(revDesc, revDados));
-            setMsg('Preenchido na lista do CLAUDE — confira e clique em Gerar orçamento.');
+            setMsg('Preenchido na lista — confira e clique em Gerar orçamento.');
           }}
           disabled={!temTexto || ocupado}
           aria-label="Usar no orçamento manual"
           title="Usar no orçamento manual"
-          className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-black py-3 rounded-xl shadow-2xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
+          className="bt w-full"
         >
-          <ClipboardPaste size={20} />
-          Usar no orçamento manual
+          <ClipboardPaste size={18} />
+          Passar para a lista
         </button>
       </div>
-    </NeonCard>
   );
 };
 

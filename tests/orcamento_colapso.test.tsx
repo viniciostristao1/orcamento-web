@@ -73,8 +73,8 @@ describe('Recolher DESCRIÇÃO, DADOS, AJUSTE e RESUMO', () => {
       // mesma cor do rótulo (text-slate-500) nos estados normal e foco
       expect(btn.className).toContain('text-slate-500');
       expect(btn.className).toContain('focus:text-slate-500');
-      const rotulo = btn.parentElement?.querySelector('label');
-      expect(rotulo?.textContent).toBe(nome);
+      const rotulo = btn.parentElement?.querySelector('.rotulo-campo');
+      expect(rotulo?.textContent).toBe(nome === 'DESCRIÇÃO' ? 'Descrição' : 'Peças e serviços');
       expect(rotulo?.className).toContain('text-slate-500');
       // botão à direita do rótulo (último da linha)
       expect(btn.parentElement?.lastElementChild).toBe(btn);

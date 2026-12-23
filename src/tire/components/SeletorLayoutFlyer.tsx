@@ -50,17 +50,15 @@ export const SeletorLayoutFlyer: React.FC<SeletorLayoutFlyerProps> = ({ layout, 
         onClick={() => setAberto((a) => !a)}
         aria-label="Layout do flyer"
         title={`Layout do flyer: ${ativa.nome}`}
-        className={`h-full flex items-center justify-center px-5 rounded-xl transition-all border cursor-pointer active:scale-95 ${
-          aberto
-            ? 'bg-blue-600 text-white border-blue-500'
-            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-        }`}
+        aria-expanded={aberto}
+        className={`bt bt-pilha w-full h-full ${aberto ? 'bt-principal' : ''}`}
       >
-        <LayoutTemplate size={28} />
+        <LayoutTemplate size={26} />
+        Layout
       </button>
 
       {aberto && (
-        <div className="absolute left-0 bottom-full mb-3 w-72 bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl p-2 z-[120]">
+        <div className="absolute right-0 bottom-full mb-3 w-72 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2 z-[120]">
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 px-3 pt-2 pb-2">
             Layout do flyer
           </p>
@@ -77,7 +75,7 @@ export const SeletorLayoutFlyer: React.FC<SeletorLayoutFlyerProps> = ({ layout, 
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left border transition-colors cursor-pointer ${
                     ativo
                       ? 'bg-blue-600/10 border-blue-500/40'
-                      : 'border-transparent hover:bg-slate-900'
+                      : 'border-transparent hover:bg-slate-950'
                   }`}
                 >
                   <span

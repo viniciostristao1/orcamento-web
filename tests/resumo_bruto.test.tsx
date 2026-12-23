@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
-import { ALTURA_BOTAO_GERAR } from '../src/components/alturaBotoes';
 import { RASCUNHO_KEY } from '../src/utils/rascunho';
 import { ULTIMO_KEY } from '../src/utils/ultimoOrcamento';
 
@@ -127,7 +126,7 @@ describe('Desconto em Peças e play no RESUMO LÍQUIDO', () => {
     const pecas = campo('Peças na Revisão (R$)');
     const linha = pecas.closest('.grid') as HTMLElement;
     expect(linha.contains(desc)).toBe(true);
-    expect(linha.className).toContain('grid-cols-[minmax(0,1fr)_172px]');
+    expect(linha.className).toContain('sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]');
     expect(pecas.compareDocumentPosition(desc) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(desc.value).toBe('5');
     // fora do CLAUDE
@@ -135,14 +134,14 @@ describe('Desconto em Peças e play no RESUMO LÍQUIDO', () => {
   });
 
   // v0.241: RESUMO LÍQUIDO na coluna do centro, entre o CLAUDE e o SISTEMA; os 4 cartões numa linha.
-  it('fica entre CLAUDE e ORÇAMENTO DO SISTEMA, fora da coluna da direita; 4 cartões numa linha', () => {
+  it('fica entre Itens e AJUSTE, fora da coluna da direita; 4 cartões numa linha', () => {
     gerarDoc();
     const titulos = [...document.querySelectorAll('[data-neon-box] h3')].map((h) => h.textContent);
     const i = titulos.indexOf('RESUMO LÍQUIDO');
-    expect(titulos[i - 1]).toBe('CLAUDE');
-    expect(titulos[i + 1]).toBe('ORÇAMENTO DO SISTEMA');
+    expect(titulos[i - 1]).toBe('Itens');
+    expect(titulos[i + 1]).toBe('AJUSTE (ID VALOR)');
     const resumo = screen.getByText('RESUMO LÍQUIDO').closest('[data-neon-box]') as HTMLElement;
-    const colunaDireita = (document.querySelector('#result-section') as HTMLElement).parentElement!.parentElement!;
+    const colunaDireita = (document.querySelector('#result-section') as HTMLElement);
     expect(colunaDireita.contains(resumo)).toBe(false);
     const grade = screen.getByText('Total Peças').parentElement!.parentElement as HTMLElement;
     expect(grade.className).toContain('sm:grid-cols-4');
@@ -151,7 +150,7 @@ describe('Desconto em Peças e play no RESUMO LÍQUIDO', () => {
     ]);
   });
 
-  it('play: traço antes; calcula só no clique; altura = botões de gerar; abaixo dos cartões', () => {
+  it('play: traço antes; calcula só no clique; ao lado do percentual', () => {
     gerarDoc();
     expect(valor('Desc. (5%)')).toBe('—');
     expect(valor('Valor Líquido')).toBe('—');
@@ -159,9 +158,8 @@ describe('Desconto em Peças e play no RESUMO LÍQUIDO', () => {
     const pecasInicial = valor('Total Peças');
     expect(pecasInicial).not.toBe('—');
     const play = screen.getByRole('button', { name: 'Calcular desconto' });
-    expect(play.className.split(' ')).toContain(ALTURA_BOTAO_GERAR);
     const cartaoLiquido = screen.getByText('Valor Líquido').parentElement as HTMLElement;
-    expect(cartaoLiquido.compareDocumentPosition(play) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(play.compareDocumentPosition(cartaoLiquido) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.change(campo('Peças na Revisão (R$)'), { target: { value: '400,00' } });
     expect(valor('Total Peças')).toBe('400,00'); // ao vivo
     expect(valor('Total Serviços')).toBe('650,00'); // ao vivo (1050 − 400)

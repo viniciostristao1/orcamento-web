@@ -4,8 +4,9 @@ import { parseInput } from './utils/parser';
 import { Flyer } from './components/Flyer';
 import { dataUrlParaBlob, exportarPng } from '../utils/exportImage';
 import NeonCard from '../components/NeonCard';
+import BotaoHistorico from '../components/BotaoHistorico';
 import ClearButton from '../components/ClearButton';
-import { Play, Image as ImageIcon, History, Eraser, Copy, Check, Images, Printer } from 'lucide-react';
+import { Download, Eraser, Copy, Check, Images, Printer, Zap } from 'lucide-react';
 import { montarDescricaoWhats } from './utils/descricaoWhats';
 import { abrirWhats, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from '../components/BotaoWhats';
@@ -144,7 +145,7 @@ const TireFlyerApp: React.FC<{
     }
     const Item = (window as unknown as { ClipboardItem?: typeof ClipboardItem }).ClipboardItem;
     if (!Item || !navigator.clipboard?.write) {
-      alert('Este navegador não deixa copiar imagem. Use "Confirmar e Baixar Imagem".');
+      alert('Este navegador não deixa copiar imagem. Use "Baixar".');
       return;
     }
     try {
@@ -156,7 +157,7 @@ const TireFlyerApp: React.FC<{
       window.setTimeout(() => setImagemCopiada(false), 2000);
     } catch (error) {
       console.error('Erro ao copiar imagem:', error);
-      alert('Não deu para copiar a imagem. Use "Confirmar e Baixar Imagem".');
+      alert('Não deu para copiar a imagem. Use "Baixar".');
     }
   };
 
@@ -219,19 +220,9 @@ const TireFlyerApp: React.FC<{
         <div className="space-y-8">
           <NeonCard
             title="DADOS DA TABELA"
-            borderColor="blue-600"
-            compact
             actions={
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setHistoricoAberto(true)}
-                  aria-label="Histórico do Tire Flyer"
-                  title="Histórico do Tire Flyer"
-                  className="relative z-50 flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
-                >
-                  <History size={18} />
-                </button>
+                <BotaoHistorico onClick={() => setHistoricoAberto(true)} label="Histórico do Tire Flyer" />
                 <ClearButton onClick={handleClear} label="Limpar tabela e contato" />
               </div>
             }
@@ -249,13 +240,14 @@ const TireFlyerApp: React.FC<{
               type="button"
               aria-label="Processar e Atualizar Flyer"
               title="Processar e Atualizar Flyer"
-              className={`w-full mt-4 ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
+              className={`bt bt-principal bt-grande w-full mt-4 ${ALTURA_BOTAO_GERAR}`}
             >
-              <Play size={28} fill="currentColor" />
+              <Zap size={24} fill="currentColor" />
+              Atualizar flyer
             </button>
           </NeonCard>
 
-          <NeonCard title="CONTATO" borderColor="blue-500" compact>
+          <NeonCard title="CONTATO">
             <div className="relative">
               <input
                 type="text"
@@ -304,8 +296,6 @@ const TireFlyerApp: React.FC<{
               (10/12/2026): recolhido, o botão de copiar continua no cabeçalho. */}
           <NeonCard
             title="COPIAR PNEUS"
-            borderColor="blue-600"
-            compact
             collapsible
             aberto={!copiarRecolhido}
             onAlternar={alternarCopiar}
@@ -338,53 +328,12 @@ const TireFlyerApp: React.FC<{
 
         {/* Visualização do Flyer */}
         <div className="flex flex-col items-center">
-          <div className="sticky top-24 flex flex-col items-center w-[375px]">
-            {/* WhatsApp do cliente: abre só a conversa (sem texto), com o
-                telefone do CONTATO — mesmo estilo e comportamento do botão da
-                aba ORÇAMENTOS. Fora do nó do flyer: não sai no PNG. */}
-            {/* Imprimir + copiar imagem + WhatsApp acima do flyer: mesma fileira, mesmo
-                tamanho. A impressão usa a MESMA imagem do PNG (só o flyer,
-                sem CONTATO) — fora do nó, não sai no PNG. */}
-            <div className="mb-4 print:hidden flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handlePrint}
-                aria-label="Imprimir"
-                title="Imprimir o flyer em A4"
-                className="flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
-              >
-                <span className="group-hover:scale-110 transition-transform inline-flex">
-                  <Printer size={24} />
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={copiarImagem}
-                aria-label="Copiar imagem do flyer"
-                title={imagemCopiada ? 'Imagem copiada!' : 'Copiar a imagem do flyer (para colar no WhatsApp com Ctrl+V)'}
-                className="flex items-center justify-center bg-teal-600 hover:bg-teal-500 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
-              >
-                <span className="group-hover:scale-110 transition-transform inline-flex">
-                  {imagemCopiada ? <Check size={24} strokeWidth={3} /> : <Images size={24} />}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => abrirWhats(telefone)}
-                disabled={!temTelefoneValido(telefone)}
-                aria-label="Conversar no WhatsApp (flyer)"
-                title={temTelefoneValido(telefone) ? `Conversar no WhatsApp (${telefone})` : 'Conversar no WhatsApp (digite o telefone no CONTATO)'}
-                className="flex items-center justify-center bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:cursor-not-allowed"
-              >
-                <span className="group-hover:scale-110 transition-transform inline-flex">
-                  <IconeWhatsApp size={24} />
-                </span>
-              </button>
-            </div>
+          <div className="cartao p-5 lg:sticky lg:top-5 lg:max-h-[calc((100vh-2.5rem-var(--faixa,0px))/0.75)] flex flex-col items-center w-[440px]">
+            <div className="previa-mesa w-full min-h-[260px] flex-1 overflow-y-auto overflow-x-hidden rounded-xl py-4 mb-4 flex justify-center items-start">
             {/* Preview na metade do tamanho — só o visual. O PNG continua 750px
                 (a captura usa o tamanho do nó; transform não interfere). */}
             <div
-              className="relative group mb-8 w-[375px]"
+              className="relative group w-[375px]"
               style={alturaFlyer ? { height: alturaFlyer * ESCALA_PREVIEW } : undefined}
             >
               <div style={{ transform: `scale(${ESCALA_PREVIEW})`, transformOrigin: 'top left', width: 750 }}>
@@ -395,30 +344,47 @@ const TireFlyerApp: React.FC<{
               </div>
             </div>
 
-            {/* Escolhe o layout da saída (clássico + os dois novos) e baixa o PNG. */}
-            <div className="flex gap-3 w-full">
-              <SeletorLayoutFlyer layout={layout} onChange={setLayout} />
-              <button
-                onClick={handleDownload}
-                type="button"
-                aria-label="Confirmar e Baixar Imagem"
-                title="Confirmar e Baixar Imagem"
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-5 rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer"
-              >
-                <ImageIcon size={28} />
-              </button>
             </div>
 
-            <p className="mt-6 text-[10px] text-slate-600 font-black uppercase tracking-[0.4em] text-center">
-              Wide Pro Flyer v4.2 - Otimizado para 750px
-            </p>
+            {/* Fora do nó do flyer: não sai no PNG. Mesma ordem da aba ORÇAMENTOS. A impressão
+                usa a MESMA imagem do PNG (só o flyer, sem CONTATO). */}
+            <div className="flex flex-col gap-3 w-full print:hidden">
+              <button
+                type="button"
+                onClick={() => abrirWhats(telefone)}
+                disabled={!temTelefoneValido(telefone)}
+                aria-label="Conversar no WhatsApp (flyer)"
+                title={temTelefoneValido(telefone) ? `Conversar no WhatsApp (${telefone})` : 'Conversar no WhatsApp (digite o telefone no CONTATO)'}
+                className="bt bt-whats bt-grande w-full"
+              >
+                <IconeWhatsApp size={28} />
+                Abrir WhatsApp
+              </button>
+              <div className="grid grid-cols-4 gap-2.5">
+                <button
+                  type="button"
+                  onClick={copiarImagem}
+                  aria-label="Copiar imagem do flyer"
+                  title={imagemCopiada ? 'Imagem copiada!' : 'Copiar a imagem do flyer (para colar no WhatsApp com Ctrl+V)'}
+                  className="bt bt-pilha"
+                >
+                  {imagemCopiada ? <Check size={26} strokeWidth={3} /> : <Images size={26} />}
+                  {imagemCopiada ? 'Copiada' : 'Copiar'}
+                </button>
+                <button type="button" onClick={handleDownload} aria-label="Confirmar e Baixar Imagem" title="Baixar a imagem do flyer" className="bt bt-pilha">
+                  <Download size={26} />
+                  Baixar
+                </button>
+                <button type="button" onClick={handlePrint} aria-label="Imprimir" title="Imprimir o flyer em A4" className="bt bt-pilha">
+                  <Printer size={26} />
+                  Imprimir
+                </button>
+                <SeletorLayoutFlyer layout={layout} onChange={setLayout} />
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
-      <footer className="mt-32 text-center text-slate-700 text-[9px] font-black uppercase tracking-[0.5em] border-t border-slate-800 pt-12">
-        AutoCenter Cloud System &bull; {new Date().getFullYear()}
-      </footer>
       </div>
 
       {/* Área só da impressão: a imagem do PNG (mesmas proporções e cores),

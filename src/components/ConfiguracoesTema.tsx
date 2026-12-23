@@ -11,12 +11,8 @@ interface ConfiguracoesTemaProps {
 
 // `fundo`/`acento` alimentam a mini-amostra de cor ao lado de cada tema.
 const OPCOES: { id: Tema; nome: string; descricao: string; fundo: string; acento: string }[] = [
-  { id: 'azul', nome: 'Azul', descricao: 'Visual clássico (azul e cinza-escuro)', fundo: '#0f172a', acento: '#3b82f6' },
-  { id: 'dark', nome: 'Dark', descricao: 'Preto quente + terracota, serifada', fundo: '#1E1D1C', acento: '#D97757' },
-  { id: 'meianoite', nome: 'Azul-meia-noite', descricao: 'Navy escuro + bege, títulos serifados', fundo: '#0e1b30', acento: '#e4d5b7' },
-  { id: 'cobre', nome: 'Grafite & Cobre', descricao: 'Grafite frio + cobre, Space Grotesk', fundo: '#1f2124', acento: '#b87333' },
-  { id: 'duna', nome: 'Duna (claro)', descricao: 'Bege quente + marinho + dourado, serifada', fundo: '#F4EEE3', acento: '#1B2033' },
-  { id: 'colheita', nome: 'Colheita (claro)', descricao: 'Creme + cartões brancos + laranja, serifada', fundo: '#FFF8F1', acento: '#FA5D00' },
+  { id: 'duna', nome: 'Duna (claro)', descricao: 'Bege quente + marinho', fundo: '#F4EEE3', acento: '#1B2033' },
+  { id: 'noite', nome: 'Noite (escuro)', descricao: 'Marrom quase preto + laranja', fundo: '#171412', acento: '#FF7A2E' },
 ];
 
 const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange }) => {
@@ -31,8 +27,8 @@ const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange })
   const [senhaOk, setSenhaOk] = useState(false);
   // Data do último backup (para o lembrete da engrenagem).
   const [backupVez, setBackupVez] = useState(0);
-  // Lista de temas escondida atrás da seta (abre só quando precisa).
-  const [temasAbertos, setTemasAbertos] = useState(false);
+  // Lista de temas (só dois): já aberta; a seta recolhe.
+  const [temasAbertos, setTemasAbertos] = useState(true);
   // Opções de backup escondidas atrás da seta (abre só quando precisa).
   const [backupAberto, setBackupAberto] = useState(false);
   // Troca de senha escondida atrás da seta (abre só quando precisa).
@@ -124,26 +120,17 @@ const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange })
         type="button"
         onClick={() => { setBackupVez((v) => v + 1); setAberto((a) => !a); }}
         aria-label="Configurações"
-        data-botao-escuro
         title={avisoBackup ? `Configurações — ${textoBackup} (faça um backup!)` : 'Configurações'}
-        className={`relative flex items-center justify-center p-3 rounded-xl transition-all border cursor-pointer active:scale-95 ${
-          aberto
-            ? 'bg-blue-600 text-white border-blue-500'
-            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-        }`}
+        aria-expanded={aberto}
+        className="item-lateral"
       >
-        <Settings size={18} />
-        {avisoBackup && (
-          <span
-            aria-hidden="true"
-            className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400"
-            style={{ boxShadow: '0 0 8px #fbbf24' }}
-          />
-        )}
+        <Settings size={20} />
+        Configurações
+        {avisoBackup && <span aria-hidden="true" className="ml-auto shrink-0 w-2.5 h-2.5 rounded-full bg-amber-500" />}
       </button>
 
       {aberto && (
-        <div className="absolute right-0 top-full mt-3 w-72 bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl p-3 z-[120]">
+        <div className="absolute z-[120] left-0 bottom-full mb-2 lg:left-full lg:bottom-0 lg:mb-0 lg:ml-4 ui-compacta w-80 max-h-[125vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-3">
           <button
             type="button"
             onClick={() => setTemasAbertos((v) => !v)}
@@ -161,7 +148,7 @@ const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange })
             />
           </button>
           {temasAbertos && (
-          <div className="max-h-[46vh] overflow-y-auto pr-1 -mr-1">
+          <div>
             {OPCOES.map((opcao) => {
               const ativo = tema === opcao.id;
               return (
@@ -315,7 +302,7 @@ const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange })
             </div>
           ) : (
             <p className="text-[10px] leading-relaxed text-slate-500 px-3">
-              Nenhuma senha definida. Clique em Sair (cadeado no topo) para criar.
+              Nenhuma senha definida. Clique em Bloquear (cadeado no menu) para criar.
             </p>
           )}
           </>)}

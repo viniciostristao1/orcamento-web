@@ -7,8 +7,7 @@ import App from '../src/App';
 
 declare const process: { cwd(): string };
 
-// Ajustes do tema Colheita pedidos em 10/12/2026: o CSS mira em ganchos `data-*`
-// (tabela da aba Dados e os botões escuros: Calendário, topo e cabeçalho do CLAUDE).
+// O CSS dos temas mira em ganchos `data-*` (tabela da aba Dados, botões do Calendário).
 // Se um gancho sumir num refactor, a regra do tema para de valer em silêncio.
 const css = readFileSync(`${process.cwd()}/src/index.css`, 'utf8') as unknown as string;
 
@@ -28,16 +27,8 @@ describe('Duna: amarelo legível nas Revisões', () => {
   });
 });
 
-describe('Colheita: ganchos dos ajustes de 10/12/2026', () => {
-  it('o CSS do Colheita usa os ganchos e só troca a cor NORMAL dos botões', () => {
-    expect(css).toContain("[data-tema='colheita'] [data-dados-tabela] tbody :is(input[type='text'], [data-grifo])");
-    // Só bege/roxo viram escuros: aberto (laranja) e notas abertas (dourado) continuam.
-    expect(css).toContain("[data-tema='colheita'] [data-botao-escuro]:is(.bg-slate-800, .bg-violet-600) {");
-    // A borracha continua vermelha ao passar o mouse.
-    expect(css).toContain("[data-tema='colheita'] [data-botao-escuro].hover\\:bg-red-600:hover {");
-  });
-
-  it('os ganchos existem nas telas (topo, CLAUDE, Calendário e Dados)', () => {
+describe('ganchos dos temas nas telas', () => {
+  it('os ganchos existem (Calendário e Dados)', () => {
     localStorage.setItem(
       'dados_tabelas_v1',
       JSON.stringify({
@@ -65,28 +56,15 @@ describe('Colheita: ganchos dos ajustes de 10/12/2026', () => {
     );
     render(<App />);
 
-    // Botões escuros: os 4 do topo, os 5 do cabeçalho do CLAUDE e os 3 do Calendário.
+    // Botões escuros: só os 3 do Calendário (os do topo viraram menu lateral).
     const escuros = [...document.querySelectorAll('[data-botao-escuro]')].map((b) => b.getAttribute('aria-label'));
     expect(escuros.sort()).toEqual(
       [
-        'Sair',
-        'Lembretes',
-        'Notas gerais',
-        'Configurações',
-        'Limpar tudo para novo orçamento',
-        'Novo orçamento manual',
-        'Histórico',
-        'Voltar ao último orçamento',
-        'Limpar revisão, peças e ajuste',
         'Mês anterior',
         'Próximo mês',
         'Voltar ao mês atual',
       ].sort(),
     );
-    // O Histórico do SISTEMA (mesmo componente) fica como estava: só o do CLAUDE escurece.
-    const historicos = [...document.querySelectorAll('button[aria-label="Histórico"]')];
-    expect(historicos.length).toBeGreaterThanOrEqual(2);
-    expect(historicos.filter((b) => b.hasAttribute('data-botao-escuro'))).toHaveLength(1);
 
     // Dados: a tabela tem o gancho e as células são campos de texto.
     fireEvent.click(screen.getByRole('button', { name: 'Dados' }));

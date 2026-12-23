@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Lock } from 'lucide-react';
-import OrcamentosApp from './components/OrcamentosApp';
+import React, { useEffect, useRef, useState } from 'react';
+import { CalendarDays, CircleDot, FileText, Lock, Plus, Table2, Wrench, type LucideIcon } from 'lucide-react';
+import MenuDados from './components/MenuDados';
+import OrcamentosApp, { type AcoesOrcamento } from './components/OrcamentosApp';
 import TireFlyerApp from './tire/TireFlyerApp';
 import DadosApp from './dados/DadosApp';
 import RevisoesApp from './revisoes/RevisoesApp';
@@ -28,12 +29,12 @@ import logoToyota from './assets/logo_toyota.png';
 
 type Aba = 'orcamentos' | 'pneus' | 'dados' | 'revisoes' | 'calendario';
 
-const ABAS: { id: Aba; label: string }[] = [
-  { id: 'orcamentos', label: 'Orçamentos' },
-  { id: 'pneus', label: 'Tire Flyer' },
-  { id: 'dados', label: 'Dados' },
-  { id: 'revisoes', label: 'Revisões' },
-  { id: 'calendario', label: 'Calendário' },
+const ABAS: { id: Aba; label: string; icone: LucideIcon }[] = [
+  { id: 'orcamentos', label: 'Orçamentos', icone: FileText },
+  { id: 'pneus', label: 'Tire Flyer', icone: CircleDot },
+  { id: 'dados', label: 'Dados', icone: Table2 },
+  { id: 'revisoes', label: 'Revisões', icone: Wrench },
+  { id: 'calendario', label: 'Calendário', icone: CalendarDays },
 ];
 
 const AppInterno: React.FC = () => {
@@ -44,7 +45,7 @@ const AppInterno: React.FC = () => {
   const [abaEditando, setAbaEditando] = useState<string | null>(null);
   const [nomeAba, setNomeAba] = useState('');
   // Lembretes vencidos dos históricos (orçamentos + flyer + revisões) e
-  // rápidos: uma caixinha por vencido no canto inferior direito.
+  // rápidos: uma caixinha por vencido, numa faixa no alto da página.
   const [lembretes, setLembretes] = useState<LembreteVencido[]>(() => listarLembretesVencidos());
   // Caixinhas dispensadas no X (só escondem; voltam se a lista mudar).
   const [dispensados, setDispensados] = useState<string[]>([]);
@@ -156,44 +157,51 @@ const AppInterno: React.FC = () => {
     }
   }, [tema]);
 
+  // A rolagem é da página inteira: aba nova começa do alto.
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [aba]);
+
   const confirmarNomeAba = () => {
     if (abaEditando) renomearAba(abaEditando, nomeAba);
     setAbaEditando(null);
   };
 
-  // Ideia 01 (sublinhado): só texto, ativa com traço âmbar embaixo.
-  // Nos claros (duna/colheita) o texto é preto: os tons slate são remapeados pelo tema
-  // (`@theme inline`), então aqui vão hex literais (não remapeiam e não somem).
-  // Colheita: preto-tinta na ativa (o traço laranja vem do `--tema-ambar`) e pedra-quente nas outras.
-  const claro = tema === 'duna' || tema === 'colheita';
-  const abaAtiva = tema === 'duna'
-    ? 'text-[#1B2033]'
-    : tema === 'colheita'
-      ? 'text-[#1D1E1C]'
-      : claro ? 'text-[#0f172a]' : 'text-white';
-  const abaNormal = tema === 'duna'
-    ? 'text-[#5B6274] hover:text-[#1B2033]'
-    : tema === 'colheita'
-      ? 'text-[#615F5C] hover:text-[#1D1E1C]'
-      : claro
-        ? 'text-[#64748b] hover:text-[#0f172a]'
-        : 'text-slate-400 hover:text-slate-200';
-  const abaEditandoBorda = 'border-blue-500';
+  // Botão "Novo orçamento" do menu: vai para a aba e chama a ação de lá.
+  const acoesOrcamento = useRef<AcoesOrcamento | null>(null);
+  const novoOrcamento = () => {
+    setAba('orcamentos');
+    acoesOrcamento.current?.novo();
+  };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-24">
-      <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-[100] print:hidden ui-compacta">
-        <div className="max-w-[1400px] mx-auto pl-[30px] pr-0 h-20 flex items-center justify-between gap-5">
-          {/* Logo colado na borda esquerda, acima da coluna do MENU DADOS. */}
-          <div className="flex items-center justify-start w-[170px] shrink-0 -ml-[30px]">
-            <img src={logoToyota} alt="Toyota" className="logo-toyota h-11 w-auto" />
-          </div>
+    <div className="min-h-screen bg-slate-950 text-slate-200 lg:flex print:block">
+      {/* Menu lateral (23/12/2026): abas, atalhos da aba Dados e, no pé, lembretes,
+          notas, configurações e cadeado. Em tela estreita vira um bloco no topo. */}
+      <header
+        className="z-[100] shrink-0 flex flex-col border-slate-800 border-b lg:border-b-0 lg:border-r p-3 lg:sticky lg:top-0 lg:h-screen lg:w-[204px] print:hidden"
+        style={{ backgroundColor: 'var(--tema-lateral)' }}
+      >
+        <div className="flex items-end justify-between px-2 pt-1 pb-3">
+          <img src={logoToyota} alt="Toyota" className="logo-toyota h-9 w-auto" />
+          <span className="text-xs text-slate-500 whitespace-nowrap" title="Versão do arquivo">v{VERSAO}</span>
+        </div>
+        <button
+          type="button"
+          onClick={novoOrcamento}
+          aria-label="Limpar tudo para novo orçamento"
+          title="Novo orçamento: limpa lista, revisão, nome, WhatsApp, placa, chassi, Nº e data (desconto e parcelas ficam) — Alt+N"
+          className="bt bt-principal w-full mb-3 shrink-0"
+        >
+          <Plus size={19} />
+          Novo orçamento
+        </button>
 
-          <nav className="flex items-center gap-2">
-            {ABAS.map((t) =>
-              abaEditando === t.id ? (
+        <nav aria-label="Abas" className="flex flex-col gap-0.5 min-h-0 lg:flex-1 lg:overflow-y-auto scrollbar-hide">
+          {ABAS.map((t) => (
+            <React.Fragment key={t.id}>
+              {abaEditando === t.id ? (
                 <input
-                  key={t.id}
                   autoFocus
                   value={nomeAba}
                   onChange={(e) => setNomeAba(e.target.value)}
@@ -203,11 +211,10 @@ const AppInterno: React.FC = () => {
                   }}
                   onBlur={confirmarNomeAba}
                   aria-label="Renomear aba"
-                  className={`px-3 py-1 rounded-xl text-lg font-black uppercase campo-tema border outline-none w-40 ${abaEditandoBorda}`}
+                  className="h-10 px-3 rounded-xl text-[15px] campo-tema border border-blue-500 outline-none w-full"
                 />
               ) : (
                 <button
-                  key={t.id}
                   type="button"
                   onClick={() => setAba(t.id)}
                   onDoubleClick={() => {
@@ -215,48 +222,63 @@ const AppInterno: React.FC = () => {
                     setNomeAba(rotulos.abas[t.id] ?? t.label);
                   }}
                   title="Duplo clique para renomear"
-                  style={{ fontFamily: 'var(--tema-fonte-conteudo)' }}
-                  className={`relative px-3 py-2 transition-colors text-lg font-black uppercase tracking-wide cursor-pointer active:scale-95 whitespace-nowrap ${
-                    aba === t.id ? abaAtiva : abaNormal
-                  }`}
+                  aria-current={aba === t.id ? 'page' : undefined}
+                  className="item-lateral"
                 >
-                  {rotulos.abas[t.id] ?? t.label}
-                  {aba === t.id && (
-                    <span className="absolute bottom-0 left-3 right-3 h-1 rounded-full bg-amber-500" />
-                  )}
+                  <t.icone size={20} />
+                  <span className="truncate">{rotulos.abas[t.id] ?? t.label}</span>
                 </button>
-              ),
-            )}
-          </nav>
+              )}
+              {t.id === 'dados' && <MenuDados onIr={irParaSubAbaDados} onBuscar={buscarNosDados} />}
+            </React.Fragment>
+          ))}
+        </nav>
 
-          <div className="flex items-center gap-3">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-600 whitespace-nowrap" title="Versão do arquivo">v{VERSAO}</span>
-            <button
-              type="button"
-              onClick={() => setBloqueado(true)}
-              aria-label="Sair"
-              title="Sair (bloqueia a tela com senha)"
-              data-botao-escuro
-              className="flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
-            >
-              <Lock size={18} />
-            </button>
-            <SinoLembretes aberturaExterna={sinoAbertura} />
-            <NotasGerais />
-            <ConfiguracoesTema tema={tema} onChange={setTema} />
-          </div>
+        <div className="flex flex-col gap-0.5 pt-2 mt-2 border-t border-slate-800">
+          <SinoLembretes aberturaExterna={sinoAbertura} />
+          <NotasGerais />
+          <ConfiguracoesTema tema={tema} onChange={setTema} />
+          <button
+            type="button"
+            onClick={() => setBloqueado(true)}
+            aria-label="Sair"
+            title="Bloquear a tela com senha"
+            className="item-lateral"
+          >
+            <Lock size={20} />
+            Bloquear
+          </button>
         </div>
       </header>
 
-      <main className="mx-auto px-[30px] pt-3 max-w-[1400px]">
+      <main className="flex-1 min-w-0 px-4 xl:px-5 pt-4 pb-16">
+        <div
+          className="mx-auto max-w-[1400px]"
+          // Altura da faixa de lembretes: as colunas "enviar" descontam para caber na janela.
+          style={{ '--faixa': mostrarLembretes ? '64px' : '0px' } as React.CSSProperties}
+        >
+        {/* Lembretes vencidos (todas as abas): uma faixa no alto, uma caixinha por vencido.
+            Antes flutuavam embaixo à direita e cobriam os botões de enviar. */}
+        {mostrarLembretes && (
+          <div role="group" aria-label="Lembretes vencidos" className="flex gap-2 mb-4 overflow-x-auto print:hidden" style={{ scrollbarWidth: 'thin' }}>
+            {lembretesVisiveis.map((item) => (
+              <LembreteHistorico
+                key={chaveLembrete(item)}
+                item={item}
+                onIrPara={irParaLembrete}
+                onReprogramar={reprogramarViaSino}
+                onDispensar={dispensarLembrete}
+              />
+            ))}
+          </div>
+        )}
         <div className={aba === 'orcamentos' ? '' : 'hidden'}>
           <OrcamentosApp
             ativa={aba === 'orcamentos' && !bloqueado}
             historicoAberto={historicoAberto}
             onFecharHistorico={() => setHistoricoAberto(false)}
             onAbrirHistorico={() => setHistoricoAberto(true)}
-            onIrParaSubAba={irParaSubAbaDados}
-            onBuscarNosDados={buscarNosDados}
+            acoes={acoesOrcamento}
             destaqueHistoricoId={irParaHistorico?.origem === 'orcamento' ? irParaHistorico.id : null}
             destaqueHistoricoVez={irParaHistorico?.origem === 'orcamento' ? irParaHistorico.vez : 0}
           />
@@ -280,22 +302,8 @@ const AppInterno: React.FC = () => {
         <div className={aba === 'calendario' ? '' : 'hidden'}>
           <CalendarioApp />
         </div>
-      </main>
-
-      {/* Avisos globais (todas as abas) no canto inferior direito: uma caixinha por vencido. */}
-      {mostrarLembretes && (
-        <div className="fixed bottom-8 right-8 z-[300] flex flex-col items-end gap-3 print:hidden">
-          {lembretesVisiveis.map((item) => (
-            <LembreteHistorico
-              key={chaveLembrete(item)}
-              item={item}
-              onIrPara={irParaLembrete}
-              onReprogramar={reprogramarViaSino}
-              onDispensar={dispensarLembrete}
-            />
-          ))}
         </div>
-      )}
+      </main>
 
       {/* v0.251: histórico cheio (cortou antigos) ou memória cheia (não salvou). */}
       <AvisosArmazenamento />

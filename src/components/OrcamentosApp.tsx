@@ -4,11 +4,10 @@ import { temTelefoneValido } from '../utils/telefone';
 import { QuoteSummary } from '../types';
 import NeonCard from './NeonCard';
 import QuoteTable, { type AprovacaoVoto } from './QuoteTable';
-import { FilePlus, Percent, Eraser, Plus, Play, Undo2 } from 'lucide-react';
+import { Calculator, FilePlus, Eraser, Undo2, Zap } from 'lucide-react';
 import HistoryModal from './HistoryModal';
 import ClearButton from './ClearButton';
 import BotaoHistorico from './BotaoHistorico';
-import MenuDados from './MenuDados';
 import { adicionarAoHistorico, conteudoSemMarcacoes, mesmoOrcamentoAberto, restaurarRegistroHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarDescontoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
 import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
@@ -64,7 +63,7 @@ const ItensFrequentes: React.FC<{ onAdicionar: (i: ItemFrequente) => void }> = (
     <details>
       <summary
         onClick={() => setItens(itensFrequentes(listarHistorico()))}
-        className="cursor-pointer select-none text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300"
+        className="cursor-pointer select-none text-sm text-slate-500 hover:text-slate-300"
       >
         Itens frequentes
       </summary>
@@ -92,7 +91,7 @@ const ResumoLista: React.FC<{ res: ResultadoLista; texto?: string }> = ({ res, t
   if (res.itens.length === 0 && res.invalidas.length === 0) return null;
   return (
     <div className="space-y-0.5">
-      <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+      <p className="text-sm font-bold text-slate-400">
         {res.itens.length} {res.itens.length === 1 ? 'item' : 'itens'} · R$ {formatCurrency(res.soma)}
         {res.ignoradas > 0 && (
           <span className="text-slate-500"> · {res.ignoradas} ignorada{res.ignoradas === 1 ? '' : 's'}</span>
@@ -120,12 +119,28 @@ const ResumoLista: React.FC<{ res: ResultadoLista; texto?: string }> = ({ res, t
   );
 };
 
+/** Um número do RESUMO LÍQUIDO (fonte de conteúdo: a Fraunces desenha dígitos desalinhados). */
+const NumeroResumo: React.FC<{ rotulo: string; valor: string; desatualizado?: boolean; destaque?: boolean }> = ({ rotulo, valor, desatualizado, destaque }) => (
+  <div
+    className={`rounded-xl px-3 py-2 ${destaque ? 'bg-slate-200 text-slate-950' : 'bg-slate-950 text-slate-200'} ${desatualizado ? 'opacity-50' : ''}`}
+    data-desatualizado={desatualizado ? 'sim' : undefined}
+  >
+    <span className={`block text-[13px] whitespace-nowrap ${destaque ? 'opacity-85' : 'text-slate-500'}`}>{rotulo}</span>
+    <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-lg font-bold whitespace-nowrap">{valor}</span>
+  </div>
+);
+
+/** O que o menu lateral pode pedir para esta aba. */
+export interface AcoesOrcamento {
+  novo: () => void;
+}
+
 interface OrcamentosAppProps {
+  /** Preenchido aqui a cada render; o botão "Novo orçamento" do menu chama. */
+  acoes?: React.RefObject<AcoesOrcamento | null>;
   historicoAberto: boolean;
   onFecharHistorico: () => void;
   onAbrirHistorico: () => void;
-  onIrParaSubAba: (abaId: string) => void;
-  onBuscarNosDados: (termo: string, passo: 1 | -1, repor: boolean) => void;
   /** Vindo do clique no aviso: abre o histórico destacando o cartão. */
   destaqueHistoricoId?: string | null;
   /** Vez do destaque (re-clique no mesmo id rola de novo). */
@@ -134,7 +149,7 @@ interface OrcamentosAppProps {
   ativa?: boolean;
 }
 
-const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAberto, onFecharHistorico, onAbrirHistorico, onIrParaSubAba, onBuscarNosDados, destaqueHistoricoId = null, destaqueHistoricoVez = 0 }) => {
+const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAberto, onFecharHistorico, onAbrirHistorico, acoes, destaqueHistoricoId = null, destaqueHistoricoVez = 0 }) => {
   // Último orçamento em edição (localStorage local). Sem rascunho, lista vazia.
   const [rascunho] = useState(lerRascunho);
   const [listaAdicional, setListaAdicional] = useState<string>(() => rascunho?.listaAdicional ?? "");
@@ -248,6 +263,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
   const [revPecasInput, setRevPecasInput] = useState<string>(() => rascunho?.revPecasInput ?? "1000,00");
   // Recolhimento das 4 áreas (DESCRIÇÃO, DADOS, AJUSTE, RESUMO): só o cabeçalho
   // aparece; o conteúdo continua no estado (recolher nunca apaga o digitado).
+  // Cartão Itens: colar a lista ou ler o PDF/print do sistema.
+  const [entrada, setEntrada] = useState<'lista' | 'sistema'>('lista');
   const [colapsados, setColapsados] = useState(lerColapsados);
   useEffect(() => {
     salvarColapsados(colapsados);
@@ -418,7 +435,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
       } else {
         setSummary({ ...result, currentTime: dataRegistro });
       }
-      setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+      setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 150);
       return;
     }
 
@@ -435,7 +452,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
       setPrevia(fresca);
       atualizarPreviaHistorico(aberto.id, fresca, retratoDoResumo(result));
       setAprovacao(salvos.find((r) => r.id === aberto.id)?.aprovacao ?? null);
-      setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+      setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 150);
       return;
     }
 
@@ -489,7 +506,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
         tela: telaAntes,
       });
       timerSobrescrita.current = window.setTimeout(() => setDesfazerSobrescrita(null), 10000);
-      setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+      setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 150);
       return;
     }
 
@@ -513,7 +530,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
     // Reprocessou registro já marcado? Mostra a marca de volta.
     setAprovacao(salvos[0].aprovacao ?? null);
     if (comoNovo) mostrarAviso(semNumero ? 'Salvo como orçamento novo — sem o Nº, que ficou com o anterior' : 'Salvo como orçamento novo');
-    setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+    setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 150);
   };
 
   // Reabre um orçamento do histórico na tela (recalcula a partir dos textos).
@@ -568,7 +585,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
           .filter((id) => !desmarcados.has(id) && !excluidos.has(id)),
       ),
     );
-    setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+    setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 150);
   };
 
   // V/P/X do documento (sempre salvam): V aprova com a marcação atual (tudo feito
@@ -987,7 +1004,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
     const salvos = adicionarAoHistorico(novo, true);
     registroAbertoRef.current = { id: salvos[0].id, criadoEm: salvos[0].criadoEm, base: { ...novo } };
     atualizarPreviaHistorico(salvos[0].id, fresca, retratoDoResumo(doc));
-    setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' }); }, 150);
+    setTimeout(() => { document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 150);
   };
 
   const adicionarLinhaPrevia = () => {
@@ -1024,6 +1041,10 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
   };
 
   // v0.252: atalhos da aba (ligados só com a aba na tela e sem cadeado; com janela por cima, quietos).
+  // Botão "Novo orçamento" do menu lateral (App) chama a ação desta aba.
+  useEffect(() => {
+    if (acoes) acoes.current = { novo: novoOrcamento };
+  });
   const atalhoRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     atalhoRef.current = (e: KeyboardEvent) => {
@@ -1091,206 +1112,244 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
 
   return (
     <>
-      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[124px_minmax(0,.85fr)_404px] xl:justify-center gap-8">
-          {/* MENU DADOS: lateral esquerda, fixo no topo ao rolar. */}
-          <aside className="min-w-0 xl:sticky xl:top-24 self-start print:hidden ui-compacta">
-            <MenuDados onIr={onIrParaSubAba} onBuscar={onBuscarNosDados} />
-          </aside>
-          <div className="min-w-0 space-y-6 print:hidden ui-compacta-centro">
-            {/* v0.242: coluna do centro a 90% do tamanho anterior (zoom .675 = .75 × .9). CLAUDE no topo da coluna (acima do sistema). */}
-            <NeonCard
-              title="CLAUDE"
-              borderColor="blue-600"
-              compact
-              collapsible
-              defaultOpen={true}
-              actions={
-                // data-botao-escuro: no tema Colheita os 5 botões do cabeçalho do
-                // CLAUDE usam o escuro do tema (pedido de 10/12/2026; index.css).
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={novoOrcamento}
-                    aria-label="Limpar tudo para novo orçamento"
-                    title="Novo orçamento: limpa lista, revisão, nome, WhatsApp, placa, chassi, Nº e data (desconto e parcelas ficam) — Alt+N"
-                    data-botao-escuro
-                    className="flex items-center justify-center p-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shadow-2xl cursor-pointer active:scale-95"
-                  >
-                    <Plus size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={novoOrcamentoManual}
-                    aria-label="Novo orçamento manual"
-                    title="Novo orçamento manual (limpo, só com o item 1)"
-                    data-botao-escuro
-                    className="flex items-center justify-center p-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shadow-2xl cursor-pointer active:scale-95"
-                  >
-                    <FilePlus size={18} />
-                  </button>
-                  {/* v0.235: mesmo botão/ação do Histórico do SISTEMA. */}
-                  <BotaoHistorico onClick={onAbrirHistorico} escuro />
-                  <button
-                    type="button"
-                    onClick={voltarAoUltimo}
-                    aria-label="Voltar ao último orçamento"
-                    title="Voltar ao último orçamento (traz de volta os dados e o documento do último gerado) — Alt+V"
-                    data-botao-escuro
-                    className="flex items-center justify-center p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-all border border-slate-700 cursor-pointer active:scale-95"
-                  >
-                    <Undo2 size={18} />
-                  </button>
-                  <ClearButton
-                    onClick={() => {
-                      // Zera revisão, peças e ajuste; desconto, parcelas, placa,
-                      // telefone e nome ficam (mesmo comportamento da borracha
-                      // do antigo card APROVADO E DESCONTO).
-                      setRevAprovadaInput('');
-                      setRevPecasInput('');
-                      setAjustesManuais('');
-                    }}
-                    label="Limpar revisão, peças e ajuste"
-                    escuro
+      <div className="flex flex-wrap items-end gap-x-2 gap-y-3 mb-4 print:hidden">
+        <div className="min-w-0 flex-1 basis-56">
+          <h1 className="titulo-tema text-[26px] font-semibold leading-tight text-slate-100 truncate">
+            {nome.trim() || 'Novo orçamento'}
+          </h1>
+          <p className="text-sm text-slate-500 truncate">
+            {[numero.trim() && `Nº ${numero.trim()}`, placa.trim() && `Placa ${placa.trim()}`, visivel ? `Documento de ${visivel.currentTime}` : 'Preencha o cliente e os itens']
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={novoOrcamentoManual}
+          aria-label="Novo orçamento manual"
+          title="Novo orçamento em branco: só com o item 1, para digitar direto no documento"
+          className="bt"
+        >
+          <FilePlus size={18} />
+          Em branco
+        </button>
+        <button
+          type="button"
+          onClick={voltarAoUltimo}
+          aria-label="Voltar ao último orçamento"
+          title="Voltar ao último orçamento (traz de volta os dados e o documento do último gerado) — Alt+V"
+          className="bt"
+        >
+          <Undo2 size={18} />
+          Voltar ao último
+        </button>
+        <BotaoHistorico onClick={onAbrirHistorico} />
+        <button
+          type="button"
+          onClick={() => {
+            // Zera revisão, peças e ajuste; desconto, parcelas, placa, telefone e nome ficam.
+            setRevAprovadaInput('');
+            setRevPecasInput('');
+            setAjustesManuais('');
+          }}
+          aria-label="Limpar revisão, peças e ajuste"
+          title="Limpar revisão, peças e ajuste (o cliente e a lista ficam)"
+          className="bt"
+        >
+          <Eraser size={18} />
+          Limpar valores
+        </button>
+      </div>
+
+      {/* v0.260: menu na lateral (App) → aqui sobram 2 colunas: montar | conferir e enviar. */}
+      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_446px] gap-5 items-start">
+          <div className="min-w-0 space-y-4 print:hidden">
+            <section data-neon-box className="cartao p-4 @container">
+              <div data-fileira-cliente className="grid grid-cols-[1.15fr_1fr_82px] @min-[560px]:grid-cols-[minmax(0,1fr)_166px_146px_82px] gap-2.5">
+                <label className="caixa col-span-3 @min-[560px]:col-span-1">
+                  <span>Nome do cliente</span>
+                  <input
+                    type="text"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value.toUpperCase())}
+                    placeholder="NOME"
+                    maxLength={60}
+                    aria-label="Nome do cliente"
                   />
+                </label>
+                <label className="caixa">
+                  <span>WhatsApp</span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={telefone}
+                    onChange={(e) => setTelefone(e.target.value)}
+                    placeholder="51 99999-9999"
+                    maxLength={20}
+                    aria-label="Telefone do cliente (WhatsApp)"
+                  />
+                </label>
+                <div className="caixa">
+                  <span>Revisão aprovada</span>
+                  <input
+                    type="text"
+                    className="pr-6"
+                    value={revAprovadaInput}
+                    onChange={(e) => setRevAprovadaInput(e.target.value)}
+                    onPaste={(e) => {
+                      const colado = e.clipboardData.getData('text');
+                      if (colado) {
+                        e.preventDefault();
+                        setRevAprovadaInput(formatarValorInput(colado));
+                      }
+                    }}
+                    onBlur={(e) => setRevAprovadaInput(formatarValorInput(e.target.value))}
+                    placeholder="0,00"
+                    aria-label="Revisão aprovada (R$)"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setRevAprovadaInput('')}
+                    aria-label="Limpar Revisão aprovada"
+                    title="Limpar Revisão aprovada"
+                    className="absolute right-1.5 bottom-1.5 p-1.5 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
+                  >
+                    <Eraser size={15} />
+                  </button>
                 </div>
-              }
-            >
-              <div className="space-y-4">
-                {/* v0.236: WhatsApp + Revisão aprovada + Parcelas numa fileira só
-                    (card mais baixo). WhatsApp com largura para 11 dígitos —
-                    "(51) 99999-0000" pede 209px; Revisão "12.345,67" pede 161px;
-                    Parcelas na largura do rótulo (70px → 88px). v0.240: o Desconto
-                    em Peças (%) foi para o RESUMO LÍQUIDO (era a 3ª coluna, 172px).
-                    Em tela pequena volta a 2 por linha. WhatsApp não sai no PNG. */}
-                <div className="grid grid-cols-2 md:grid-cols-[minmax(150px,1.3fr)_minmax(212px,1.3fr)_minmax(164px,1fr)_88px] gap-2">
-                  <div className="space-y-1 col-span-2 md:col-span-1">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Nome do cliente</label>
-                    <input
-                      type="text"
-                      value={nome}
-                      onChange={(e) => setNome(e.target.value.toUpperCase())}
-                      placeholder="NOME"
-                      maxLength={60}
-                      aria-label="Nome do cliente"
-                      className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 text-xl font-black text-white focus:border-emerald-500 outline-none"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">WhatsApp do cliente</label>
-                    <input
-                      type="tel"
-                      inputMode="numeric"
-                      value={telefone}
-                      onChange={(e) => setTelefone(e.target.value)}
-                      placeholder="51 99999-9999"
-                      maxLength={20}
-                      aria-label="Telefone do cliente (WhatsApp)"
-                      className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 text-xl font-black text-white focus:border-emerald-500 outline-none"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Revisão aprovada</label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
-                        value={revAprovadaInput}
-                        onChange={(e) => setRevAprovadaInput(e.target.value)}
-                        onPaste={(e) => {
-                          const colado = e.clipboardData.getData('text');
-                          if (colado) {
-                            e.preventDefault();
-                            setRevAprovadaInput(formatarValorInput(colado));
-                          }
-                        }}
-                        onBlur={(e) => setRevAprovadaInput(formatarValorInput(e.target.value))}
-                        placeholder="0,00"
-                        aria-label="Revisão aprovada (R$)"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setRevAprovadaInput('')}
-                        aria-label="Limpar Revisão aprovada"
-                        title="Limpar Revisão aprovada"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <Eraser size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Parcelas</label>
-                    <select aria-label="Parcelas" className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2.5 text-xl font-black text-white focus:border-blue-500 outline-none appearance-none" value={parcelas} onChange={(e) => setParcelas(parseInt(e.target.value))}>
-                      {[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => <option key={n} value={n} className="bg-slate-900">{n}x</option>)}
-                    </select>
-                  </div>
+                <label className="caixa">
+                  <span>Parcelas</span>
+                  <select aria-label="Parcelas" value={parcelas} onChange={(e) => setParcelas(parseInt(e.target.value))}>
+                    {[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => <option key={n} value={n} className="bg-slate-900">{n}x</option>)}
+                  </select>
+                </label>
+              </div>
+              {telefone.trim() !== '' && !temTelefoneValido(telefone) && (
+                <p className="mt-2 text-sm font-bold text-red-400">
+                  Telefone incompleto — use DDD + número (ex.: 51 99999-9999).
+                </p>
+              )}
+            </section>
+
+            <section data-neon-box className="cartao">
+              <div className="cartao-cabecalho flex flex-wrap items-center justify-between gap-2">
+                <h3 className="cartao-titulo titulo-tema">Itens</h3>
+                <div className="segmentos" role="group" aria-label="De onde vêm os itens">
+                  <button type="button" aria-pressed={entrada === 'lista'} onClick={() => setEntrada('lista')}>Colar lista</button>
+                  <button type="button" aria-pressed={entrada === 'sistema'} onClick={() => setEntrada('sistema')}>PDF do sistema</button>
                 </div>
-                {telefone.trim() !== '' && !temTelefoneValido(telefone) && (
-                  <p className="-mt-2 text-sm font-bold text-red-400">
-                    Telefone incompleto — use DDD + número (ex.: 51 99999-9999).
-                  </p>
-                )}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-black uppercase text-slate-500 tracking-widest">Itens do adicional (nº ⇥ descrição ⇥ valor)</label>
+              </div>
+              <div className="cartao-corpo space-y-3">
+                <div className={entrada === 'lista' ? 'space-y-2' : 'hidden'}>
                   <textarea
                     aria-label="Itens do adicional"
-                    className="w-full h-[216px] campo-tema border border-slate-800 rounded-2xl p-6 text-lg font-mono leading-relaxed focus:border-blue-600 outline-none resize-none overflow-x-auto whitespace-pre scrollbar-hide"
+                    title="Um item por linha: nº, descrição e valor"
+                    className="block w-full h-[176px] campo-tema border border-slate-800 rounded-xl px-4 py-3 text-[15px] leading-relaxed focus:border-blue-600 outline-none resize-none overflow-x-auto whitespace-pre scrollbar-hide"
                     value={listaAdicional}
                     onChange={(e) => { setListaAdicional(e.target.value); listasSujas.current = true; }}
                     placeholder={EXEMPLO_LISTA}
                     wrap="off"
                   />
-                  <ResumoLista res={resumoA} texto={listaAdicional} />
-                  {pngTemMudancas && (
-                    <div data-png-editado className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2">
-                      <span className="text-sm font-bold text-amber-300">O PNG tem mudanças que a lista não tem.</span>
-                      <button
-                        type="button"
-                        onClick={trazerMudancasDoPng}
-                        className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-black hover:bg-amber-400 cursor-pointer active:scale-95"
-                      >
-                        Trazer as mudanças do PNG para a lista
-                      </button>
-                    </div>
-                  )}
+                {pngTemMudancas && (
+                  <div data-png-editado className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2">
+                    <span className="text-sm font-bold text-amber-300">O PNG tem mudanças que a lista não tem.</span>
+                    <button
+                      type="button"
+                      onClick={trazerMudancasDoPng}
+                      className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-bold text-black hover:bg-amber-400 cursor-pointer active:scale-95"
+                    >
+                      Trazer as mudanças do PNG para a lista
+                    </button>
+                  </div>
+                )}
                   <ItensFrequentes onAdicionar={adicionarItemFrequente} />
                 </div>
-                <button
-                  onClick={() => gerarDasListas()}
-                  type="button"
-                  aria-label="Gerar orçamento"
-                  title="Gerar orçamento da lista — Ctrl+Enter (Ctrl+Shift+Enter = salvar como orçamento novo)"
-                  className={`w-full ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 text-white font-black rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
-                >
-                  GERAR ORÇAMENTO
-                </button>
+                {/* Montado mesmo escondido: leitura de PDF em andamento e textos não se perdem. */}
+                <div className={entrada === 'sistema' ? '' : 'hidden'}>
+                  <SistemaCard
+                    numero={numero}
+                    dataDoc={dataDoc}
+                    onNumero={setNumero}
+                    onDataDoc={setDataDoc}
+                    onCabecalho={aplicarCabecalho}
+                    telefone={telefone}
+                    nome={nome}
+                    placa={placa}
+                    onTelefone={setTelefone}
+                    onNome={setNome}
+                    onPlaca={setPlaca}
+                    chassi={chassi}
+                    onChassi={setChassi}
+                    onLimparContato={() => {
+                      setPlaca('');
+                      setTelefone('');
+                      setNome('');
+                      setChassi('');
+                    }}
+                    onLimparValores={() => {
+                      setRevAprovadaInput('');
+                      setRevPecasInput('');
+                      setAjustesManuais('');
+                      setListaAdicional('');
+                    }}
+                    revDesc={revDesc}
+                    revDados={revDados}
+                    onRevDesc={setRevDesc}
+                    onRevDados={setRevDados}
+                    onRevisaoInicial={(v) => setRevAprovadaInput(formatarValorInput(v))}
+                    onExtraido={() => {
+                      // Extração nova: revisão fresca e listas intactas de novo.
+                      revNonce.current += 1;
+                      listasSujas.current = false;
+                      // PDF/print novo = outro orçamento: o próximo Gerar cria registro novo.
+                      marcarProximoNovo(true);
+                    }}
+                    onUsarLista={(lista) => {
+                      if (lista.trim()) setListaAdicional(lista);
+                      setEntrada('lista'); // mostra a lista que acabou de ser preenchida
+                      revNonceUsed.current = revNonce.current;
+                      listasSujas.current = false;
+                    }}
+                    descRecolhido={colapsados.descricao}
+                    dadosRecolhido={colapsados.dados}
+                    onAlternarDesc={() => setColapsados((c) => ({ ...c, descricao: !c.descricao }))}
+                    onAlternarDados={() => setColapsados((c) => ({ ...c, dados: !c.dados }))}
+                  />
+                </div>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="min-w-0 flex-1 self-center">
+                    <ResumoLista res={resumoA} texto={listaAdicional} />
+                  </div>
+                  <button
+                    onClick={() => gerarDasListas()}
+                    type="button"
+                    aria-label="Gerar orçamento"
+                    title="Gerar orçamento da lista — Ctrl+Enter (Ctrl+Shift+Enter = salvar como orçamento novo)"
+                    className={`bt bt-principal bt-grande ${ALTURA_BOTAO_GERAR} px-6`}
+                  >
+                    <Zap size={19} fill="currentColor" />
+                    Gerar orçamento
+                  </button>
+                </div>
               </div>
-            </NeonCard>
+            </section>
 
-            {/* RESUMO LÍQUIDO (v0.241): na coluna do centro, entre o CLAUDE e o SISTEMA;
-                TOTAL PEÇAS, TOTAL SERVIÇOS, DESC. e VALOR LÍQUIDO numa linha só
-                (2 por linha só em tela pequena). */}
+            {/* RESUMO LÍQUIDO: DESC. e VALOR LÍQUIDO só depois do "Calcular desconto". */}
             {visivel && (
               <NeonCard
                 title="RESUMO LÍQUIDO"
-                borderColor="#10b981"
-                compact
                 collapsible
                 aberto={!colapsados.resumo}
                 onAlternar={() => setColapsados((c) => ({ ...c, resumo: !c.resumo }))}
               >
-                <div className="space-y-2">
-                  {/* v0.232: Peças na Revisão mora aqui (1º item do resumo);
-                      editar recalcula os valores abaixo na hora (sem regerar). */}
-                  {/* v0.240: Peças na Revisão ocupa a linha; o Desconto em Peças (%) fica
-                      estreito à direita (172px = largura do rótulo). Só vale no play. */}
-                  <div className="grid grid-cols-[minmax(0,1fr)_172px] gap-2">
-                  <div className="space-y-1 min-w-0">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Peças na Revisão (R$)</label>
-                    <div className="relative">
+                <div className="space-y-2.5">
+                  {/* Peças recalcula na hora; o % só vale no botão. */}
+                  <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2.5">
+                    <div className="caixa">
+                      <span>Peças na revisão (R$)</span>
                       <input
                         type="text"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-white focus:border-emerald-500 outline-none"
+                        className="pr-6"
                         value={revPecasInput}
                         aria-label="Peças na Revisão (R$)"
                         onChange={(e) => mudarPecasRevisao(e.target.value)}
@@ -1309,184 +1368,58 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
                         onClick={() => mudarPecasRevisao('')}
                         aria-label="Limpar Peças na Revisão"
                         title="Limpar Peças na Revisão"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-red-400 transition-colors cursor-pointer"
+                        className="absolute right-1.5 bottom-1.5 p-1.5 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
                       >
-                        <Eraser size={16} />
+                        <Eraser size={15} />
                       </button>
                     </div>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block whitespace-nowrap text-[11px] font-black uppercase text-slate-500 tracking-widest">Desconto em Peças (%)</label>
-                    <div className="relative">
+                    <label className="caixa">
+                      <span>Desconto em peças (%)</span>
                       <input
                         type="number"
                         aria-label="Desconto em Peças (%)"
-                        className="w-full campo-tema border border-slate-800 rounded-xl px-4 py-2 pr-10 text-xl font-black text-amber-500 focus:border-amber-500 outline-none"
                         value={Number.isFinite(desconto) ? desconto : ''}
                         onChange={(e) => setDesconto(parseFloat(e.target.value))}
                       />
-                      <Percent size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-700" />
-                    </div>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={calcularDesconto}
+                      disabled={!Number.isFinite(desconto)}
+                      aria-label="Calcular desconto"
+                      title={Number.isFinite(desconto) ? 'Calcular desconto e valor líquido' : 'Digite o percentual do desconto'}
+                      className="bt bt-principal col-span-2 sm:col-span-1"
+                    >
+                      <Calculator size={18} />
+                      Calcular desconto
+                    </button>
                   </div>
-                  </div>
-                  {/* v0.237: números na fonte de CONTEÚDO do tema (sem serifa), com
-                      algarismos alinhados e tabulares. A fonte de título (Fraunces nos
-                      temas serifados) desenha dígitos old-style e a versão embutida não
-                      tem lnum/tnum — trocar a fonte é o único jeito de alinhar. */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
-                      <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Peças</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalPecasGeral)}</span>
-                    </div>
-                    <div className="px-3 py-2 bg-slate-950 rounded-2xl border border-slate-800 text-center">
-                      <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">Total Serviços</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-slate-100">{formatCurrency(visivel.totalServicosGeral)}</span>
-                    </div>
-                    {/* v0.240: DESC. e VALOR LÍQUIDO só depois do play (traço antes);
-                        esmaecidos + "recalcular" quando peças, itens, revisão ou o % mudam. */}
-                    <div className={`px-3 py-2 bg-slate-950 rounded-2xl border border-emerald-900/40 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
-                      <span className="text-[10px] font-black text-emerald-500 uppercase block mb-0.5">Desc. ({descCalc ? descCalc.percentual : Number.isFinite(desconto) ? desconto : '—'}%)</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-emerald-400">{descCalc ? `- ${formatCurrency(descCalc.valorDescontoTotal)}` : '—'}</span>
-                    </div>
-                    <div className={`px-3 py-2 bg-blue-600/10 rounded-2xl border border-blue-500/30 text-center ${descDesatualizado ? 'opacity-50' : ''}`} data-desatualizado={descDesatualizado ? 'sim' : undefined}>
-                      <span className="text-[10px] font-black text-blue-400 uppercase block mb-0.5 underline">Valor Líquido</span>
-                      <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums tabular-nums text-xl font-black text-blue-400">{descCalc ? formatCurrency(descCalc.valorLiquidoFinal) : '—'}</span>
-                    </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <NumeroResumo rotulo="Total Peças" valor={formatCurrency(visivel.totalPecasGeral)} />
+                    <NumeroResumo rotulo="Total Serviços" valor={formatCurrency(visivel.totalServicosGeral)} />
+                    <NumeroResumo
+                      rotulo={`Desc. (${descCalc ? descCalc.percentual : Number.isFinite(desconto) ? desconto : '—'}%)`}
+                      valor={descCalc ? `- ${formatCurrency(descCalc.valorDescontoTotal)}` : '—'}
+                      desatualizado={descDesatualizado}
+                    />
+                    <NumeroResumo
+                      rotulo="Valor Líquido"
+                      valor={descCalc ? formatCurrency(descCalc.valorLiquidoFinal) : '—'}
+                      desatualizado={descDesatualizado}
+                      destaque
+                    />
                   </div>
                   {descDesatualizado && (
-                    <p className="text-[11px] font-black uppercase tracking-widest text-amber-400 text-center">
-                      Desatualizado — recalcular (play)
+                    <p data-aviso-ambar className="text-sm font-bold text-amber-300 text-center">
+                      Desatualizado — recalcular
                     </p>
                   )}
-                  <button
-                    type="button"
-                    onClick={calcularDesconto}
-                    disabled={!Number.isFinite(desconto)}
-                    aria-label="Calcular desconto"
-                    title={Number.isFinite(desconto) ? 'Calcular desconto e valor líquido' : 'Digite o percentual do desconto'}
-                    className={`w-full ${ALTURA_BOTAO_GERAR} bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer`}
-                  >
-                    <Play size={28} fill="currentColor" />
-                  </button>
                 </div>
               </NeonCard>
             )}
 
-            <SistemaCard
-              numero={numero}
-              dataDoc={dataDoc}
-              onNumero={setNumero}
-              onDataDoc={setDataDoc}
-              onCabecalho={aplicarCabecalho}
-              telefone={telefone}
-              nome={nome}
-              placa={placa}
-              onTelefone={setTelefone}
-              onNome={setNome}
-              onPlaca={setPlaca}
-              chassi={chassi}
-              onChassi={setChassi}
-              onLimparContato={() => {
-                setPlaca('');
-                setTelefone('');
-                setNome('');
-                setChassi('');
-              }}
-              onLimparValores={() => {
-                setRevAprovadaInput('');
-                setRevPecasInput('');
-                setAjustesManuais('');
-                setListaAdicional('');
-              }}
-              onAbrirHistorico={onAbrirHistorico}
-              revDesc={revDesc}
-              revDados={revDados}
-              onRevDesc={setRevDesc}
-              onRevDados={setRevDados}
-              onRevisaoInicial={(v) => setRevAprovadaInput(formatarValorInput(v))}
-              onExtraido={() => {
-                // Extração nova: revisão fresca e listas intactas de novo.
-                revNonce.current += 1;
-                listasSujas.current = false;
-                // PDF/print novo = outro orçamento: o próximo Gerar cria registro novo.
-                marcarProximoNovo(true);
-              }}
-              onUsarLista={(lista) => {
-                if (lista.trim()) setListaAdicional(lista);
-                revNonceUsed.current = revNonce.current;
-                listasSujas.current = false;
-              }}
-              descRecolhido={colapsados.descricao}
-              dadosRecolhido={colapsados.dados}
-              onAlternarDesc={() => setColapsados((c) => ({ ...c, descricao: !c.descricao }))}
-              onAlternarDados={() => setColapsados((c) => ({ ...c, dados: !c.dados }))}
-              sistemaRecolhido={colapsados.sistema}
-              onAlternarSistema={() => setColapsados((c) => ({ ...c, sistema: !c.sistema }))}
-            />
-
-          </div>
-
-          {/* Coluna da direita: pilha com largura única. */}
-          <div className="min-w-0">
-            {/* Pilha com largura única (prévia = AJUSTES = RESUMO). v0.236:
-                386 → 404px (18px tirados da coluna do CLAUDE). v0.238 subiu para
-                457px e o usuário pediu de volta os 404px (v0.239); o MENU DADOS
-                ficou em 124px e o centro (CLAUDE) ganhou a sobra. */}
-            <div className="flex flex-col gap-4 min-w-0 xl:w-[404px]">
-            {/* Saída (botões + prévia) no topo da coluna direita. O id mantém
-                o scroll pós-gerar e as regras de impressão. */}
-            <div id="result-section" className="min-w-0">
-              {!visivel && (
-                // Sem documento em tela (perfil novo): atalho para o manual limpo.
-                // Só tela (print:hidden) — nunca entra no PNG.
-                <div className="w-full flex flex-col items-center gap-3 py-10 print:hidden">
-                  <p className="text-sm font-bold uppercase tracking-widest text-slate-500">
-                    Nenhum orçamento em tela — processe um ou comece um manual
-                  </p>
-                  <button
-                    type="button"
-                    onClick={novoOrcamentoManual}
-                    aria-label="Novo orçamento manual"
-                    title="Novo orçamento manual (limpo, só com o item 1)"
-                    className="flex items-center justify-center bg-violet-600 hover:bg-violet-500 text-white p-4 rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
-                  >
-                    <Plus size={24} className="group-hover:scale-110 transition-transform" />
-                  </button>
-                </div>
-              )}
-              {visivel && (
-                <div className="w-full">
-                  <QuoteTable
-                    summary={visivel}
-                    previa={previa}
-                    numParcelas={parcelas}
-                    selecionados={selecionados}
-                    onToggleItem={alternarItem}
-                    onEditarDescricao={editarDescricaoPrevia}
-                    onEditarValor={editarValorPrevia}
-                    onEditarRevisao={editarRevisaoPrevia}
-                    onExcluirItem={excluirLinhaPrevia}
-                    onRestaurarItem={restaurarLinhaPrevia}
-                    onApagarItem={apagarLinhaDefinitiva}
-                    onAdicionarItem={adicionarLinhaPrevia}
-                    onVoltarOriginal={voltarOriginalPrevia}
-                    aprovacao={aprovacao}
-                    onMarcarAprovacao={votarAprovacao}
-                    telefone={telefone}
-                    atalhos={ativa && !historicoAberto}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Demais cards da pilha (fora da impressão e do zoom da prévia). */}
-            <div className="flex flex-col gap-4 min-w-0 print:hidden ui-compacta">
-            {/* Ajustes Manuais abaixo da prévia (mesma largura);
-                o campo mostra só 3 linhas (rows=3). */}
             <NeonCard
               title="AJUSTE (ID VALOR)"
-              borderColor="#f59e0b"
-              compact
               collapsible
               aberto={!colapsados.ajuste}
               onAlternar={() => setColapsados((c) => ({ ...c, ajuste: !c.ajuste }))}
@@ -1495,17 +1428,63 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
               <textarea
                 rows={2}
                 aria-label="Ajuste manual"
-                className="w-full campo-tema border border-slate-800 rounded-2xl p-4 text-amber-500 font-mono text-lg focus:border-amber-500 outline-none resize-none"
+                className="block w-full campo-tema border border-slate-800 rounded-xl px-4 py-3 text-[15px] text-slate-200 focus:border-blue-500 outline-none resize-none"
                 placeholder="Ex: 1 50,00"
                 value={ajustesManuais}
                 onChange={(e) => setAjustesManuais(e.target.value)}
               />
             </NeonCard>
-            </div>
-
-            </div>
           </div>
-        </div>
+
+          {/* Conferir e enviar: fica parado ao rolar e cabe na altura da janela (a prévia rola
+              por dentro), então os botões de enviar estão sempre à vista. O id mantém o scroll
+              pós-gerar e as regras de impressão. */}
+          <div
+            id="result-section"
+            className="min-w-0 cartao p-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-6.25rem-var(--faixa,0px))] flex flex-col scroll-mt-4 print:static print:max-h-none print:block print:p-0 print:border-0 print:bg-transparent"
+          >
+              {!visivel && (
+                // Sem documento em tela (perfil novo): atalho para o manual limpo.
+                // Só tela (print:hidden) — nunca entra no PNG.
+                <div className="w-full flex flex-col items-center gap-4 px-6 py-16 text-center print:hidden">
+                  <p className="text-[15px] text-slate-500">
+                    O documento do cliente aparece aqui. Preencha os itens e clique em Gerar orçamento, ou comece em branco.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={novoOrcamentoManual}
+                    aria-label="Novo orçamento manual"
+                    title="Novo orçamento em branco: só com o item 1, para digitar direto no documento"
+                    className="bt"
+                  >
+                    <FilePlus size={18} />
+                    Começar em branco
+                  </button>
+                </div>
+              )}
+              {visivel && (
+                <QuoteTable
+                  summary={visivel}
+                  previa={previa}
+                  numParcelas={parcelas}
+                  selecionados={selecionados}
+                  onToggleItem={alternarItem}
+                  onEditarDescricao={editarDescricaoPrevia}
+                  onEditarValor={editarValorPrevia}
+                  onEditarRevisao={editarRevisaoPrevia}
+                  onExcluirItem={excluirLinhaPrevia}
+                  onRestaurarItem={restaurarLinhaPrevia}
+                  onApagarItem={apagarLinhaDefinitiva}
+                  onAdicionarItem={adicionarLinhaPrevia}
+                  onVoltarOriginal={voltarOriginalPrevia}
+                  aprovacao={aprovacao}
+                  onMarcarAprovacao={votarAprovacao}
+                  telefone={telefone}
+                  atalhos={ativa && !historicoAberto}
+                />
+              )}
+          </div>
+      </div>
 
       <HistoryModal
         aberto={historicoAberto}

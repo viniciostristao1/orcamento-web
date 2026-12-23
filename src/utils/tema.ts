@@ -1,41 +1,28 @@
-export type Tema =
-  | 'azul'
-  | 'meianoite'
-  | 'cobre'
-  | 'dark'
-  | 'duna'
-  | 'colheita';
+/** Só dois temas desde 23/12/2026 (pedido do usuário): Duna (claro) e Noite (escuro). */
+export type Tema = 'duna' | 'noite';
 
 export const TEMA_KEY = 'orcamentos_tema_v1';
 
-export const TEMAS_VALIDOS: readonly Tema[] = [
-  'azul',
-  'meianoite',
-  'cobre',
-  'dark',
-  'duna',
-  'colheita',
-];
+export const TEMAS_VALIDOS: readonly Tema[] = ['duna', 'noite'];
 
 /**
- * Nomes antigos → novos (usuários que já tinham um tema salvo não perdem nada).
- * Temas removidos (`terracota`, `executivo` na v0.29.0; `suave` na v0.119.0;
- * `tecnico`, `grafiteterra`, `chocolate` na v0.184.0; `creme` na v0.255.0;
- * `papel` e `grafite` na v0.256.0; `latte` e `whatsapp` na v0.259.0) caem no padrão `azul`
- * pela validação de `TEMAS_VALIDOS`.
+ * Quem tinha um tema que saiu cai no parecido: escuro → Noite. Os claros que saíram
+ * (colheita, creme, papel, latte, whatsapp, suave…) e qualquer valor desconhecido
+ * caem no padrão, Duna.
  */
-const LEGADO: Record<string, Tema> = {
-  original: 'azul',
-  claude: 'azul',
-};
+const ESCUROS_ANTIGOS: readonly string[] = [
+  'azul', 'meianoite', 'cobre', 'dark',
+  // removidos em versões mais antigas
+  'original', 'claude', 'grafite', 'grafiteterra', 'terracota', 'chocolate', 'executivo', 'tecnico',
+];
 
 export const lerTemaSalvo = (): Tema => {
   try {
     const bruto = localStorage.getItem(TEMA_KEY) ?? '';
-    const migrado = LEGADO[bruto] ?? bruto;
-    return (TEMAS_VALIDOS as readonly string[]).includes(migrado) ? (migrado as Tema) : 'azul';
+    if ((TEMAS_VALIDOS as readonly string[]).includes(bruto)) return bruto as Tema;
+    return ESCUROS_ANTIGOS.includes(bruto) ? 'noite' : 'duna';
   } catch {
-    return 'azul';
+    return 'duna';
   }
 };
 

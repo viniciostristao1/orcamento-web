@@ -8,17 +8,7 @@
 @import "@fontsource/inter/latin-900.css";
 @import "@fontsource/jetbrains-mono/latin-400.css";
 @import "@fontsource/jetbrains-mono/latin-700.css";
-/* Fontes dos temas (Papel, WhatsApp, Grafite).
-   Todas @fontsource → embutidas em base64 no build (abrem offline). */
-@import "@fontsource/space-grotesk/latin-500.css";
-@import "@fontsource/space-grotesk/latin-700.css";
-@import "@fontsource/poppins/latin-500.css";
-@import "@fontsource/poppins/latin-700.css";
-/* Grafite (estilo tabela do Claude.ai): sans humanista limpa. */
-@import "@fontsource/plus-jakarta-sans/latin-400.css";
-@import "@fontsource/plus-jakarta-sans/latin-500.css";
-@import "@fontsource/plus-jakarta-sans/latin-700.css";
-/* Serifada sofisticada (temas Azul-meia-noite, Latte, Creme, Duna). */
+/* Serifada dos títulos (Duna e Noite). Todas @fontsource → embutidas no build. */
 @import "@fontsource/fraunces/latin-400.css";
 @import "@fontsource/fraunces/latin-500.css";
 @import "@fontsource/fraunces/latin-600.css";
@@ -27,7 +17,7 @@
 @import "@fontsource/fraunces/latin-600-italic.css";
 
 /* ============================================================================
-   TEMAS DA INTERFACE (Azul é o padrão)
+   TEMAS DA INTERFACE — só dois (23/12/2026): Duna (claro, padrão) e Noite (escuro)
    O atributo `data-tema` fica no <html>. As cores da INTERFACE usam os tokens
    do Tailwind remapeados para variáveis `--tema-*`. Os DOCUMENTOS DE SAÍDA
    (#printable-quote e o flyer, marcado com data-saida="flyer") resetam essas
@@ -89,6 +79,7 @@
   --tema-tracking-widest: 0.1em;
   --tema-fonte-titulo: 'Inter', sans-serif;
   --tema-fonte-conteudo: 'Inter', sans-serif;
+  --tema-lateral: #211C18; --tema-suave: #352E28; --tema-acento-fg: #1D1310; --tema-mesa: #100E0C; --tema-ok: #8FD9A8; --tema-ok-f: #24402D; --tema-parcial: #FFD27A; --tema-parcial-f: #4F4321; --tema-nao: #FFA594; --tema-nao-f: #54332B; --tema-whats: #157A3E;
 }
 
 /* Campo de conteúdo (textarea/input): usa `--tema-campo` (contraste com o card). */
@@ -103,12 +94,10 @@
 }
 
 /* ============================================================================
-   TEMAS (mesma mecânica: só trocam paleta + fontes da INTERFACE; as saídas
+   TEMAS (só trocam paleta + fontes da INTERFACE; as saídas
    continuam resetadas mais abaixo, então o PNG do cliente não muda).
    ========================================================================== */
 
-/* Meia-noite: cabeçalho da tabela (Dados) um tom mais claro (cor da linha ITEM/DESCRIÇÃO/VALOR). */
-[data-tema='meianoite'] thead th { background-color: var(--tema-painel) !important; }
 /* O mark do grifo nunca tem padding: padding desloca o termo de baixo e
    empurra o sufixo (fantasma/duplicação). Herda fonte/transform do overlay. */
 [data-grifo] mark {
@@ -117,91 +106,6 @@
   font: inherit;
   text-transform: inherit;
   letter-spacing: inherit;
-}
-
-/* ============================================================================
-   TEMAS SOFISTICADOS (galeria 10/2026) + CLAROS NOVOS — só paleta + fonte da
-   INTERFACE. As saídas (#printable-quote / flyer) resetam tudo mais abaixo →
-   o PNG do cliente NÃO muda. Acentos claros (bege/cobre) ganham texto ESCURO
-   no botão primário logo adiante. 
-   ========================================================================== */
-
-/* 01 · Azul-meia-noite & Bege — navy escuro, botão bege, títulos serifados. */
-[data-tema='meianoite'] {
-  --tema-fundo: #0e1b30; --tema-campo: #0e1b30; --tema-painel: #152542;
-  --tema-borda-forte: #223150; --tema-borda-media: #2c3e62;
-  --tema-texto-fraco: #5d6f8e; --tema-texto-suave: #7b8dab; --tema-texto-medio: #9caac6;
-  --tema-texto-medio2: #c4cedf; --tema-texto: #e4eaf4; --tema-titulo: #f3f6fb;
-  --tema-acento: #e4d5b7; --tema-acento-2: #d9c9a6; --tema-acento-claro: #eaddc6;
-  --tema-acento-clarissimo: #f3ecdb; --tema-acento-escuro: #c9b890; --tema-acento-texto: #1a2740;
-  --tema-sucesso: #5b9e73; --tema-sucesso-2: #6fb187; --tema-sucesso-claro: #8fc4a1; --tema-sucesso-escuro: #14321f;
-  --tema-ambar: #d9b84a; --tema-ambar-claro: #e8ce78; --tema-sombra-sucesso: #14321f;
-  --tema-tracking-widest: 0.08em;
-  --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Plus Jakarta Sans', sans-serif;
-}
-
-/* 17 · Grafite & Cobre — grafite frio, acento cobre, Space Grotesk + Inter. */
-[data-tema='cobre'] {
-  --tema-fundo: #1f2124; --tema-campo: #1f2124; --tema-painel: #27292d;
-  --tema-borda-forte: #34373c; --tema-borda-media: #42454b;
-  --tema-texto-fraco: #6f6a63; --tema-texto-suave: #8c867d; --tema-texto-medio: #aaa49a;
-  --tema-texto-medio2: #ccc6bc; --tema-texto: #ece8e2; --tema-titulo: #f5f2ec;
-  --tema-acento: #b87333; --tema-acento-2: #c5824a; --tema-acento-claro: #d29a6a;
-  --tema-acento-clarissimo: #e3bf9c; --tema-acento-escuro: #9c5f28; --tema-acento-texto: #1a120a;
-  --tema-sucesso: #5b9e73; --tema-sucesso-2: #6fb187; --tema-sucesso-claro: #8fc4a1; --tema-sucesso-escuro: #14321f;
-  --tema-ambar: #c79a3f; --tema-ambar-claro: #e0bd72; --tema-sombra-sucesso: #14321f;
-  --tema-tracking-widest: 0.06em;
-  --tema-fonte-titulo: 'Space Grotesk', sans-serif; --tema-fonte-conteudo: 'Inter', sans-serif;
-}
-
-/* Chapado (sem neon/sombra) nos temas sofisticados + claros novos — estilo
-   sóbrio da galeria. */
-[data-tema='meianoite'] button,
-[data-tema='cobre'] button,
-[data-tema='dark'] button,
-[data-tema='duna'] button {
-  box-shadow: none;
-}
-[data-tema='meianoite'] [data-neon-glow],
-[data-tema='cobre'] [data-neon-glow],
-[data-tema='dark'] [data-neon-glow], [data-tema='duna'] [data-neon-glow] {
-  display: none !important;
-}
-[data-tema='meianoite'] [data-neon-dot],
-[data-tema='cobre'] [data-neon-dot],
-[data-tema='dark'] [data-neon-dot], [data-tema='duna'] [data-neon-dot] {
-  background-color: var(--tema-acento) !important;
-  box-shadow: none !important;
-}
-[data-tema='meianoite'] [data-neon-box],
-[data-tema='cobre'] [data-neon-box],
-[data-tema='dark'] [data-neon-box], [data-tema='duna'] [data-neon-box] {
-  box-shadow: none !important;
-}
-
-/* Acento CLARO → o botão primário (bg-blue-600 text-white) ganha texto ESCURO
-   (senão o branco some sobre bege/cobre). Terracota do dark também pede texto
-   escuro. Creme/Papel têm acento PRETO, então mantêm o texto branco padrão.
-   Escopo em `button`: o `tr` do cabeçalho ITEM/DESCRIÇÃO/VALOR (R$) usa as MESMAS
-   classes e precisa continuar BRANCO (pedido do usuário no meianoite). */
-[data-tema='meianoite'] button.bg-blue-600.text-white,
-[data-tema='dark'] button.bg-blue-600.text-white,
-[data-tema='cobre'] button.bg-blue-600.text-white {
-  color: var(--tema-acento-texto);
-}
-/* Linha ITEM/DESCRIÇÃO/VALOR (R$) sempre com escrita BRANCA no meianoite
-   (o fundo é o painel escuro, igual ao grafite). */
-[data-tema='meianoite'] thead tr.bg-blue-600,
-[data-tema='meianoite'] thead tr.bg-blue-600 th {
-  color: #fff !important;
-}
-/* Calendário: o bloco de Orçamento (bg-blue-600 text-white) não é <button>,
-   então a regra do botão primário acima não o alcança — repete o texto
-   ESCURO no acento claro (bege/cobre/terracota) para seguir legível. */
-[data-tema='meianoite'] [data-calendario] .cal-orcamento,
-[data-tema='dark'] [data-calendario] .cal-orcamento,
-[data-tema='cobre'] [data-calendario] .cal-orcamento {
-  color: var(--tema-acento-texto);
 }
 
 /* Duna (claro) = bege quente + marinho + dourado. Fraunces (com itálico) + Inter.
@@ -216,10 +120,11 @@
   --tema-texto-medio2: #424B60; --tema-texto: #1B2033; --tema-titulo: #141829;
   --tema-acento: #1B2033; --tema-acento-2: #2A3350; --tema-acento-claro: #3C4767;
   --tema-acento-clarissimo: #6B7590; --tema-acento-escuro: #101527; --tema-acento-texto: #F6F1E7;
-  --tema-sucesso: #287042; --tema-sucesso-2: #2F8A4E; --tema-sucesso-claro: #4CAF6E; --tema-sucesso-escuro: #BBE4C9;
+  --tema-sucesso: #287042; --tema-sucesso-2: #2F8A4E; --tema-sucesso-claro: #237A44; --tema-sucesso-escuro: #BBE4C9;
   --tema-ambar: #E9A23B; --tema-ambar-claro: #F2C063; --tema-sombra-sucesso: #BBE4C9;
   --tema-tracking-widest: 0.14em;
   --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
+  --tema-lateral: #FBF8F1; --tema-suave: #E4DAC6; --tema-acento-fg: #F6F1E7; --tema-mesa: #E0D6C2; --tema-ok: #1E6B3D; --tema-ok-f: #D5E8D3; --tema-parcial: #7A4F00; --tema-parcial-f: #F6E3B4; --tema-nao: #A12D24; --tema-nao-f: #F5D9D1; --tema-whats: #157A3E;
 }
 
 /* Duna: palavra de destaque nos títulos (itálico dourado, via `em`).
@@ -278,8 +183,7 @@
 /* Duna CLARO (pedido do usuário, 11/12/2026): azul-marinho do botão play (#1B2033) em
    (1) nome do cliente na lista da Revisões (letra branca sumia no bege), (2) faixa
    APROVADO/PARCIAL/NÃO APROVADO (letra -300 clara sumia; o fundo translúcido fica),
-   (3) botões "+" e "novo manual" do CLAUDE, (4) setas/"Hoje" e células dos dias do
-   Calendário. Só a cor NORMAL muda; o vermelho da borracha no hover segue. */
+   (3) setas/"Hoje" e células dos dias do Calendário. Só a cor NORMAL muda; o vermelho da borracha no hover segue. */
 [data-tema='duna'] input.bg-transparent.text-white:not(#printable-quote *, [data-saida='flyer'] *) { color: #1B2033; }
 /* Duna: o amarelo do Tailwind some no bege. Revisões: veículo da lista e avisos em âmbar escuro (contraste > 5:1). */
 [data-tema='duna'] [data-veiculo-previsao] { color: #7A4F00; }
@@ -288,13 +192,13 @@
 [data-tema='duna'] [data-aprovacao='aprovado'] { color: #1E6B3D; border-color: #287042; }
 [data-tema='duna'] [data-aprovacao='parcial'] { color: #7A4F00; border-color: #B7791F; }
 [data-tema='duna'] [data-aprovacao='naoAprovado'] { color: #A12D24; border-color: #B3352B; }
-[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, header *, .bg-violet-600) {
+[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *) {
   background-color: #1B2033;
   border-color: #1B2033;
   color: #F6F1E7;
   box-shadow: none;
 }
-[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *, header *, .bg-violet-600):hover {
+[data-tema='duna'] [data-botao-escuro]:is([data-calendario] *):hover {
   background-color: #2A3350;
   border-color: #2A3350;
 }
@@ -315,215 +219,224 @@
    então o override global é seguro (as saídas resetam as variáveis). */
 [data-tema='duna'] .text-red-400 { color: #B3352B; }
 [data-tema='duna'] .text-green-400 { color: #287042; }
-[data-tema='duna'] nav.menu-dados {
-  background-color: #1B2033;
-}
 
-/* Colheita (claro) = fundo creme + cartões BRANCOS flutuando + UM laranja de destaque.
-   Referência: estilo "Getharvest" do catálogo Refero Styles (escolha do usuário, 10/12/2026).
-   As fontes da Harvest são proprietárias → Fraunces (serifa, títulos) + Inter (conteúdo).
-   Paleta: creme #FFF8F1 · branco #FFFFFF · Chama da Colheita #FA5D00 (ação, aba ativa) ·
-   ouro #FAA600 (lembretes/Pneus — a cor do brilho dos cartões do site; laranja ≠ ouro para o
-   Calendário separar Orçamento de Pneus) · Pergaminho #E3D6C5 (sombra/borda) · Preto Tinta
-   #1D1E1C · Madeira de ferro #4A4A47 · Pedra Quente #615F5C · Ash #777571 · Bone #C0BBB6 (campo).
-   O Calêndula #FEE3B5 do site é só decorativo e não entrou (o brilho dos cartões usa o ouro).
-   Contrastes (WCAG): tinta/creme 15,9 · tinta/branco 16,7 · #6C6A67 (suave)/creme 5,1 ·
-   Ash (placeholder)/branco 4,6 · laranja de texto #C24A00/creme 4,7 · ouro de texto
-   #8A5A00/creme 5,6 · erro #B3352B 5,8+ · sucesso #287042 5,7+ · preto/ouro 10,5. O laranja
-   #FA5D00 é só FUNDO de botão/indicador (branco sobre ele 3,2 — texto em negrito, como no site). */
-[data-tema='colheita'] {
-  --tema-fundo: #FFF8F1; --tema-campo: #FFFFFF; --tema-painel: #FFFFFF;
-  --tema-borda-forte: #E3D6C5; --tema-borda-media: #EDE4D8;
-  --tema-texto-fraco: #777571; --tema-texto-suave: #6C6A67; --tema-texto-medio: #615F5C;
-  --tema-texto-medio2: #4A4A47; --tema-texto: #1D1E1C; --tema-titulo: #1D1E1C;
-  --tema-acento: #FA5D00; --tema-acento-2: #E25400; --tema-acento-claro: #C24A00;
-  --tema-acento-clarissimo: #B34400; --tema-acento-escuro: #C94C00; --tema-acento-texto: #FFFFFF;
-  --tema-sucesso: #287042; --tema-sucesso-2: #2F8A4E; --tema-sucesso-claro: #2E7D4F; --tema-sucesso-escuro: #BBE4C9;
-  --tema-ambar: #FAA600; --tema-ambar-claro: #8A5A00; --tema-sombra-sucesso: #BBE4C9;
-  --tema-tracking-widest: 0.08em;
+/* Noite (escuro) = marrom quase preto + laranja forte (o mesmo do Nestwallet; escolha do
+   usuário, 23/12/2026). Fraunces + Inter. Texto creme/fundo 16,8 · suave/fundo 8,2 ·
+   escuro sobre o laranja 7,0. Calendário: Orçamento = laranja, Pneus = amarelo. */
+[data-tema='noite'] {
+  --tema-fundo: #171412; --tema-campo: #171412; --tema-painel: #25201C;
+  --tema-borda-forte: #3D352E; --tema-borda-media: #4D433A;
+  --tema-texto-fraco: #9A8C7E; --tema-texto-suave: #B9AB9C; --tema-texto-medio: #C9BCAE;
+  --tema-texto-medio2: #DFD3C6; --tema-texto: #FFF3E6; --tema-titulo: #FFF8F0;
+  --tema-acento: #FF7A2E; --tema-acento-2: #FF9150; --tema-acento-claro: #FF9E66;
+  --tema-acento-clarissimo: #FFC19C; --tema-acento-escuro: #E0621A; --tema-acento-texto: #1D1310;
+  --tema-sucesso: #3F8F5C; --tema-sucesso-2: #6FBF8B; --tema-sucesso-claro: #8FD9A8; --tema-sucesso-escuro: #24402D;
+  --tema-ambar: #F2C14E; --tema-ambar-claro: #FFD98A; --tema-sombra-sucesso: #24402D;
+  --tema-tracking-widest: 0.06em;
   --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
+  --tema-lateral: #211C18; --tema-suave: #352E28; --tema-acento-fg: #1D1310; --tema-mesa: #100E0C; --tema-ok: #8FD9A8; --tema-ok-f: #24402D; --tema-parcial: #FFD27A; --tema-parcial-f: #4F4321; --tema-nao: #FFA594; --tema-nao-f: #54332B; --tema-whats: #157A3E;
+}
+/* Acento claro → letra ESCURA no botão primário e na etiqueta de Orçamento do Calendário. */
+[data-tema='noite'] button.bg-blue-600.text-white:not(#printable-quote *),
+[data-tema='noite'] [data-calendario] .cal-orcamento {
+  color: var(--tema-acento-texto);
+}
+[data-tema='noite'] ::selection {
+  background: rgba(255, 122, 46, 0.35);
 }
 
-/* Colheita: cartão BRANCO sólido (sem o véu de 60%), borda quase invisível e a
-   profundidade vinda da sombra: pergaminho colada + brilho dourado deslocado (a
-   sombra dos cartões do site, mais suave) — decorativo, nunca funcional. O brilho
-   neon do cartão some (como nos temas chapados). */
-[data-tema='colheita'] [data-neon-box] {
-  background-color: #FFFFFF;
-  border-color: #F1E8DC;
-  box-shadow: 0 1px 3px rgba(227, 214, 197, 0.9), 6px 4px 24px rgba(250, 166, 0, 0.16);
-}
-[data-tema='colheita'] [data-neon-glow] {
-  display: none !important;
-}
-[data-tema='colheita'] [data-neon-dot] {
-  background-color: var(--tema-acento) !important;
-  box-shadow: none !important;
-}
-/* Botões chapados; só o primário (laranja) ganha a leve elevação do site. */
-[data-tema='colheita'] button {
+/* Botões chapados e células da aba Dados sem negrito (campo + grifo juntos, senão o
+   grifo desalinha) — nos dois temas. */
+:is([data-tema='duna'], [data-tema='noite']) button {
   box-shadow: none;
 }
-[data-tema='colheita'] button.bg-blue-600:not(#printable-quote *) {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-/* Colheita CLARO: campos com borda Bone e letra preto-tinta; foco laranja. */
-[data-tema='colheita'] .campo-tema {
-  border-color: #C0BBB6;
-  color: #1D1E1C;
-}
-[data-tema='colheita'] .campo-tema:focus {
-  border-color: #FA5D00;
-  box-shadow: 0 0 0 3px rgba(250, 93, 0, 0.18);
-}
-[data-tema='colheita'] .subaba-fechada {
-  background-color: #F6ECDF;
-  color: #1D1E1C;
-}
-[data-tema='colheita'] .subaba-fechada:hover {
-  background-color: #EFE1CF;
-}
-[data-tema='colheita'] .logo-toyota {
-  filter: brightness(0) opacity(0.85);
-}
-[data-tema='colheita'] nav.menu-dados {
-  background-color: #1D1E1C;
-}
-/* Aba ativa do topo: o traço é laranja (o "indicador de navegação ativa" do site),
-   não o ouro dos lembretes. */
-[data-tema='colheita'] header nav span.bg-amber-500 {
-  background-color: #FA5D00;
-}
-[data-tema='colheita'] ::selection {
-  background: rgba(250, 93, 0, 0.22);
-  color: #1D1E1C;
-}
-
-/* Colheita CLARO: pastéis dos cartões do histórico (mesmos escuros do Duna, com os
-   cinzas quentes do tema) — azul e âmbar continuam distintos do laranja. */
-[data-tema='colheita'] [data-historico] .text-sky-300 { color: #1c4e80; }
-[data-tema='colheita'] [data-historico] .text-blue-300 { color: #1d4e9e; }
-[data-tema='colheita'] [data-historico] .text-teal-300 { color: #0b6b5f; }
-[data-tema='colheita'] [data-historico] .text-green-300 { color: #1e7a45; }
-[data-tema='colheita'] [data-historico] .text-violet-300 { color: #5b3fa8; }
-[data-tema='colheita'] [data-historico] .text-red-300 { color: #B3352B; }
-[data-tema='colheita'] [data-historico] .text-red-400 { color: #B3352B; }
-[data-tema='colheita'] [data-historico] .text-green-400 { color: #287042; }
-[data-tema='colheita'] [data-historico] .text-slate-400 { color: #4A4A47; }
-[data-tema='colheita'] [data-historico] .text-slate-500 { color: #615F5C; }
-[data-tema='colheita'] [data-historico] .text-slate-600 { color: #615F5C; }
-
-/* Colheita CLARO: % do relatório + Sim/Não da coluna APROVADO (idem Duna). */
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-green-400 { color: #287042; }
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-red-400 { color: #B3352B; }
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-blue-300 { color: #1d4e9e; }
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-400 { color: #4A4A47; }
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-500 { color: #615F5C; }
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-600 { color: #615F5C; }
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-300 { color: #4A4A47; }
-[data-tema='colheita'] [data-janela-relatorio] :is(span, td, th, p, label).text-slate-200 { color: #1D1E1C; }
-
-/* Colheita CLARO: cores CLARAS literais (não remapeadas pelo tema) que somem no branco:
-   erro/confirmação (Sino, Bloqueio…), o amarelo dos avisos (lembretes, linhas ignoradas,
-   "Desatualizado", nota não salva, veículo na Revisões), o nome do cliente na lista da
-   Revisões (letra branca) e o chip "Parcial" (letra no tom do fundo). O MENU DADOS (fundo
-   escuro) e as saídas ficam de fora de propósito — o PNG e o flyer não mudam. */
-[data-tema='colheita'] .text-red-400:not(#printable-quote *, [data-saida='flyer'] *) { color: #B3352B; }
-[data-tema='colheita'] .text-green-400:not(#printable-quote *, [data-saida='flyer'] *) { color: #287042; }
-[data-tema='colheita'] :is(.text-amber-400, .text-amber-400\/90):not(#printable-quote *, [data-saida='flyer'] *, nav.menu-dados *),
-[data-tema='colheita'] .hover\:text-amber-400:hover:not(#printable-quote *, [data-saida='flyer'] *, nav.menu-dados *) {
-  color: #8A5A00;
-}
-[data-tema='colheita'] input.bg-transparent.text-white:not(#printable-quote *, [data-saida='flyer'] *) { color: #1D1E1C; }
-[data-tema='colheita'] .bg-amber-500.text-slate-950:not(#printable-quote *, [data-saida='flyer'] *) { color: #1D1E1C; }
-
-/* Colheita: células das tabelas da aba Dados SEM negrito (pedido do usuário, 10/12/2026).
-   O campo e o grifo da busca mudam JUNTOS (senão o grifo desalinha do texto); os títulos
-   das colunas seguem em negrito. Inter 400 já vem embutida. */
-[data-tema='colheita'] [data-dados-tabela] tbody :is(input[type='text'], [data-grifo]) {
+:is([data-tema='duna'], [data-tema='noite']) [data-dados-tabela] tbody :is(input[type='text'], [data-grifo]) {
   font-weight: 400;
 }
-/* Colheita: botões com o escuro do tema (= fundo do MENU DADOS), letra creme (contraste
-   15,9) — pedidos do usuário em 10/12/2026: setas e "Hoje" do Calendário, os do topo ao
-   lado da versão (cadeado, sino, notas, engrenagem) e os 5 do cabeçalho do CLAUDE (os dois
-   roxos inclusive). Só a cor NORMAL (bege/roxo) muda: aberto (laranja), notas abertas
-   (dourado) e o vermelho da borracha no hover continuam avisando. */
-[data-tema='colheita'] [data-botao-escuro]:is(.bg-slate-800, .bg-violet-600) {
-  background-color: #1D1E1C;
-  border-color: #1D1E1C;
-  color: #FFF8F1;
-  box-shadow: none;
+
+/* ============================================================================
+   PEÇAS DO LAYOUT "MENU NA LATERAL" (23/12/2026). `--k` compensa o zoom .75 das
+   seções `.ui-compacta`: a peça sai do mesmo tamanho dentro e fora delas.
+   ========================================================================== */
+@layer components {
+  .cartao, .bt, .segmentos, .caixa, .rotulo-campo { --k: 1; }
+  .ui-compacta :is(.cartao, .bt, .segmentos, .caixa, .rotulo-campo) { --k: 1.3333; }
+
+  .cartao {
+    background-color: var(--tema-painel);
+    border: 1px solid var(--tema-borda-forte);
+    border-radius: calc(18px * var(--k));
+  }
+  .cartao-cabecalho {
+    padding: calc(13px * var(--k)) calc(18px * var(--k)) 0;
+    min-height: calc(50px * var(--k));
+  }
+  .cartao-corpo { padding: calc(10px * var(--k)) calc(18px * var(--k)) calc(16px * var(--k)); }
+  .cartao-titulo {
+    font-size: calc(18px * var(--k));
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--tema-titulo);
+  }
+  /* Os títulos continuam em maiúsculas no código; na tela, só a 1ª letra. */
+  .cartao-titulo[data-frase] { text-transform: lowercase; }
+  .cartao-titulo[data-frase]::first-letter { text-transform: uppercase; }
+
+  /* Botão com nome. */
+  .bt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(7px * var(--k));
+    min-height: calc(38px * var(--k));
+    padding: 0 calc(13px * var(--k));
+    border-radius: calc(12px * var(--k));
+    font-size: calc(14px * var(--k));
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    background-color: var(--tema-suave);
+    color: var(--tema-texto);
+    transition: filter 0.15s, transform 0.15s;
+  }
+  .bt:hover:not(:disabled) { filter: brightness(0.94); }
+  [data-tema='noite'] .bt:hover:not(:disabled) { filter: brightness(1.15); }
+  .bt:active:not(:disabled) { transform: scale(0.98); }
+  .bt:disabled { opacity: 0.45; cursor: not-allowed; }
+  .bt-principal { background-color: var(--tema-acento); color: var(--tema-acento-fg); }
+  .bt-whats { background-color: var(--tema-whats); color: #fff; }
+  .bt-grande { min-height: calc(46px * var(--k)); font-size: calc(16px * var(--k)); }
+  .bt-ok { background-color: var(--tema-ok-f); color: var(--tema-ok); }
+  .bt-parcial { background-color: var(--tema-parcial-f); color: var(--tema-parcial); }
+  .bt-nao { background-color: var(--tema-nao-f); color: var(--tema-nao); }
+  .bt[aria-pressed='true'] { outline: 2.5px solid currentColor; outline-offset: -2.5px; }
+  /* Ícone em cima, nome embaixo (fileira de enviar). */
+  .bt-pilha { flex-direction: column; gap: calc(3px * var(--k)); padding: calc(7px * var(--k)) 0; font-size: calc(12.5px * var(--k)); }
+
+  .segmentos { display: flex; background-color: var(--tema-suave); border-radius: calc(13px * var(--k)); padding: calc(4px * var(--k)); }
+  .segmentos > button {
+    flex: 1;
+    padding: calc(7px * var(--k)) calc(16px * var(--k));
+    border-radius: calc(10px * var(--k));
+    font-size: calc(14px * var(--k));
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--tema-texto);
+  }
+  .segmentos > button[aria-pressed='true'] { background-color: var(--tema-texto); color: var(--tema-fundo); font-weight: 700; }
+
+  /* Campo com o nome dentro da caixa. */
+  .caixa {
+    display: block;
+    position: relative;
+    background-color: var(--tema-campo);
+    border: 1.5px solid var(--tema-borda-forte);
+    border-radius: calc(13px * var(--k));
+    padding: calc(6px * var(--k)) calc(12px * var(--k)) calc(7px * var(--k));
+  }
+  .caixa:focus-within { border-color: var(--tema-acento); }
+  .caixa :is(input, select) {
+    width: 100%;
+    background: transparent;
+    outline: none;
+    color: var(--tema-texto);
+    font-size: calc(16px * var(--k));
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .caixa select { cursor: pointer; }
+  .caixa ::placeholder { color: var(--tema-texto-fraco); font-weight: 400; }
+  .rotulo-campo, .caixa > span:first-child {
+    display: block;
+    font-size: calc(13px * var(--k));
+    line-height: 1.35;
+    color: var(--tema-texto-suave);
+    white-space: nowrap;
+  }
+
+  /* Fundo da prévia (a "mesa" onde fica o documento). */
+  .previa-mesa { background-color: var(--tema-mesa); scrollbar-width: thin; }
+
+  /* Menu lateral. */
+  .item-lateral {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 11px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-size: 15px;
+    text-align: left;
+    color: var(--tema-texto);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .item-lateral:hover { background-color: color-mix(in srgb, var(--tema-suave) 55%, transparent); }
+  .item-lateral[aria-current='page'], .item-lateral[aria-expanded='true'] { background-color: var(--tema-suave); font-weight: 700; }
+  .item-lateral svg { flex: none; }
+  .selo-lateral {
+    margin-left: auto;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: var(--tema-acento);
+    color: var(--tema-acento-fg);
+  }
+  .sub-lateral {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 10px 0 44px;
+    border-radius: 10px;
+    font-size: 14px;
+    text-align: left;
+    color: var(--tema-texto-suave);
+    cursor: pointer;
+  }
+  .sub-lateral:hover { background-color: color-mix(in srgb, var(--tema-suave) 55%, transparent); color: var(--tema-texto); }
+  /* Janela baixa (notebook 1366×768 com a barra do Chrome): menu mais junto, sem rolar. */
+  @media (max-height: 690px) {
+    .item-lateral { min-height: 36px; }
+    .sub-lateral { min-height: 27px; }
+  }
 }
-[data-tema='colheita'] [data-botao-escuro]:is(.bg-slate-800, .bg-violet-600):hover {
-  background-color: #3A3B38;
-  border-color: #3A3B38;
-}
-[data-tema='colheita'] [data-botao-escuro].hover\:bg-red-600:hover {
-  background-color: #B3352B;
-  border-color: #B3352B;
-}
-[data-tema='colheita'] [data-botao-escuro]:focus-visible {
-  outline: 2px solid #FA5D00;
+:is(.bt, .item-lateral, .sub-lateral, .segmentos > button):focus-visible {
+  outline: 2.5px solid var(--tema-acento);
   outline-offset: 2px;
 }
 
-/* Dark (tipo Taskix) = preto quente + terracota + serifada. Fraunces + Inter. */
-[data-tema='dark'] {
-  --tema-fundo: #1E1D1C; --tema-campo: #1E1D1C; --tema-painel: #262524;
-  --tema-borda-forte: #3A3836; --tema-borda-media: #2e2d2c;
-  --tema-texto-fraco: #6e6a64; --tema-texto-suave: #8b867e; --tema-texto-medio: #a9a49b;
-  --tema-texto-medio2: #cfc9be; --tema-texto: #eceae6; --tema-titulo: #f6f4f0;
-  --tema-acento: #D97757; --tema-acento-2: #dd8a6c; --tema-acento-claro: #e5a088;
-  --tema-acento-clarissimo: #f0c4b2; --tema-acento-escuro: #b5634a; --tema-acento-texto: #2a140c;
-  --tema-sucesso: #5b9e73; --tema-sucesso-2: #6fb187; --tema-sucesso-claro: #8fc4a1; --tema-sucesso-escuro: #14321f;
-  --tema-ambar: #d9a441; --tema-ambar-claro: #ecc677; --tema-sombra-sucesso: #14321f;
-  --tema-tracking-widest: 0.06em;
-  --tema-fonte-titulo: 'Fraunces', serif; --tema-fonte-conteudo: 'Inter', sans-serif;
+/* Letra miúda (10–11px × zoom .75 = 8px na tela) sobe para ~10,5px e perde o espaçamento
+   entre letras, que era o que a deixava larga. Fora das saídas (PNG e flyer). */
+.ui-compacta :is(.text-\[10px\], .text-\[11px\], .text-\[9px\]):not(#printable-quote *, [data-saida='flyer'] *) {
+  font-size: 13.5px;
+  letter-spacing: 0;
 }
-
-/* Azul: idem — conteúdo das células da aba Dados sem negrito (input + grifo
-   juntos, senão as larguras divergem e o destaque desalinha). Cabeçalho segue bold. */
-[data-tema='azul'] tbody td input[type='text'],
-[data-tema='azul'] tbody td [data-grifo] {
-  font-weight: 400;
+/* Lista de previsões: colunas de largura fixa, a letra sobe menos. */
+.ui-compacta [data-revisao] :is(.text-\[10px\], .text-\[11px\], .text-\[9px\]):not(#printable-quote *, [data-saida='flyer'] *) {
+  font-size: 12.2px;
 }
-
-/* Meia-noite: idem — conteúdo das células da aba Dados sem negrito (input +
-   grifo juntos, senão as larguras divergem e o destaque desalinha).
-   Cabeçalho segue bold. */
-[data-tema='meianoite'] tbody td input[type='text'],
-[data-tema='meianoite'] tbody td [data-grifo] {
-  font-weight: 400;
+/* Ícones do calendário/relógio dos campos e barras de rolagem no tom do tema. */
+[data-tema='noite'] { color-scheme: dark; }
+[data-tema='duna'] input { color-scheme: light; }
+#printable-quote, [data-saida='flyer'] { color-scheme: light; }
+/* Letra escura sobre o amarelo (o tom "slate-950" vira bege no Duna). */
+[data-tema='duna'] :is(.bg-amber-400, .bg-amber-500).text-slate-950:not(#printable-quote *, [data-saida='flyer'] *) {
+  color: #1B2033;
 }
-
-/* Grafite & Cobre e Dark: idem (pedido do usuário, 14/12/2026) — células da aba
-   Dados sem negrito (input + grifo juntos); só os títulos das colunas ficam em negrito. */
-:is([data-tema='cobre'], [data-tema='dark']) tbody td input[type='text'],
-:is([data-tema='cobre'], [data-tema='dark']) tbody td [data-grifo] {
-  font-weight: 400;
-}
-
-/* MENU DADOS: o fundo é a cor MAIS ESCURA de cada tema (nada de azul fora de
-   lugar). Borda e campo de busca em branco translúcido (valem em todos).
-   Letras claras (hex literais no componente) valem em todos. */
-nav.menu-dados {
-  border-color: rgb(255 255 255 / 0.12);
-}
-nav.menu-dados .menu-dados-busca {
-  background-color: rgb(255 255 255 / 0.06);
-}
-[data-tema='azul'] nav.menu-dados {
-  background-color: #0A0F1C;
-}
-[data-tema='meianoite'] nav.menu-dados {
-  background-color: #0E1B30;
-}
-[data-tema='cobre'] nav.menu-dados {
-  background-color: #1F2124;
-}
-[data-tema='dark'] nav.menu-dados {
-  background-color: #1E1D1C;
+/* Avisos em amarelo claro somem no bege. */
+[data-tema='duna'] :is(.text-amber-300, .text-amber-400, .text-amber-400\/90):not(#printable-quote *, [data-saida='flyer'] *) {
+  color: #7A4F00;
 }
 
 /* O texto digitado/colado usa a fonte de conteúdo do tema. Os campos de dados
@@ -566,6 +479,7 @@ select {
   --tema-tracking-widest: 0.1em;
   --tema-fonte-titulo: 'Inter', sans-serif;
   --tema-fonte-conteudo: 'Inter', sans-serif;
+  --tema-lateral: #211C18; --tema-suave: #352E28; --tema-acento-fg: #1D1310; --tema-mesa: #100E0C; --tema-ok: #8FD9A8; --tema-ok-f: #24402D; --tema-parcial: #FFD27A; --tema-parcial-f: #4F4321; --tema-nao: #FFA594; --tema-nao-f: #54332B; --tema-whats: #157A3E;
 }
 
 /* Base idêntica à do index.html do AI Studio */
@@ -598,12 +512,6 @@ body {
    original de propósito, para o PNG enviado ao cliente não mudar. */
 .ui-compacta {
   zoom: 0.75;
-}
-
-/* Coluna do centro da aba Orçamentos (CLAUDE / RESUMO LÍQUIDO / SISTEMA):
-   90% do tamanho da interface compacta (0,75 × 0,9 = 0,675). v0.242. */
-.ui-compacta-centro {
-  zoom: 0.675;
 }
 
 /* Preview do orçamento gerado na tela: 45% do tamanho (só o visual; 43% até a
@@ -698,6 +606,7 @@ body {
   margin: 10mm;
 }
 @media print {
+  [data-impressao='imagem'] .previa-mesa,
   [data-impressao='imagem'] .preview-orcamento-holder,
   [data-impressao='imagem'] .preview-orcamento {
     display: none !important;
@@ -724,6 +633,17 @@ body {
   }
   #grade-orcamentos .xl\:w-\[404px\] {
     width: 100%;
+  }
+  .cartao, .previa-mesa {
+    background-color: transparent !important;
+    min-height: 0 !important;
+  }
+  /* Noite: sem isto o Chrome pinta a margem da folha de preto. */
+  html[data-tema] {
+    color-scheme: light;
+  }
+  main {
+    padding: 0 !important;
   }
   /* nada de fundo escuro na folha (o root do app ficaria pintado) */
   .min-h-screen {

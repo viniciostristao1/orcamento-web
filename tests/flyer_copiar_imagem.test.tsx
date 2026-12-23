@@ -51,12 +51,12 @@ describe('Copiar imagem do Tire Flyer', () => {
     await waitFor(() => expect(botao().getAttribute('title')).toBe('Imagem copiada!'));
   });
 
-  it('fica entre o Imprimir e o WhatsApp', () => {
+  it('fica embaixo da prévia: WhatsApp, Copiar, Imprimir', () => {
     abrirFlyer();
     const imprimir = screen.getByRole('button', { name: 'Imprimir' });
     const zap = screen.getByRole('button', { name: 'Conversar no WhatsApp (flyer)' });
-    expect(imprimir.compareDocumentPosition(botao()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(botao().compareDocumentPosition(zap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(zap.compareDocumentPosition(botao()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(botao().compareDocumentPosition(imprimir) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('flyer vazio ou navegador sem suporte: avisa e não copia', () => {

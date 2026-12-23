@@ -127,12 +127,10 @@ describe('fileira única do CLAUDE e coluna da direita', () => {
     const ordem = ['Nome do cliente', 'Telefone do cliente (WhatsApp)', 'Revisão aprovada (R$)', 'Parcelas'];
     const campos = [...linha.querySelectorAll('input,select')].map((e) => e.getAttribute('aria-label'));
     expect(campos).toEqual(ordem);
-    expect(linha.className).toContain('grid-cols-2');
-    expect(linha.className).toContain('md:grid-cols-[minmax(150px,1.3fr)_minmax(212px,1.3fr)_minmax(164px,1fr)_88px]');
-    expect([...linha.querySelectorAll('label')].map((l) => l.textContent)).toEqual([
-      'Nome do cliente', 'WhatsApp do cliente', 'Revisão aprovada', 'Parcelas',
+    expect(linha.className).toContain('@min-[560px]:grid-cols-[minmax(0,1fr)_166px_146px_82px]');
+    expect([...linha.querySelectorAll('.caixa > span')].map((l) => l.textContent)).toEqual([
+      'Nome do cliente', 'WhatsApp', 'Revisão aprovada', 'Parcelas',
     ]);
-    linha.querySelectorAll('label').forEach((l) => expect(l.className).toContain('whitespace-nowrap'));
     expect(linha.contains(screen.getByRole('button', { name: 'Limpar Revisão aprovada' }))).toBe(true);
     expect(fone.placeholder).toBe('51 99999-9999');
     // aviso de telefone incompleto continua aparecendo (fora da fileira)
@@ -141,33 +139,27 @@ describe('fileira única do CLAUDE e coluna da direita', () => {
     expect(linha.contains(aviso)).toBe(false);
   });
 
-  // v0.238: MENU DADOS 170 → 124px; v0.239: direita volta a 404px (prévia 0,45).
-  it('grade: menu 124px e coluna da direita em 404px', () => {
+  it('grade: 2 colunas (o menu é do App); a prévia segue em 404px', () => {
     render(<App />);
     const grade = document.querySelector('#grade-orcamentos') as HTMLElement;
-    expect(grade.className).toContain('xl:grid-cols-[124px_minmax(0,.85fr)_404px]');
-    expect(grade.className).toContain('xl:justify-center'); // v0.244: centro a 85% e o conjunto centralizado
+    expect(grade.className).toContain('xl:grid-cols-[minmax(0,1fr)_446px]');
     gerar('Filtro\tR$ 50,00');
     const holder = document.querySelector('.preview-orcamento-holder') as HTMLElement;
     expect(holder.className).toContain('xl:w-[404px]');
   });
 });
 
-// v0.235: botão Histórico também no cabeçalho do CLAUDE (mesmo componente e
-// mesma ação do SISTEMA), ao lado dos botões roxos.
-describe('botão Histórico no CLAUDE', () => {
-  it('fica ao lado dos roxos, igual ao do SISTEMA, e abre o histórico', () => {
+describe('botão Histórico', () => {
+  it('um só na aba Orçamentos, com nome, ao lado de Em branco e Voltar ao último', () => {
     render(<App />);
-    const [doClaude, doSistema] = screen.getAllByRole('button', { name: 'Histórico' });
-    // "Novo orçamento manual" existe em mais lugares; o do CLAUDE é o roxo.
-    const manual = screen.getAllByRole('button', { name: 'Novo orçamento manual' }).find((b) => b.className.includes('bg-violet-600'))!;
-    expect(manual.parentElement).toBe(doClaude.parentElement);
-    expect(manual.nextElementSibling).toBe(doClaude);
-    expect(doClaude.title).toBe('Histórico');
-    expect(doClaude.className).toBe(doSistema.className);
-    expect(doClaude.innerHTML).toBe(doSistema.innerHTML);
+    const [historico] = screen.getAllByRole('button', { name: 'Histórico' });
+    expect(screen.getAllByRole('button', { name: 'Histórico' })).toHaveLength(1);
+    expect(historico.textContent).toBe('Histórico');
+    expect([...historico.parentElement!.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'Em branco', 'Voltar ao último', 'Histórico', 'Limpar valores',
+    ]);
     gerar('Filtro\tR$ 50,00');
-    fireEvent.click(doClaude);
+    fireEvent.click(historico);
     expect(screen.getAllByRole('button', { name: 'Abrir orçamento' }).length).toBeGreaterThan(0);
   });
 });

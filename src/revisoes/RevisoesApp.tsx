@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarArrowDown, Check, ClockArrowDown, ClockArrowUp, Copy, Eraser, PhoneOff, Play, Plus, Search, StickyNote, Trash2, X } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarArrowDown, Check, ClockArrowDown, ClockArrowUp, Copy, Eraser, PhoneOff, Zap, Plus, Search, StickyNote, Trash2, X } from 'lucide-react';
 import NeonCard from '../components/NeonCard';
 import ClearButton from '../components/ClearButton';
 import BotaoWhats from '../components/BotaoWhats';
@@ -327,12 +327,10 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
   return (
     <div className="ui-compacta pt-1 pb-16 text-slate-200">
       <div className="mx-auto space-y-6">
-        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(552px,1fr)_1034px] items-start">
+        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_1034px] items-start">
         <div className="min-w-0 space-y-6">
         <NeonCard
           title="HSV"
-          borderColor="blue-600"
-          compact
           actions={<ClearButton onClick={() => { setTexto(''); setDados(null); setRepetidoId(null); }} label="Limpar passagens" />}
         >
           <textarea
@@ -360,9 +358,10 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             type="button"
             aria-label="Processar revisões"
             title="Processar revisões"
-            className="w-full mt-4 h-11 bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-2xl transition-all flex items-center justify-center active:scale-[0.98] cursor-pointer"
+            className="bt bt-principal w-full mt-4 h-11"
           >
-            <Play size={28} fill="currentColor" />
+            <Zap size={24} fill="currentColor" />
+            Calcular próxima revisão
           </button>
         </NeonCard>
 
@@ -378,8 +377,6 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             {projecao && (
               <NeonCard
                 title="PRÓXIMA REVISÃO"
-                borderColor="emerald-500"
-                compact
               >
                 {/* v0.234: no xl os 4 cartões ficam numa linha (valor xl→lg e
                     margem px-1 para caber). v0.235: cada cartão tem no mínimo
@@ -390,7 +387,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                     lining-nums (a Fraunces dos títulos dava dígitos old-style). SEM
                     tabular-nums: na Inter os tabulares alargam ~8px por valor e a
                     linha dos 4 estourava 17px em 1280 (valores fixos, não "dançam"). */}
-                <div className="grid grid-cols-2 xl:grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 xl:gap-1.5">
+                <div className="@container"><div data-proxima-revisao className="grid grid-cols-2 @min-[500px]:grid-cols-[repeat(4,minmax(min-content,1fr))] gap-2 @min-[500px]:gap-1.5">
                   <div className="px-2 xl:px-1 py-2 flex flex-col justify-center bg-slate-950 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[10px] font-black text-slate-500 uppercase block mb-0.5">KM alvo</span>
                     <span className="font-[family-name:var(--tema-fonte-conteudo)] lining-nums text-xl xl:text-lg font-black whitespace-nowrap text-slate-100">
@@ -423,13 +420,14 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                     </span>
                   </div>
                 </div>
+                </div>
                 {dados && dados.ignoradas > 0 && (
                   <p data-aviso-ambar className="mt-2 text-[11px] font-bold text-amber-300">
                     ⚠ {dados.ignoradas} linha(s) da tabela fora do padrão foram ignoradas — confira se alguma revisão ficou de fora.
                   </p>
                 )}
                 {/* Nome + WhatsApp do cliente: entram na lista ao salvar. */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                <div className="@container"><div className="grid grid-cols-1 @min-[480px]:grid-cols-2 gap-2 mt-3">
                   <div className="relative">
                     <input
                       type="text"
@@ -475,7 +473,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                       </button>
                     )}
                   </div>
-                </div>
+                </div></div>
                 {jaNaLista && !salvoAgora && (
                   <p
                     role="status"
@@ -493,7 +491,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                   type="button"
                   aria-label="Adicionar previsão à lista"
                   title="Adicionar previsão à lista (chassi + data)"
-                  className="w-full mt-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl shadow-2xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer text-sm uppercase tracking-widest"
+                  className="bt bt-principal w-full mt-3"
                 >
                   <Plus size={20} strokeWidth={3} />
                   {salvoAgora ?? (jaNaLista ? 'Atualizar na lista' : 'Adicionar à lista')}
@@ -502,7 +500,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
             )}
 
             {passagensRecentes.length > 0 && (
-              <NeonCard title={passagensOrdenadas.length > 3 ? `PASSAGENS (ÚLTIMAS 3 DE ${passagensOrdenadas.length})` : `PASSAGENS (${passagensOrdenadas.length})`} borderColor="#f59e0b" compact collapsible defaultOpen={false}
+              <NeonCard title={passagensOrdenadas.length > 3 ? `PASSAGENS (ÚLTIMAS 3 DE ${passagensOrdenadas.length})` : `PASSAGENS (${passagensOrdenadas.length})`} collapsible defaultOpen={false}
                 actions={
                   <button
                     type="button"
@@ -552,7 +550,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
         </div>
 
         {/* Lista de previsões à direita: chassi + data (editável), nome/WhatsApp, lembrete e WhatsApp. */}
-        <NeonCard title={`LISTA DE PREVISÕES (${listaOrdenada.length})`} borderColor="blue-600" compact
+        <NeonCard title={`LISTA DE PREVISÕES (${listaOrdenada.length})`}
           actions={
             <div className="flex items-center gap-2">
               <button

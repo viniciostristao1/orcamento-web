@@ -120,9 +120,9 @@ describe('lista de previsões em tabela densa', () => {
     }
     expect(grade).not.toBeNull();
     // v0.235: coluna direita 1034px = tabela FIXA de 980px + bordas do card
-    // (cabe em 1280 com barra de rolagem); a esquerda (HSV) fica com o resto,
-    // mínimo 552px (4 cartões da PRÓXIMA REVISÃO numa linha, medido 550).
-    expect(grade!.className).toContain('xl:grid-cols-[minmax(552px,1fr)_1034px]');
+    // (cabe em 1280 com barra de rolagem); a esquerda (HSV) fica com o resto
+    // (com o menu lateral, os 4 cartões viram 2×2 quando a coluna aperta).
+    expect(grade!.className).toContain('xl:grid-cols-[minmax(0,1fr)_1034px]');
     expect(tabela.className).toContain('table-fixed');
     expect(tabela.className).toContain('xl:w-[980px]');
     // Largura de cada coluna no xl (a classe xl: vence a do lg quando existe).
@@ -189,12 +189,12 @@ describe('lista de previsões em tabela densa', () => {
     const passagens = screen.getByText('PASSAGENS (2)');
     expect(hsv.compareDocumentPosition(proxima) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(proxima.compareDocumentPosition(passagens) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Cartões: 2×2 abaixo do xl, 4 numa linha no xl (valor um tamanho menor).
+    // Cartões: 2×2 na coluna estreita, 4 numa linha se couber (valor um tamanho menor).
     const km = screen.getByText('KM alvo').parentElement as HTMLElement;
     const grade = km.parentElement as HTMLElement;
     expect(grade.className).toContain('grid-cols-2');
     // v0.235: cada cartão no mínimo na largura do próprio valor (sem quebrar).
-    expect(grade.className).toContain('xl:grid-cols-[repeat(4,minmax(min-content,1fr))]');
+    expect(grade.className).toContain('@min-[500px]:grid-cols-[repeat(4,minmax(min-content,1fr))]');
     for (const c of grade.children) {
       expect((c as HTMLElement).className).toContain('justify-center');
       // v0.237: valor na fonte de conteúdo (sem serifa), algarismos alinhados,

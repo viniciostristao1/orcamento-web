@@ -19,11 +19,7 @@ const NOME_ORIGEM: Record<LembreteVencido['origem'], string> = {
   rapido: 'Rápido',
 };
 
-/**
- * Um lembrete vencido = uma caixinha âmbar pulsante no canto inferior direito.
- * O `App` empilha uma por vencido (antes eram N botões numa caixa só, e o
- * clique no vão concluía o 1º — fácil perder o lembrete errado).
- */
+/** Um lembrete vencido = uma caixinha na faixa do alto da página (o `App` põe uma por vencido). */
 const LembreteHistorico: React.FC<LembreteHistoricoProps> = ({ item, onIrPara, onReprogramar, onDispensar }) => {
   const nomeAcao =
     item.origem === 'rapido'
@@ -38,52 +34,43 @@ const LembreteHistorico: React.FC<LembreteHistoricoProps> = ({ item, onIrPara, o
   const hora = formatarLembrete(item.quando);
 
   return (
-    <div className="animate-pulse print:hidden">
-      <div
-        data-lembrete={`${item.origem}:${item.id}`}
-        className="bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl shadow-2xl border border-amber-500/50 flex items-start gap-3 ring-1 ring-amber-400/40 max-w-[260px]"
+    <div
+      data-lembrete={`${item.origem}:${item.id}`}
+      className="shrink-0 flex items-center gap-2 rounded-xl pl-3 pr-1.5 py-1.5"
+      style={{ backgroundColor: 'var(--tema-parcial-f)', color: 'var(--tema-parcial)' }}
+    >
+      <BellRing size={18} className="shrink-0" />
+      <button
+        type="button"
+        onClick={() => onIrPara(item)}
+        aria-label={nomeAcao}
+        title={tituloIr}
+        className="max-w-[230px] text-left cursor-pointer leading-tight hover:underline"
       >
-        <div className="bg-amber-500 p-2.5 rounded-xl shadow-lg shadow-amber-900/30 shrink-0">
-          <BellRing className="text-black" size={24} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold text-amber-400 uppercase tracking-[0.1em]">
-            Lembrete · {NOME_ORIGEM[item.origem]}
-          </p>
-          <button
-            type="button"
-            onClick={() => onIrPara(item)}
-            aria-label={nomeAcao}
-            title={tituloIr}
-            className="font-extrabold text-slate-100 text-sm tracking-tight truncate text-left hover:text-amber-300 transition-colors cursor-pointer block w-full"
-          >
-            {item.rotulo}
-          </button>
-          {hora && (
-            <p className="text-[11px] font-bold text-amber-300/90 truncate">{hora}</p>
-          )}
-        </div>
-        <div className="flex flex-col items-center gap-0.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => onReprogramar(item)}
-            aria-label={`Reprogramar lembrete ${item.rotulo}`}
-            title="Reprogramar no sino (sem concluir)"
-            className="p-1.5 text-slate-500 hover:text-amber-300 rounded-lg transition-colors cursor-pointer"
-          >
-            <Clock size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onDispensar(item)}
-            aria-label={`Dispensar lembrete ${item.rotulo}`}
-            title="Dispensar (volta se a lista mudar)"
-            className="p-1.5 -mr-1 text-slate-500 hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      </div>
+        <span className="block truncate text-sm font-bold">{item.rotulo}</span>
+        <span className="block truncate text-xs">
+          {NOME_ORIGEM[item.origem]}
+          {hora ? ` · ${hora}` : ''}
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onReprogramar(item)}
+        aria-label={`Reprogramar lembrete ${item.rotulo}`}
+        title="Reprogramar (sem concluir)"
+        className="p-1.5 rounded-lg cursor-pointer hover:bg-black/10"
+      >
+        <Clock size={16} />
+      </button>
+      <button
+        type="button"
+        onClick={() => onDispensar(item)}
+        aria-label={`Dispensar lembrete ${item.rotulo}`}
+        title="Dispensar (volta se a lista mudar)"
+        className="p-1.5 rounded-lg cursor-pointer hover:bg-black/10"
+      >
+        <X size={16} />
+      </button>
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { QuoteSummary } from '../types';
 import { calcularPrevia, construirPrevia, ehLinhaVazia, formatCurrency, numeroExibicaoPrevia, parseBrazilianNumber, previaVazia, type PreviaOrcamento } from '../utils/quoteLogic';
-import { Printer, Image as ImageIcon, Images, Check, Minus, X, Plus, RotateCcw, ClipboardCopy } from 'lucide-react';
+import { Printer, Download, Images, Check, Minus, X, Plus, RotateCcw, ClipboardCopy } from 'lucide-react';
 import { dataUrlParaBlob, exportarPng } from '../utils/exportImage';
 import { abrirWhats, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from './BotaoWhats';
@@ -405,150 +405,18 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
 
   return (
     <div
-      className="w-full space-y-6 animate-in fade-in zoom-in-95 duration-700"
+      className="w-full min-h-0 flex-1 flex flex-col gap-3 animate-in fade-in duration-500 print:block"
       data-impressao={imagemImpressao ? 'imagem' : undefined}
     >
-      {/* Action Buttons */}
-      <div className="flex flex-wrap justify-center gap-2 print:hidden ui-compacta">
-        {/* Ações do documento (o "Novo orçamento manual" mora no CLAUDE). */}
-
-        <button
-          type="button"
-          onClick={handlePrint}
-          aria-label="Imprimir / PDF"
-          title="Imprimir / PDF"
-          className="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
-        >
-          <Printer size={24} className="group-hover:scale-110 transition-transform" />
-        </button>
-        
-        <button 
-          type="button"
-          onClick={handleDownloadImage}
-          aria-label="Baixar imagem (alta qualidade)"
-          title="Baixar imagem (alta qualidade) — Ctrl+S"
-          className="flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
-        >
-          <ImageIcon size={24} className="group-hover:scale-110 transition-transform" />
-        </button>
-
-        {/* v0.252: copia a imagem (colar no WhatsApp Web com Ctrl+V). Fica ✓ por 2 s. */}
-        <button
-          type="button"
-          onClick={copiarImagem}
-          aria-label="Copiar imagem"
-          title={imagemCopiada ? 'Imagem copiada!' : 'Copiar a imagem (para colar no WhatsApp com Ctrl+V) — Alt+C'}
-          className="flex items-center justify-center bg-teal-600 hover:bg-teal-500 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
-        >
-          {imagemCopiada ? (
-            <Check size={24} strokeWidth={3} />
-          ) : (
-            <Images size={24} className="group-hover:scale-110 transition-transform" />
-          )}
-        </button>
-
-        {/* v0.246: copia o orçamento como texto (itens, resumo financeiro e não aprovados), sem dados do cliente. */}
-        <button
-          type="button"
-          onClick={copiarComoTexto}
-          aria-label="Copiar como texto"
-          title={textoCopiado ? 'Copiado!' : 'Copiar o orçamento como texto (para colar em e-mail, WhatsApp ou sistema) — Alt+T'}
-          className="flex items-center justify-center bg-sky-600 hover:bg-sky-500 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer"
-        >
-          {textoCopiado ? (
-            <Check size={24} strokeWidth={3} />
-          ) : (
-            <ClipboardCopy size={24} className="group-hover:scale-110 transition-transform" />
-          )}
-        </button>
-
-        {/* WhatsApp do cliente: abre só a conversa (sem texto). Apagado sem telefone. */}
-        <button
-          type="button"
-          onClick={() => abrirWhats(telefone)}
-          disabled={!temTelefoneValido(telefone)}
-          aria-label="Conversar no WhatsApp"
-          title={temTelefoneValido(telefone) ? `Conversar no WhatsApp (${telefone}) — Alt+W` : 'Conversar no WhatsApp (digite o telefone no card do sistema)'}
-          className="flex items-center justify-center bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:cursor-not-allowed"
-        >
-          <span className="group-hover:scale-110 transition-transform inline-flex">
-            <IconeWhatsApp size={24} />
-          </span>
-        </button>
-
-        {/* Aprovação do cliente (vai para o relatório Excel). Clicar no mesmo limpa. */}
-        <button
-          type="button"
-          onClick={() => onMarcarAprovacao?.(aprovacao === 'aprovado' ? undefined : 'aprovado')}
-          disabled={!onMarcarAprovacao}
-          aria-label="Marcar como aprovado"
-          title="Marcar como aprovado"
-          aria-pressed={aprovacao === 'aprovado'}
-          className={`flex items-center justify-center p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
-            aprovacao === 'aprovado'
-              ? 'bg-green-500 text-white ring-4 ring-green-300'
-              : 'bg-green-700 hover:bg-green-600 text-white'
-          }`}
-        >
-          <Check size={24} strokeWidth={3} className="group-hover:scale-110 transition-transform" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onMarcarAprovacao?.(aprovacao === 'parcial' ? undefined : 'parcial')}
-          disabled={!onMarcarAprovacao}
-          aria-label="Marcar como parcial"
-          title="Marcar como parcial (vai para a aba Parcial)"
-          aria-pressed={aprovacao === 'parcial'}
-          className={`flex items-center justify-center p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
-            aprovacao === 'parcial'
-              ? 'bg-amber-500 text-white ring-4 ring-amber-300'
-              : 'bg-amber-700 hover:bg-amber-600 text-white'
-          }`}
-        >
-          <Minus size={24} strokeWidth={3} className="group-hover:scale-110 transition-transform" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onMarcarAprovacao?.(aprovacao === 'naoAprovado' ? undefined : 'naoAprovado')}
-          disabled={!onMarcarAprovacao}
-          aria-label="Marcar como não aprovado"
-          title="Marcar como não aprovado"
-          aria-pressed={aprovacao === 'naoAprovado'}
-          className={`flex items-center justify-center p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:opacity-40 ${
-            aprovacao === 'naoAprovado'
-              ? 'bg-red-500 text-white ring-4 ring-red-300'
-              : 'bg-red-700 hover:bg-red-600 text-white'
-          }`}
-        >
-          <X size={24} strokeWidth={3} className="group-hover:scale-110 transition-transform" />
-        </button>
-
-        {/* Voltar à 1ª versão gerada do PDF (desfaz as edições da prévia). */}
-        <button
-          type="button"
-          onClick={onVoltarOriginal}
-          disabled={!prev?.original}
-          aria-label="Voltar à versão original"
-          title={
-            prev?.original
-              ? 'Desfazer todas as edições manuais e voltar à versão gerada do PDF'
-              : 'Sem a versão original guardada (orçamento antigo): a prévia atual é a referência'
-          }
-          className="flex items-center justify-center bg-slate-600 hover:bg-slate-500 disabled:opacity-40 text-white p-[14px] rounded-xl transition-all shadow-lg active:scale-95 group cursor-pointer disabled:cursor-not-allowed"
-        >
-          <RotateCcw size={24} className="group-hover:scale-110 transition-transform" />
-        </button>
-      </div>
-
       {/* v0.246: faixa colorida com o estado marcado (só na tela: fora do PNG e da impressão). */}
       {aprovacao && (
         <div
           data-ui="1"
           data-aprovacao={aprovacao}
           role="status"
-          className={`print:hidden ui-compacta flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-2 text-lg font-black uppercase tracking-widest ${ESTILO_APROVACAO[aprovacao].faixa}`}
+          className={`print:hidden shrink-0 flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-1 text-sm font-bold ${ESTILO_APROVACAO[aprovacao].faixa}`}
         >
-          {aprovacao === 'aprovado' ? <Check size={22} strokeWidth={3} /> : aprovacao === 'parcial' ? <Minus size={22} strokeWidth={3} /> : <X size={22} strokeWidth={3} />}
+          {aprovacao === 'aprovado' ? <Check size={18} strokeWidth={3} /> : aprovacao === 'parcial' ? <Minus size={18} strokeWidth={3} /> : <X size={18} strokeWidth={3} />}
           <span>
             {ESTILO_APROVACAO[aprovacao].rotulo}
             {aprovacao === 'parcial' && itensConsiderados > 0 ? ` · ${itensMarcados} de ${itensConsiderados} itens` : ''}
@@ -559,6 +427,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
       {/* Printable Document Context: no desktop o layout é travado em 896px
           e a escala fixa (.45) preenche o holder de 404px; fora do xl, tudo
           como era (fluido + .45). */}
+      <div className="previa-mesa min-h-[220px] flex-1 overflow-y-auto overflow-x-hidden rounded-xl py-3 print:overflow-visible print:p-0">
       <div
         className={`preview-orcamento-holder w-full max-w-4xl mx-auto xl:w-[404px] ${aprovacao ? `rounded-xl ring-4 ${ESTILO_APROVACAO[aprovacao].anel}` : ''}`}
         style={alturaDocumento ? { height: alturaDocumento * escala } : undefined}
@@ -804,6 +673,115 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
         </div>
       </div>
       </div>
+      </div>
+      </div>
+
+      {/* O que o cliente respondeu (vai para o relatório Excel). Clicar no mesmo limpa. */}
+      <div className="shrink-0 grid grid-cols-3 gap-2 print:hidden">
+        <button
+          type="button"
+          onClick={() => onMarcarAprovacao?.(aprovacao === 'aprovado' ? undefined : 'aprovado')}
+          disabled={!onMarcarAprovacao}
+          aria-label="Marcar como aprovado"
+          title="O cliente aprovou"
+          aria-pressed={aprovacao === 'aprovado'}
+          className="bt bt-ok"
+        >
+          <Check size={18} strokeWidth={2.75} />
+          Aprovou
+        </button>
+        <button
+          type="button"
+          onClick={() => onMarcarAprovacao?.(aprovacao === 'parcial' ? undefined : 'parcial')}
+          disabled={!onMarcarAprovacao}
+          aria-label="Marcar como parcial"
+          title="O cliente aprovou só uma parte"
+          aria-pressed={aprovacao === 'parcial'}
+          className="bt bt-parcial"
+        >
+          <Minus size={18} strokeWidth={2.75} />
+          Em parte
+        </button>
+        <button
+          type="button"
+          onClick={() => onMarcarAprovacao?.(aprovacao === 'naoAprovado' ? undefined : 'naoAprovado')}
+          disabled={!onMarcarAprovacao}
+          aria-label="Marcar como não aprovado"
+          title="O cliente não aprovou"
+          aria-pressed={aprovacao === 'naoAprovado'}
+          className="bt bt-nao"
+        >
+          <X size={18} strokeWidth={2.75} />
+          Não quis
+        </button>
+      </div>
+
+      {/* WhatsApp do cliente: abre só a conversa (sem texto). Apagado sem telefone. */}
+      <button
+        type="button"
+        onClick={() => abrirWhats(telefone)}
+        disabled={!temTelefoneValido(telefone)}
+        aria-label="Conversar no WhatsApp"
+        title={temTelefoneValido(telefone) ? `Conversar no WhatsApp (${telefone}) — Alt+W` : 'Conversar no WhatsApp (digite o telefone do cliente)'}
+        className="bt bt-whats bt-grande w-full shrink-0 print:hidden"
+      >
+        <IconeWhatsApp size={21} />
+        Abrir WhatsApp
+      </button>
+
+      <div className="shrink-0 grid grid-cols-5 gap-2 print:hidden">
+        {/* Copia a imagem (colar no WhatsApp Web com Ctrl+V). Fica ✓ por 2 s. */}
+        <button
+          type="button"
+          onClick={copiarImagem}
+          aria-label="Copiar imagem"
+          title={imagemCopiada ? 'Imagem copiada!' : 'Copiar a imagem (para colar no WhatsApp com Ctrl+V) — Alt+C'}
+          className="bt bt-pilha"
+        >
+          {imagemCopiada ? <Check size={20} strokeWidth={3} /> : <Images size={20} />}
+          {imagemCopiada ? 'Copiada' : 'Copiar'}
+        </button>
+        <button
+          type="button"
+          onClick={handleDownloadImage}
+          aria-label="Baixar imagem (alta qualidade)"
+          title="Baixar imagem (alta qualidade) — Ctrl+S"
+          className="bt bt-pilha"
+        >
+          <Download size={20} />
+          Baixar
+        </button>
+        <button type="button" onClick={handlePrint} aria-label="Imprimir / PDF" title="Imprimir / PDF" className="bt bt-pilha">
+          <Printer size={20} />
+          Imprimir
+        </button>
+        {/* Itens, resumo financeiro e não aprovados, sem dados do cliente. */}
+        <button
+          type="button"
+          onClick={copiarComoTexto}
+          aria-label="Copiar como texto"
+          title={textoCopiado ? 'Copiado!' : 'Copiar o orçamento como texto (para colar em e-mail, WhatsApp ou sistema) — Alt+T'}
+          className="bt bt-pilha"
+        >
+          {textoCopiado ? <Check size={20} strokeWidth={3} /> : <ClipboardCopy size={20} />}
+          {textoCopiado ? 'Copiado' : 'Texto'}
+        </button>
+        {/* Voltar à 1ª versão gerada do PDF (desfaz as edições da prévia). */}
+        <button
+          type="button"
+          onClick={onVoltarOriginal}
+          disabled={!prev?.original}
+          aria-label="Voltar à versão original"
+          title={
+            prev?.original
+              ? 'Desfazer todas as edições manuais e voltar à versão gerada'
+              : 'Sem a versão original guardada (orçamento antigo): a prévia atual é a referência'
+          }
+          className="bt bt-pilha"
+        >
+          <RotateCcw size={20} />
+          Original
+        </button>
       </div>
 
       {/* Área só da impressão: a imagem do PNG (mesmas proporções), a 100% da

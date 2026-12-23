@@ -18,11 +18,11 @@ const irParaFlyer = () => {
 };
 
 describe('Imprimir do Tire Flyer', () => {
-  it('botão existe ao lado do WhatsApp, acima do flyer', () => {
+  it('botão existe junto do WhatsApp, embaixo do flyer', () => {
     irParaFlyer();
     const imprimir = screen.getByRole('button', { name: 'Imprimir' });
     const zap = screen.getByRole('button', { name: 'Conversar no WhatsApp (flyer)' });
-    expect(imprimir.compareDocumentPosition(zap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(zap.compareDocumentPosition(imprimir) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Área de impressão só aparece na mídia print (nada na tela).
     expect(document.querySelector('.area-impressao-flyer')).toBeNull();
     // Escopo do CSS de impressão só existe com imagem gerada.

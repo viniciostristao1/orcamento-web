@@ -22,12 +22,10 @@ interface MenuDadosProps {
 }
 
 /**
- * "MENU DADOS": menu lateral das sub-abas da aba Dados (ideia 03 — barra âmbar
- * no item sob o mouse). Painel escuro com letras claras em qualquer tema — o
- * fundo acompanha a cor escura de cada tema (igual aos botões de play; ver
- * regras `nav.menu-dados` no index.css). A lista
- * acompanha criações/exclusões/renomeações na hora (evento próprio + `storage`
- * entre janelas). Inclui a lupa de pesquisa nas tabelas.
+ * "MENU DADOS": as sub-abas da aba Dados, logo abaixo do item Dados no menu lateral
+ * (23/12/2026; antes era um painel só da aba Orçamentos). A lista acompanha
+ * criações/exclusões/renomeações na hora (evento próprio + `storage` entre janelas).
+ * Inclui a lupa de pesquisa nas tabelas.
  */
 const MenuDados: React.FC<MenuDadosProps> = ({ onIr, onBuscar }) => {
   const [dados, setDados] = useState<DadosTabelas>(() => lerDados());
@@ -87,13 +85,9 @@ const MenuDados: React.FC<MenuDadosProps> = ({ onIr, onBuscar }) => {
     .join(' · ');
 
   return (
-    <nav aria-label="Menu Dados" className="menu-dados rounded-2xl border border-[#2a3348] bg-[#0d1524] p-3">
-      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8fa0b8] px-3 pt-1 pb-2">
-        Menu Dados
-      </p>
-      <div className="flex flex-col gap-1">
+    <div role="group" aria-label="Menu Dados" className="flex flex-col">
         {buscando ? (
-          <div className="px-1">
+          <div className="pl-9 pr-1 py-1">
             <div className="relative">
               <input
                 autoFocus
@@ -109,7 +103,7 @@ const MenuDados: React.FC<MenuDadosProps> = ({ onIr, onBuscar }) => {
                 onBlur={() => setBuscando(false)}
                 placeholder="Buscar…"
                 aria-label="Buscar nas tabelas"
-                className="menu-dados-busca w-full border border-amber-500/60 rounded-xl pl-3 pr-8 py-2 text-sm font-bold text-[#e8edf5] outline-none"
+                className="campo-tema w-full border border-slate-800 rounded-lg pl-2.5 pr-7 py-1 text-sm text-slate-200 focus:border-blue-500 outline-none"
               />
               {termo ? (
                 <button
@@ -118,21 +112,21 @@ const MenuDados: React.FC<MenuDadosProps> = ({ onIr, onBuscar }) => {
                   onClick={() => setTermo('')}
                   aria-label="Limpar busca do atalho"
                   title="Limpar"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#8fa0b8] hover:text-white cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-200 cursor-pointer"
                 >
                   <X size={14} />
                 </button>
               ) : (
                 <Search
                   size={14}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8fa0b8] pointer-events-none"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
                 />
               )}
             </div>
             {temTermo && (
               <p
-                className={`mt-1 ml-1 text-[10px] font-black uppercase tracking-widest leading-tight ${
-                  ocorrencias.length > 0 ? 'text-green-500' : 'text-[#8fa0b8]'
+                className={`mt-1 ml-1 text-xs font-bold leading-tight ${
+                  ocorrencias.length > 0 ? 'text-emerald-600' : 'text-slate-500'
                 }`}
               >
                 {ocorrencias.length > 0
@@ -147,16 +141,10 @@ const MenuDados: React.FC<MenuDadosProps> = ({ onIr, onBuscar }) => {
             onClick={() => setBuscando(true)}
             aria-label="Buscar termo nos Dados"
             title="Pesquisar nas tabelas da aba Dados"
-            className="group relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-left cursor-pointer"
+            className="sub-lateral"
           >
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-full bg-amber-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-            <span
-              className="text-base font-normal uppercase tracking-wide text-[#e8edf5] group-hover:text-white transition-colors"
-              style={{ fontFamily: 'var(--tema-fonte-conteudo)' }}
-            >
-              Buscar
-            </span>
-            <Search size={14} className="ml-auto shrink-0 text-[#6b7a90] group-hover:text-amber-400 transition-colors" />
+            Buscar
+            <Search size={14} className="ml-auto shrink-0" />
           </button>
         )}
         {dados.abas.map((a) => (
@@ -166,19 +154,12 @@ const MenuDados: React.FC<MenuDadosProps> = ({ onIr, onBuscar }) => {
             onClick={() => onIr(a.id)}
             aria-label={`Ir para sub-aba ${a.rotulo}`}
             title={`Abrir ${a.rotulo} na aba Dados`}
-            className="group relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-left cursor-pointer"
+            className="sub-lateral"
           >
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-full bg-amber-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-            <span
-              className="truncate text-sm font-normal uppercase tracking-wide text-[#e8edf5] group-hover:text-white transition-colors"
-              style={{ fontFamily: 'var(--tema-fonte-conteudo)' }}
-            >
-              {a.rotulo}
-            </span>
+            <span className="truncate">{a.rotulo}</span>
           </button>
         ))}
-      </div>
-    </nav>
+    </div>
   );
 };
 

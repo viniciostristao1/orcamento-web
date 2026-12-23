@@ -56,9 +56,9 @@ const gerar = () => {
 const doc = () => within(document.querySelector('#printable-quote') as HTMLElement);
 
 describe('CLAUDE — card único no lugar dos manuais', () => {
-  it('mostra CLAUDE e remove DESCRIÇÃO MANUAL', () => {
+  it('mostra Itens e remove DESCRIÇÃO MANUAL', () => {
     render(<App />);
-    expect(screen.getByText('CLAUDE')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Itens' })).toBeTruthy();
     expect(screen.queryByText('DESCRIÇÃO MANUAL')).toBeNull();
     expect(screen.queryByText('PEÇAS MANUAL')).toBeNull();
     expect(screen.queryByLabelText('Itens da revisão aprovada')).toBeNull();

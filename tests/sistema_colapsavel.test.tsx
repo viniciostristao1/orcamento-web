@@ -19,55 +19,21 @@ afterEach(() => {
 
 const NUMERO = 'Ex.: 4471';
 
-describe('ORÇAMENTO DO SISTEMA minimizável', () => {
-  it('setinha minimiza/expande; minimizado mostra só o cabeçalho', () => {
+// Desde 23/12/2026 o SISTEMA é o lado "PDF do sistema" do cartão Itens (sem setinha própria).
+// O que já estava salvo no navegador continua valendo.
+describe('estado recolhido salvo por versões antigas', () => {
+  it('save antigo de 4 chaves vale: mantém o que tinha', () => {
+    localStorage.setItem(COLAPSADOS_KEY, JSON.stringify({ descricao: false, dados: false, ajuste: true, resumo: false }));
     render(<App />);
-    expect(screen.getByRole('button', { name: 'Ocultar ORÇAMENTO DO SISTEMA' })).toBeTruthy();
-    expect(screen.getByPlaceholderText(NUMERO)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Ocultar ORÇAMENTO DO SISTEMA' }));
-    expect(screen.getByRole('button', { name: 'Mostrar ORÇAMENTO DO SISTEMA' })).toBeTruthy();
-    // Campos somem; botões do cabeçalho ficam.
-    expect(screen.queryByPlaceholderText(NUMERO)).toBeNull();
-    expect(screen.queryByPlaceholderText('Ex.: 24/09/2026')).toBeNull();
-    expect(screen.queryByText('Usar no orçamento manual')).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Histórico' })).toHaveLength(2); // CLAUDE + SISTEMA (v0.235)
-    expect(screen.getByRole('button', { name: 'Limpar extração' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Novo arquivo' })).toBeTruthy();
-    // Expandir mostra tudo de novo.
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar ORÇAMENTO DO SISTEMA' }));
+    expect(screen.queryByPlaceholderText('Ex: 1 50,00')).toBeNull(); // AJUSTE segue fechado
     expect(screen.getByPlaceholderText(NUMERO)).toBeTruthy();
   });
 
-  it('minimizar não apaga o digitado', () => {
+  it('SISTEMA recolhido na versão antiga não esconde os campos na nova', () => {
+    localStorage.setItem(COLAPSADOS_KEY, JSON.stringify({ sistema: true, descricao: false, dados: false, ajuste: false, resumo: false }));
     render(<App />);
-    fireEvent.change(screen.getByPlaceholderText(NUMERO), { target: { value: '4471' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Ocultar ORÇAMENTO DO SISTEMA' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar ORÇAMENTO DO SISTEMA' }));
-    expect((screen.getByPlaceholderText(NUMERO) as HTMLInputElement).value).toBe('4471');
-  });
-
-  it('estado persiste ao recarregar (mesma regra de AJUSTE/RESUMO)', () => {
-    const { unmount } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ocultar ORÇAMENTO DO SISTEMA' }));
-    expect(JSON.parse(localStorage.getItem(COLAPSADOS_KEY) ?? '{}').sistema).toBe(true);
-    unmount();
-    cleanup();
-    render(<App />);
-    expect(screen.getByRole('button', { name: 'Mostrar ORÇAMENTO DO SISTEMA' })).toBeTruthy();
-    expect(screen.queryByPlaceholderText(NUMERO)).toBeNull();
-  });
-
-  it('save antigo de 4 chaves vale: mantém o que tinha + sistema aberto', () => {
-    localStorage.setItem(
-      COLAPSADOS_KEY,
-      JSON.stringify({ descricao: false, dados: false, ajuste: true, resumo: false }),
-    );
-    render(<App />);
-    // AJUSTE continua fechado (conteúdo some)...
-    expect(screen.queryByPlaceholderText('Ex: 1 50,00')).toBeNull();
-    // ...e o SISTEMA abre (sem resetar nada).
-    expect(screen.getByRole('button', { name: 'Ocultar ORÇAMENTO DO SISTEMA' })).toBeTruthy();
-    expect(screen.getByPlaceholderText(NUMERO)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'PDF do sistema' }));
+    expect(screen.getByPlaceholderText(NUMERO).closest('.hidden')).toBeNull();
   });
 
   it('formato realmente inválido volta ao padrão (tudo aberto)', () => {

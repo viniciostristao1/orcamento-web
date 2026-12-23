@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [menu lateral](#menu-lateral) — 2026-12-23 — Menu na lateral, só Duna e Noite, botões com nome, copiar imagem do flyer (local, sem versão)
 - [v0.259.1](#v25901) — 2026-12-21 — Duna claro: veículo da lista de previsões e aviso de chassi repetido legíveis (v0.259.1)
 - [v0.259.0](#v25900) — 2026-12-15 — Temas Latte e Verde WhatsApp removidos (salvos → Azul) (v0.259.0)
 - [v0.258.0](#v25800) — 2026-12-14 — Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp (v0.258.0)
@@ -43,6 +44,20 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="menu-lateral"></a>
+## 2026-12-23 — Menu na lateral, só Duna e Noite (local, sem versão)
+
+**Causa:** o usuário pediu layout novo do app (lugares dos botões, mais intuitivo, cores legíveis no claro) e escolheu a ideia 2
+de 8 mockups (`/root/backups/mockups_orcamentos_2026-12-23/`), com só dois temas.
+**Feito:** menu lateral no `App.tsx`; aba Orçamentos em 2 colunas (montar | enviar) sem zoom; SISTEMA virou o lado "PDF do
+sistema" do cartão Itens; botões com nome (`.bt`); prévia rola por dentro com os botões fixos embaixo; mesma ordem no Tire
+Flyer, mais Copiar imagem; lembretes em faixa no alto; temas Azul, Meia-noite, Cobre, Dark e Colheita removidos; Noite novo;
+letra miúda de 8px → ~10px nas outras abas.
+**Validação:** PNG do orçamento e do flyer idênticos pixel a pixel aos da v0.259.1 nos 2 temas; impressão em 1 página; sem
+rolagem horizontal em 1280, 1366 e 1920.
+**Gotchas:** a impressão saiu com folha em branco (`min-height` da mesa da prévia) e margem preta no Noite (`color-scheme`): só
+o `Page.printToPDF` mostrou. Os lembretes flutuantes cobriam os botões de enviar.
 
 <a id="v25901"></a>
 ## 2026-12-21 — Duna claro: amarelo ilegível nas Revisões (v0.259.1)

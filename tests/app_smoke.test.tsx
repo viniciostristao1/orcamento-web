@@ -70,20 +70,20 @@ describe('App — smoke test (render + processar)', () => {
     expect(screen.queryByText(/Gestão de Vendas/i)).toBeNull();
     // sem título interno: a aba ativa (só texto + traço) já diz onde estamos
     expect(screen.queryByRole('heading', { name: 'ORÇAMENTOS' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Orçamentos' }).className).toContain('text-white');
+    expect(screen.getByRole('button', { name: 'Orçamentos' }).getAttribute('aria-current')).toBe('page');
     // selo de versão do header acompanha o package.json (trava contra selo defasado)
     expect(screen.getByTitle('Versão do arquivo').textContent).toBe(`v${VERSAO}`);
-    expect(screen.getByText('CLAUDE')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Itens' })).toBeTruthy();
     expect(screen.queryByText('DESCRIÇÃO MANUAL')).toBeNull();
     expect(screen.queryByText('PEÇAS MANUAL')).toBeNull();
     // os dois campos da lista com a mesma fonte (text-lg)
     const grandes = container.querySelectorAll('textarea.text-lg');
-    expect(grandes.length).toBeGreaterThanOrEqual(2);
+    expect(grandes.length).toBeGreaterThanOrEqual(1);
     // v0.240: o desconto mora no RESUMO LÍQUIDO (só com documento), não no CLAUDE.
     expect(screen.queryByText('Desconto em Peças (%)')).toBeNull();
     expect(screen.getByText('Parcelas')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Gerar orçamento' })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Histórico' })).toHaveLength(2); // CLAUDE + SISTEMA (v0.235)
+    expect(screen.getAllByRole('button', { name: 'Histórico' })).toHaveLength(1); // um só, no título da aba
   });
 
   it('ao processar, mostra o resumo com os valores calculados', () => {
@@ -384,7 +384,7 @@ describe('App — smoke test (render + processar)', () => {
   it('configurações: troca entre os temas e salva a escolha', () => {
     localStorage.removeItem('orcamentos_tema_v1');
     render(<App />);
-    expect(document.documentElement.dataset.tema).toBe('azul');
+    expect(document.documentElement.dataset.tema).toBe('duna'); // padrão
 
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     // backup fica no mesmo menu, atrás da seta
@@ -393,112 +393,44 @@ describe('App — smoke test (render + processar)', () => {
     expect(screen.getByRole('button', { name: /Exportar backup/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Importar backup/i })).toBeTruthy();
 
-    // temas removidos não aparecem mais (v0.29.0 + suave na v0.119.0 + técnico/terracota/chocolate na v0.184.0)
-    expect(screen.queryByText('Terracota')).toBeNull();
-    expect(screen.queryByText('Terracota (Claude)')).toBeNull();
-    expect(screen.queryByText('Chocolate & Caramelo')).toBeNull();
-    expect(screen.queryByText('Monocromático Técnico')).toBeNull();
-    expect(screen.queryByText('Executivo Premium')).toBeNull();
-    expect(screen.queryByText('Suave Arredondado')).toBeNull();
+    // só dois temas (23/12/2026), já à vista ao abrir o menu
+    const temas = screen.getAllByRole('button').map((b) => b.textContent ?? '').filter((t) => /\((claro|escuro)\)/.test(t));
+    expect(temas).toHaveLength(2);
+    for (const nome of ['Azul', 'Dark', 'Azul-meia-noite', 'Grafite & Cobre', 'Colheita (claro)']) {
+      expect(screen.queryByText(nome)).toBeNull();
+    }
+    fireEvent.click(screen.getByText('Noite (escuro)'));
+    expect(screen.queryByText('Noite (escuro)')).toBeNull(); // fecha o menu ao escolher
+    expect(document.documentElement.dataset.tema).toBe('noite');
+    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('noite');
 
-    // temas escondidos atrás da seta: abre só no clique
-    expect(screen.queryByText('Dark')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    expect(screen.getByText('Dark')).toBeTruthy();
-
-    fireEvent.click(screen.getByText('Dark'));
-    expect(document.documentElement.dataset.tema).toBe('dark');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('dark');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-    fireEvent.click(screen.getByText('Azul'));
-    expect(document.documentElement.dataset.tema).toBe('azul');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('azul');
-
-    // Duna (claro): bege quente + marinho + dourado, salvo como os demais
-    // (o menu reabre com a lista de temas já expandida da escolha anterior)
     fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
     fireEvent.click(screen.getByText('Duna (claro)'));
-    expect(screen.queryByText('Duna (claro)')).toBeNull(); // fecha o menu ao escolher
     expect(document.documentElement.dataset.tema).toBe('duna');
     expect(localStorage.getItem('orcamentos_tema_v1')).toBe('duna');
-
-    // Colheita (claro): creme + cartões brancos + laranja (estilo Getharvest, 10/12/2026)
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-    fireEvent.click(screen.getByText('Colheita (claro)'));
-    expect(screen.queryByText('Colheita (claro)')).toBeNull();
-    expect(document.documentElement.dataset.tema).toBe('colheita');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('colheita');
   });
 
-  it('abas superiores: sublinhado âmbar na ativa (ideia 01)', () => {
-    localStorage.removeItem('orcamentos_tema_v1');
+  it('menu lateral: só a aba aberta fica marcada; a marca anda junto', () => {
     const { container } = render(<App />);
-    const abaOrc = () => screen.getByRole('button', { name: 'Orçamentos' });
-    const abaDados = () => screen.getByRole('button', { name: 'Dados' });
-    const sublinhados = () =>
-      container.querySelectorAll('header nav button span.bg-amber-500');
-
-    // padrão (azul): ativa branca com traço, demais apagadas, um traço só
-    expect(abaOrc().className).toContain('text-white');
-    expect(abaDados().className).toContain('text-slate-400');
-    expect(sublinhados()).toHaveLength(1);
-
-    // trocar de aba move o traço junto
-    fireEvent.click(abaDados());
-    expect(abaDados().className).toContain('text-white');
-    expect(abaOrc().className).toContain('text-slate-400');
-    expect(sublinhados()).toHaveLength(1);
-
-    // tema claro: ativa preta (branco sumiria no fundo papel)
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    fireEvent.click(screen.getByText('Duna (claro)'));
-    expect(abaDados().className).toContain('text-[#1B2033]');
-    expect(sublinhados()).toHaveLength(1);
+    const marcadas = () => [...container.querySelectorAll('header nav [aria-current="page"]')].map((b) => b.textContent);
+    expect(marcadas()).toEqual(['Orçamentos']);
+    fireEvent.click(screen.getByRole('button', { name: 'Dados' }));
+    expect(marcadas()).toEqual(['Dados']);
   });
 
-  it('temas Creme, Papel, Grafite, Latte e WhatsApp foram removidos: não aparecem e o salvo cai no Azul', () => {
-    for (const antigo of ['creme', 'papel', 'grafite', 'latte', 'whatsapp']) {
-      localStorage.setItem('orcamentos_tema_v1', antigo);
-      const { unmount } = render(<App />);
-      expect(document.documentElement.dataset.tema).toBe('azul');
-      fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-      for (const nome of ['Creme (claro)', 'Papel', 'Grafite', 'Latte (claro)', 'Verde WhatsApp']) {
-        expect(screen.queryByText(nome)).toBeNull();
-      }
-      unmount();
-    }
-  });
-
-  it('temas novos: Dark entra com fundo quente e terracota', () => {
-    localStorage.removeItem('orcamentos_tema_v1');
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar temas' }));
-    fireEvent.click(screen.getByText('Dark'));
-    expect(document.documentElement.dataset.tema).toBe('dark');
-    expect(localStorage.getItem('orcamentos_tema_v1')).toBe('dark');
+  it('"Novo orçamento" do menu funciona de qualquer aba: limpa e volta para Orçamentos', () => {
+    const { container } = render(<App />);
+    fireEvent.change(screen.getByLabelText('Itens do adicional'), { target: { value: 'Filtro\tR$ 10,00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Calendário' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo para novo orçamento' }));
+    expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('');
+    expect(container.querySelector('header nav [aria-current="page"]')?.textContent).toBe('Orçamentos');
   });
 
   it('logo Toyota tem classe própria (o tema claro o tinge de azul via CSS)', () => {
     render(<App />);
     const logo = screen.getByAltText('Toyota');
     expect(logo.className).toContain('logo-toyota');
-  });
-
-  it('migra nomes antigos e descarta os temas removidos (claude/terracota/executivo/suave/tecnico/grafiteterra/chocolate → azul)', () => {
-    for (const antigo of ['claude', 'terracota', 'executivo', 'suave', 'tecnico', 'grafiteterra', 'chocolate']) {
-      localStorage.setItem('orcamentos_tema_v1', antigo);
-      const { unmount } = render(<App />);
-      expect(document.documentElement.dataset.tema).toBe('azul');
-      unmount();
-    }
-
-    localStorage.setItem('orcamentos_tema_v1', 'original');
-    render(<App />);
-    expect(document.documentElement.dataset.tema).toBe('azul');
   });
 
   it('documentos de saída são marcados para não seguir o tema', () => {
@@ -586,7 +518,7 @@ describe('App — smoke test (render + processar)', () => {
       // telefone aparece no cartão + botão habilitado abre a conversa (sem texto)
       expect(screen.getByText('51 99999-9999')).toBeTruthy();
       // nome no cartão do histórico, mas FORA do documento (sem "Cliente:" no PNG)
-      expect(screen.getAllByText('JOAO')).toHaveLength(1);
+      expect(screen.getAllByText('JOAO')).toHaveLength(2); // título da aba + cartão
       expect(document.querySelector('#printable-quote')?.textContent).not.toContain('JOAO');
       const botao = screen.getByRole('button', { name: 'Chamar no WhatsApp' });
       expect((botao as HTMLButtonElement).disabled).toBe(false);
@@ -730,8 +662,8 @@ describe('App — smoke test (render + processar)', () => {
     );
     try {
       render(<App />);
-      // titulozinho + um botão por sub-aba, um abaixo do outro
-      expect(screen.getByText('Menu Dados')).toBeTruthy();
+      // no menu lateral, logo abaixo de Dados: um botão por sub-aba
+      expect(screen.getByRole('group', { name: 'Menu Dados' }).closest('nav')?.getAttribute('aria-label')).toBe('Abas');
       expect(screen.getByRole('button', { name: 'Ir para sub-aba PEÇAS' })).toBeTruthy();
       expect(screen.getByRole('button', { name: "Ir para sub-aba O.S'S" })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Ir para sub-aba MEMÓRIA' })).toBeTruthy();
@@ -1134,13 +1066,21 @@ describe('App — smoke test (render + processar)', () => {
     expect(container.querySelectorAll('textarea')[0].className).toContain('scrollbar-hide');
   });
 
-  it('orçamentos: CLAUDE começa aberto e recolhe na seta', () => {
-    const { container } = render(<App />);
-    const n0 = container.querySelectorAll('textarea').length;
-    fireEvent.click(screen.getByRole('button', { name: 'Ocultar CLAUDE' }));
-    expect(container.querySelectorAll('textarea').length).toBeLessThan(n0);
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar CLAUDE' }));
-    expect(container.querySelectorAll('textarea').length).toBe(n0);
+  it('Itens: Colar lista e PDF do sistema trocam sem perder o digitado', () => {
+    render(<App />);
+    const lista = screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement;
+    const numero = () => screen.getByPlaceholderText('Ex.: 4471') as HTMLInputElement;
+    expect(lista.closest('.hidden')).toBeNull();
+    expect(numero().parentElement!.closest('.hidden')).not.toBeNull();
+    fireEvent.change(lista, { target: { value: 'Filtro\tR$ 10,00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'PDF do sistema' }));
+    expect(lista.closest('.hidden')).not.toBeNull();
+    fireEvent.change(numero(), { target: { value: '4471' } });
+    // "Usar no orçamento manual" preenche a lista e mostra a lista
+    fireEvent.change(screen.getByLabelText('Dados extraídos para revisão'), { target: { value: '1 Peça X 1 10,00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Usar no orçamento manual' }));
+    expect(lista.closest('.hidden')).toBeNull();
+    expect(numero().value).toBe('4471');
   });
 
   it('aba Dados: colar planilha distribui nas células e arrastar seleciona várias para copiar', () => {
@@ -1546,10 +1486,10 @@ describe('App — smoke test (render + processar)', () => {
       render(<App />);
       fireEvent.click(screen.getByText('Dados'));
       // o campo continua visível mesmo com a página rolada no termo:
-      // a fileira da pesquisa é sticky logo abaixo do header
+      // a fileira da pesquisa gruda no alto (o menu é lateral)
       const barra = screen.getByPlaceholderText(/Pesquisar nas tabelas/i).closest('div.sticky');
       expect(barra).toBeTruthy();
-      expect(barra?.className).toContain('top-20');
+      expect(barra?.className).toContain('top-0');
       expect(barra?.className).toContain('z-40');
     } finally {
       localStorage.removeItem('dados_tabelas_v1');
@@ -1910,7 +1850,7 @@ describe('App — smoke test (render + processar)', () => {
 
   it('orçamento do sistema: card 3 renderiza com PDF/OCR e usar-como-dados', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'ORÇAMENTO DO SISTEMA' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'PDF do sistema' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Novo arquivo' })).toBeTruthy();
     // sem texto extraído, usar desabilitado; sem botões manuais de extrair
     expect((screen.getByRole('button', { name: 'Usar no orçamento manual' }) as HTMLButtonElement).disabled).toBe(true);
@@ -1943,34 +1883,31 @@ describe('App — smoke test (render + processar)', () => {
     expect((screen.getByLabelText('Itens do adicional') as HTMLTextAreaElement).value).toBe('');
   });
 
-  // v0.241: o RESUMO LÍQUIDO subiu para o centro (CLAUDE → RESUMO → SISTEMA); a direita é botões+prévia+ajuste.
-  it('ordem das colunas: CLAUDE (com telefone e parcelas), resumo, sistema, botões+prévia, ajuste', () => {
+  // Menu na lateral (23/12/2026): montar à esquerda | conferir e enviar à direita.
+  it('ordem da tela: cliente, itens, resumo, ajuste; à direita, prévia e depois os botões de enviar', () => {
     render(<App />);
     colarEProcessar(); // mostra o RESUMO
-    const hClaude = screen.getByText('CLAUDE');
-    const hSistema = screen.getByRole('heading', { name: 'ORÇAMENTO DO SISTEMA' });
-    const botoes = screen.getByRole('button', { name: 'Imprimir / PDF' });
-    const doc = document.querySelector('#printable-quote') as HTMLElement;
-    const hAjuste = screen.getByText(/AJUSTE \(ID/);
-    const hResumo = screen.getByText('RESUMO LÍQUIDO');
-    const ordem = [hClaude, hResumo, hSistema, botoes, doc, hAjuste];
+    const ordem = [
+      screen.getByLabelText('Telefone do cliente (WhatsApp)'),
+      screen.getByRole('heading', { name: 'Itens' }),
+      screen.getByText('RESUMO LÍQUIDO'),
+      screen.getByText(/AJUSTE \(ID/),
+      document.querySelector('#printable-quote') as HTMLElement,
+      screen.getByRole('button', { name: 'Marcar como aprovado' }),
+      screen.getByRole('button', { name: 'Conversar no WhatsApp' }),
+      screen.getByRole('button', { name: 'Copiar imagem' }),
+      screen.getByRole('button', { name: 'Imprimir / PDF' }),
+    ];
     for (let i = 0; i + 1 < ordem.length; i++) {
       expect(ordem[i].compareDocumentPosition(ordem[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-    // sem card próprio de WhatsApp: o campo mora dentro do CLAUDE
-    expect(screen.queryByRole('heading', { name: 'WHATSAPP DO CLIENTE' })).toBeNull();
-    const fone = screen.getByLabelText('Telefone do cliente (WhatsApp)') as HTMLElement;
-    const cardClaude = fone.closest('[data-neon-box]');
-    expect(cardClaude?.querySelector('h3')?.textContent).toBe('CLAUDE');
-    // botões + prévia moram na coluna da direita (pilha de 448px)
     const rs = document.querySelector('#result-section') as HTMLElement;
-    let no = rs.parentElement;
-    let naColunaDireita = false;
-    while (no) {
-      if (no.className.includes('xl:w-[404px]')) { naColunaDireita = true; break; }
-      no = no.parentElement;
-    }
-    expect(naColunaDireita).toBe(true);
+    for (const el of ordem.slice(0, 4)) expect(rs.contains(el)).toBe(false);
+    for (const el of ordem.slice(4)) expect(rs.contains(el)).toBe(true);
+    // a prévia rola por dentro; os botões ficam fora da parte que rola
+    const mesa = document.querySelector('.previa-mesa') as HTMLElement;
+    expect(mesa.contains(ordem[4])).toBe(true);
+    expect(mesa.contains(ordem[6])).toBe(false);
   });
 
   it('borracha do CLAUDE: limpa revisão, peças e ajuste (resto fica)', () => {

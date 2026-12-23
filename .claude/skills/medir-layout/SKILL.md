@@ -31,7 +31,7 @@ do AGENTS, vale o AGENTS — e conserte esta skill.
 4. Medir (e conferir `rolagemHorizontal = 0` nas 3 larguras). Regras de medida:
    - Seções `.ui-compacta` têm `zoom: 0,75`: `getBoundingClientRect()/0.75` = px CSS; `clientWidth`/`offsetWidth` já são CSS.
    - Largura de texto de um `<input>`: medir **no próprio campo** (`style.width='1px'`, pôr o valor, ler `scrollWidth`), não num `<span>`.
-   - Fonte varia por tema: medir em mais de um tema se a largura depende do texto (`localStorage.orcamentos_tema_v1='dark'`).
+   - Fonte varia por tema: medir em mais de um tema se a largura depende do texto (`TEMA=noite` no `capturar.mjs`).
    - Inter é embutida (`@fontsource`) → a medida vale no Windows. Data aparece mm/dd no headless (en-US).
 5. **Parar o servidor num comando SEPARADO** (não no mesmo comando que roda a medida):
    `pkill -f "[v]ite --port"` (sem `awk` de coluna: numa skill, cifrão + número vira o argumento ao carregar — AGENTS §2)

@@ -114,30 +114,27 @@ arquivo** e a skill deve ser corrigida na hora):
 aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
 - **Medir layout só no Chrome** (jsdom não mede largura) → skill `medir-layout`. Em **1280 simule a barra de rolagem do
   Windows** (`document.body.style.paddingRight='17px'`); o headless não a desenha e sem ela tudo "cabe" (v0.233).
-- **`.ui-compacta` = `zoom: .75`** (MENU DADOS, coluna da direita e demais abas); **a coluna do centro da aba Orçamentos usa `.ui-compacta-centro` = `zoom: .675`** (v0.242): `getBoundingClientRect()/zoom` = px CSS; `clientWidth`/`offsetWidth` já são CSS.
+- **`.ui-compacta` = `zoom: .75`** (todas as abas menos Orçamentos, que não tem zoom desde 23/12/2026): `getBoundingClientRect()/zoom` = px CSS; `vh` ali dentro rende 75% → `calc(100vh/0.75)`.
+- **Impressão × layout:** `min-height` de caixa vazia gera folha em branco antes da imagem, e `color-scheme: dark` pinta a margem da folha de preto. Mexeu no layout → conferir com `Page.printToPDF` nos 2 temas (1 página) e comparar o PNG com o da versão anterior (relógio congelado) pixel a pixel.
+- **Regra CSS com `:not(#printable-quote *)`** ganha peso de ID: para vencê-la, a regra mais específica precisa do mesmo `:not`.
 - **Texto num `<input>`: meça no próprio campo** (`style.width='1px'`, valor, `scrollWidth`); um `<span>` dá ~16px a menos.
   Coluna `auto` de grade com `<input type=number w-full>` não obedece ao rótulo — usar largura fixa (v0.234, v0.236).
-- **Fonte por tema:** títulos em Fraunces (serifada, dígitos old-style, sem `lnum`/`tnum`) × conteúdo/números em Inter ou
-  Plus Jakarta; medir em mais de um tema (Dark/Meia-noite/Azul) e usar a fonte de conteúdo em números (v0.237).
+- **Fonte por tema:** títulos em Fraunces (serifada, dígitos old-style, sem `lnum`/`tnum`) × conteúdo/números em Inter; medir nos 2 temas e usar a fonte de conteúdo em números (v0.237).
 - **Prévia do orçamento:** `escala` (QuoteTable) e `.preview-orcamento` (index.css) mudam **juntos**; o documento interno
   fica travado em 896px — é o que mantém o PNG igual. Não aumentar a prévia sem o usuário pedir (v0.238 → v0.239).
 - **PNG:** `html-to-image` reduz `font-size` 0,1px no clone → `exportarPng` usa `toSvg` + restaura fontes + espera
   `document.fonts.ready` (v0.3.2, v0.226). Modais ficam **fora** do `.ui-compacta` (senão zoom duplo).
 - **Tema:** classes Tailwind não remapeadas pelo `@theme inline` não seguem o modo claro; acento claro (bege/cobre…) exige
   texto escuro em `.bg-blue-600.text-white`. Tema claro: cor LITERAL clara some no branco (`text-white` do nome na lista da
-  Revisões, `text-amber-400` dos avisos; no Duna o veículo e os avisos âmbar das Revisões têm ganchos `data-veiculo-previsao`/`data-aviso-ambar`, v0.259.1) e acento = âmbar junta Orçamento e Pneus no Calendário → ver Revisões, Calendário e
-  lembretes no Chrome; `tests/temas_css.test.ts` trava as variáveis de cada tema (Colheita, v0.253). Ajuste de tema numa
-  tela só = gancho `data-*` (`data-dados-tabela`; `data-botao-escuro` = botão no preto do tema — Calendário, topo e
-  cabeçalho do CLAUDE; trava `tests/temas_ganchos.test.tsx`). Componente compartilhado (`BotaoHistorico`, `ClearButton`)
-  recebe o gancho por prop opcional (`escuro`) só onde o pedido vale — o Histórico do SISTEMA fica como estava. A regra
-  troca só a cor NORMAL (`:is(.bg-slate-800, .bg-violet-600)`), para o aberto (laranja/dourado) e o vermelho da borracha
-  seguirem avisando. No Duna a mesma ideia usa `:is([data-calendario] *, header *, .bg-violet-600)` (só Calendário, topo e os 2 roxos do CLAUDE; v0.255). Na tabela de Dados o campo e o grifo da busca mudam JUNTOS (peso/tamanho), senão o grifo desalinha (v0.254).
+  Revisões, `text-amber-400` dos avisos; ganchos `data-veiculo-previsao`/`data-aviso-ambar`) → ver Revisões, Calendário e
+  lembretes no Chrome nos 2 temas. Ajuste de tema numa tela só = gancho `data-*` (`data-dados-tabela`; `data-botao-escuro` =
+  botões do Calendário; trava `tests/temas_ganchos.test.tsx`). Na tabela de Dados o campo e o grifo da busca mudam JUNTOS (v0.254).
 - **Revisões · a data do campo NÃO é filtro:** é a anotação do usuário da última pesquisa que ele fez no sistema da empresa (decisão de 11/12/2026). Ela chegou a esconder previsões antigas ("Contatados (32)" com 3 na tela) e a busca só olhava o que a data deixava passar → cliente contatado "sumia". Hoje a lista mostra TUDO da sub-aba, a busca acha em toda a aba (e diz se o nome está na outra); `aria-label` "Data da última pesquisa"; guarda `tests/revisoes_busca_data.test.tsx`.
 - **Pesos da fonte:** a Inter embutida só tem 400/700/900 — `font-semibold` cai no 700 e `font-medium` no 400. Peso novo =
   `@font-face` com NOME PRÓPRIO, usado só onde se quer (o 600 foi testado assim nos campos do CLAUDE e o usuário preferiu o
   900 original, 2026-12-10); importar o peso na família `'Inter'` mudaria todo `font-semibold`, inclusive nas saídas.
   Conferir no build que o `src` do `@font-face` virou `data:`.
-- **Testes:** 637 testes em 61 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-21, em segundo plano (verde na 1ª rodada).
+- **Testes:** 643 testes em 62 arquivos: 642 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -220,9 +217,10 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-21.
+- **Data:** 2026-12-23.
 - **Versão:** v0.259.1 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.259.1 — conferir com `gh release list`).
-- **Testes:** 637 testes em 61 arquivos: 636 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-21, em segundo plano (verde na 1ª rodada).
+- **Testes:** 643 testes em 62 arquivos: 642 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
+- **Pronto e NÃO publicado (23/12/2026):** menu lateral, temas só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer. Falta o "pode executar".
 - **Publicado:** v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
@@ -251,20 +249,22 @@ original é contrato).
 
 Lista das abas = `ABAS` em `src/App.tsx` (rótulos renomeáveis com duplo clique, `rotulos_v1`).
 
-Header: logo, selo `vX.Y.Z`, notas gerais, sino de lembretes, cadeado (senha local),
-engrenagem (tema + backup). Lateral esquerda: **MENU DADOS** (atalhos para as sub-abas de Dados).
+**Menu lateral** (`src/App.tsx`, 204px, 23/12/2026; layout escolhido pelo usuário entre 8 mockups): logo e selo `vX.Y.Z`,
+**Novo orçamento** (chama `acoes.current.novo()` da aba Orçamentos), as 5 abas com **MENU DADOS** (busca + sub-abas) logo
+abaixo de Dados, e no pé Lembretes, Notas, Configurações (tema + backup + senha) e Bloquear. Abaixo de `lg` vira um bloco no
+topo. Lembretes vencidos = faixa no alto da página (variável `--faixa` desconta a altura dela nas colunas de enviar).
 
-**Layout atual da aba Orçamentos** (estado em v0.243; histórico de larguras no `APRENDIZADOS`/`docs/aprendizados/`).
-Desktop (`xl`): grade `124px | centro | 404px` em `OrcamentosApp.tsx` — centro = `minmax(0,.85fr)` e `justify-center` (v0.244: 85% da largura de antes, conjunto centralizado, sobra nos dois lados).
+**Layout da aba Orçamentos** (sem zoom; as outras abas seguem em `.ui-compacta`):
 
-| Coluna | O que mora nela (de cima para baixo) | Detalhes que importam |
+| Onde | O que mora | Detalhes que importam |
 |---|---|---|
-| Esquerda, 124px | **MENU DADOS** (`MenuDados.tsx`, fixo no topo ao rolar) | Só existe nesta aba |
-| Centro | **CLAUDE** → **RESUMO LÍQUIDO** → **SISTEMA** | Coluna em `.ui-compacta-centro` (**zoom .675** = 90% do .75, v0.242). CLAUDE: cabeçalho com + e novo manual (roxos; no Colheita os 5 botões ficam no preto do tema), **Histórico** (`BotaoHistorico`, o mesmo do SISTEMA) e borracha; botão **Voltar ao último orçamento** (`Undo2`, v0.245: reabre o mais recente do histórico) entre Histórico e borracha; fileira **Nome do cliente** + WhatsApp + Revisão aprovada + Parcelas (`minmax(150px,1.3fr) \| minmax(212px,1.3fr) \| minmax(164px,1fr) \| 88px`; abaixo de `md` o Nome ocupa a linha toda); lista colada. O Nome é o mesmo estado `nome` do card SISTEMA e aparece no histórico |
-| Centro, RESUMO LÍQUIDO | 1º item **Peças na Revisão** com **Desconto em Peças (%)** estreito à direita; 4 cartões numa linha (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO — `sm:grid-cols-4`) | Peças recalcula na hora (`trocarPecasDaRevisao`). **DESC. e VALOR LÍQUIDO só aparecem depois do play "Calcular desconto"** (traço "—" antes; esmaecidos + "Desatualizado — recalcular" quando peças/itens/revisão/% mudam — `descCalc`/`calcularDesconto`); o play grava o % no registro da tela (`atualizarDescontoHistorico`); fórmula de sempre (`recalcularComSelecao`). O campo de desconto só existe com documento na tela |
-| Direita, 404px | Fileira de 9 botões (imprimir, baixar imagem, **copiar imagem**, copiar como texto, WhatsApp, V/P/X, voltar à original; 52px com gap 8px = 532 de 539px CSS, v0.252) → faixa colorida do estado V/P/X (só na tela) → **prévia** do documento → **AJUSTE (ID VALOR)** | Prévia em escala 0,45 (ver "Armadilhas que valem hoje"); o RESUMO LÍQUIDO saiu daqui na v0.241 |
+| Título | Nome do cliente (ou "Novo orçamento"), Nº/placa/data; **Em branco · Voltar ao último · Histórico · Limpar valores** | Um só botão Histórico na aba |
+| Esquerda | Cliente (Nome, WhatsApp, Revisão aprovada, Parcelas) → **Itens** (**Colar lista** ou **PDF do sistema**) → **RESUMO LÍQUIDO** → **AJUSTE (ID VALOR)** | Os dois lados de Itens ficam montados (`hidden`); "Passar para a lista" volta para Colar lista. "Card CLAUDE" nos textos antigos = Cliente + Itens. DESC. e VALOR LÍQUIDO só depois de "Calcular desconto" (`descCalc`/`calcularDesconto`) |
+| Direita, 446px | Prévia (404px, escala 0,45) → **Aprovou / Em parte / Não quis** → **Abrir WhatsApp** → Copiar, Baixar, Imprimir, Texto, Original | `sticky`, cabe na janela: a prévia rola por dentro (`.previa-mesa`) e os botões ficam sempre à vista |
 
-O card "APROVADO E DESCONTO" **não existe mais** (v0.224).
+**Peças do layout** (`index.css`, `@layer components`): `.cartao`, `.bt` (+ `-principal`, `-whats`, `-ok`, `-parcial`, `-nao`,
+`-pilha`), `.caixa` (campo com rótulo dentro), `.segmentos`, `.item-lateral`. `--k` compensa o zoom .75: o tamanho sai igual
+dentro e fora de `.ui-compacta`. Botão novo = `.bt` **com nome**.
 
 **Sob a lista do CLAUDE (v0.252):** aviso âmbar "O PNG tem mudanças que a lista não tem" com **Trazer as mudanças do PNG para
 a lista** (só quando o PNG foi editado e a lista ainda não reflete) e **Itens frequentes** (`<details>`, do histórico).
@@ -330,11 +330,9 @@ inteira pela aba Orçamentos), `dados_tabelas`, `rotulos`, `lembretes_rapidos`, 
 `revisoes_historico`, `revisoes_ordem_lista`, `revisoes_texto`, `revisoes_ultima_busca`,
 `app_bloqueio_senha`, `backup_ultimo`, `zap_*` (legado da aba Whats, só para restaurar backup antigo).
 
-**Temas** (6, `src/utils/tema.ts` → `TEMAS_VALIDOS`; `creme` (v0.255), `papel` e `grafite` (v0.256), `latte` e `whatsapp` (v0.259) saíram e caem no `azul`): azul (padrão),
-meianoite, cobre, dark, duna, colheita. Adicionar tema = slug no `tema.ts` + bloco
-`[data-tema='x']` no `index.css` com TODAS as variáveis `--tema-*` (o `tests/temas_css.test.ts` confere) + entrada
-`OPCOES` em `ConfiguracoesTema.tsx` (+ `claro` no `App.tsx` se o fundo for claro).
-
+**Temas** (só 2, pedido de 23/12/2026; `src/utils/tema.ts`): **duna** (claro, padrão) e **noite** (escuro, marrom + laranja
+`#FF7A2E`). Salvo antigo escuro (azul, meianoite, cobre, dark…) abre em Noite; claro ou desconhecido, em Duna. Token novo
+`--tema-*` = no `:root`, nos 2 temas **e** no reset das saídas (`tests/temas_css.test.ts` confere).
 
 **Ambiente:** Node 20, Vite 8, React 19, Tailwind 4, vitest 4 + jsdom, oxlint, TypeScript ~6.0; fontes
 `@fontsource` embutidas. Headless Chrome para ver o app: ver `OPERACAO.md` §4 e a skill `medir-layout`.

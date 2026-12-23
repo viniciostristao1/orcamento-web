@@ -27,7 +27,7 @@ describe('temas (index.css)', () => {
     expect(base.has('--tema-fonte-conteudo')).toBe(true);
   });
 
-  it.each(TEMAS_VALIDOS.filter((t) => t !== 'azul'))('tema %s define todas as variáveis', (tema) => {
+  it.each([...TEMAS_VALIDOS])('tema %s define todas as variáveis', (tema) => {
     const bloco = tokensDoBloco(`[data-tema='${tema}']`);
     const faltando = [...base].filter((t) => !bloco.has(t));
     expect(faltando).toEqual([]);
@@ -39,32 +39,28 @@ describe('temas (index.css)', () => {
     expect(faltando).toEqual([]);
   });
 
-  it('Colheita: laranja da marca, fundo creme e regras novas fora das saídas', () => {
-    const ini = css.indexOf("[data-tema='colheita'] {");
-    const bloco = css.slice(ini, css.indexOf('}', ini));
-    expect(bloco).toContain('--tema-fundo: #FFF8F1');
-    expect(bloco).toContain('--tema-acento: #FA5D00');
-    expect(bloco).toContain('--tema-painel: #FFFFFF');
-    // Regra GLOBAL de cor do Colheita (fora de [data-historico]/relatório/lembrete)
-    // precisa excluir as saídas — o PNG do cliente não muda.
-    const globais = css
-      .split('\n')
-      .filter((l) => l.startsWith("[data-tema='colheita'] .text-") || l.startsWith("[data-tema='colheita'] :is(.text-"));
-    expect(globais.length).toBeGreaterThan(0);
-    for (const l of globais) expect(l).toContain(':not(#printable-quote *');
+  it('só Duna e Noite: nenhum outro tema sobrou no CSS', () => {
+    const slugs = new Set([...css.matchAll(/data-tema='([a-z]+)'/g)].map((m) => m[1]));
+    expect([...slugs].sort()).toEqual(['duna', 'noite']);
+    expect([...TEMAS_VALIDOS]).toEqual(['duna', 'noite']);
   });
 
-  it('Dados sem negrito nas células em Cobre e Dark (input + grifo juntos)', () => {
-    const regra = css.indexOf(":is([data-tema='cobre'], [data-tema='dark']) tbody td input[type='text']");
-    expect(regra).toBeGreaterThanOrEqual(0);
-    const trecho = css.slice(regra, css.indexOf('}', regra));
-    expect(trecho).toContain('tbody td [data-grifo]');
-    expect(trecho).toContain('font-weight: 400');
+  it('células da aba Dados sem negrito nos dois temas (campo + grifo juntos)', () => {
+    expect(css).toContain(":is([data-tema='duna'], [data-tema='noite']) [data-dados-tabela] tbody :is(input[type='text'], [data-grifo])");
   });
 
-  it('Colheita salvo é lido de volta (não cai no Azul)', () => {
-    localStorage.setItem(TEMA_KEY, 'colheita');
-    expect(lerTemaSalvo()).toBe('colheita');
+  it('impressão: esconde a prévia reduzida e não pinta a folha de preto no Noite', () => {
+    expect(css).toContain("[data-impressao='imagem'] .previa-mesa,");
+    expect(css).toMatch(/html\[data-tema\] \{\s*color-scheme: light;/);
+  });
+
+  it.each([
+    ['duna', 'duna'], ['noite', 'noite'],
+    ['azul', 'noite'], ['meianoite', 'noite'], ['cobre', 'noite'], ['dark', 'noite'], ['claude', 'noite'],
+    ['colheita', 'duna'], ['latte', 'duna'], ['', 'duna'], ['qualquer', 'duna'],
+  ])('tema salvo "%s" abre como %s', (salvo, esperado) => {
+    localStorage.setItem(TEMA_KEY, salvo);
+    expect(lerTemaSalvo()).toBe(esperado);
     localStorage.removeItem(TEMA_KEY);
   });
 });
