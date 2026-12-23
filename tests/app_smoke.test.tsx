@@ -446,10 +446,11 @@ describe('App — smoke test (render + processar)', () => {
 
     expect(screen.queryByRole('heading', { name: 'TIRE FLYER' })).toBeNull();
     expect(screen.getByText('265/60R18')).toBeTruthy();
-    expect(screen.getByText('Firestone')).toBeTruthy();
-    expect(screen.getByText('Michelin LTX Trail')).toBeTruthy();
-    expect(screen.getByText('ESTOQUE: 12 UN')).toBeTruthy();
-    expect(screen.getAllByText('SOB ENCOMENDA').length).toBe(3); // Firestone, BF Goodrich e Dunlop
+    const linhas = document.querySelector('[data-linhas-pneu]') as HTMLElement;
+    expect(linhas.querySelector('img[alt="FIRESTONE"]')).toBeTruthy(); // logo no lugar do nome
+    expect(linhas.querySelectorAll('img[alt="MICHELIN"]')).toHaveLength(2);
+    expect(linhas.textContent).toContain('LTX Trail');
+    expect(linhas.textContent?.match(/sob encomenda/gi)).toHaveLength(3); // Firestone, BF Goodrich e Dunlop
 
     // COPIAR PNEUS (logo abaixo do CONTATO, mesma janela dos demais) + copiar
     expect(screen.getByText(/MEDIDA PNEU: 265\/60R18/)).toBeTruthy();
@@ -588,64 +589,26 @@ describe('App — smoke test (render + processar)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Processar e Atualizar Flyer/i }));
 
     expect(screen.getByText('205/55R16')).toBeTruthy();
-    expect(screen.getByText('Pirelli')).toBeTruthy();
-    expect(screen.getByText('ESTOQUE: 3 UN')).toBeTruthy();
+    const linhas = document.querySelector('[data-linhas-pneu]') as HTMLElement;
+    expect(linhas.querySelector('img[alt="PIRELLI"]')).toBeTruthy();
+    expect(linhas.textContent).toContain('500');
+    expect(linhas.textContent).not.toMatch(/sob encomenda/i);
   });
 
-  it('aba Tire Flyer: ícone troca o layout de saída (clássico/tabela/etiqueta) e salva', () => {
+  it('aba Tire Flyer: só a Vitrine da loja, mesmo com outro layout salvo antes', () => {
+    for (const salvo of ['', 'atual', 'encarte']) {
+      localStorage.setItem('flyer_layout_v1', salvo);
+      const { unmount } = render(<App />);
+      fireEvent.click(screen.getByRole('button', { name: 'Tire Flyer' }));
+      const flyer = document.querySelector('[data-saida="flyer"]') as HTMLElement;
+      expect(flyer.dataset.layout).toBe('vitrine');
+      expect(flyer.querySelector('[data-faixa-marcas]')?.querySelectorAll('img')).toHaveLength(6);
+      expect(flyer.querySelector('img[alt="MICHELIN"]')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Layout do flyer' })).toBeNull();
+      expect(localStorage.getItem('flyer_layout_v1')).toBe(salvo); // o que estava salvo não é mexido
+      unmount();
+    }
     localStorage.removeItem('flyer_layout_v1');
-    render(<App />);
-    fireEvent.click(screen.getByText('Tire Flyer'));
-
-    const flyer = () => document.querySelector('[data-saida="flyer"]') as HTMLElement;
-    // padrão = clássico (como sempre foi), sem tabela
-    expect(flyer().dataset.layout).toBe('atual');
-    expect(flyer().querySelector('table')).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Layout do flyer' }));
-    fireEvent.click(screen.getByText('Tabela de ofertas'));
-    expect(flyer().dataset.layout).toBe('tabela');
-    expect(flyer().querySelector('table')).toBeTruthy();
-    expect(localStorage.getItem('flyer_layout_v1')).toBe('tabela');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Layout do flyer' }));
-    fireEvent.click(screen.getByText('Etiqueta de preço'));
-    expect(flyer().dataset.layout).toBe('etiqueta');
-    expect(flyer().querySelector('table')).toBeNull();
-    expect(localStorage.getItem('flyer_layout_v1')).toBe('etiqueta');
-
-    // layouts coloridos aprovados (01, 02 e 09 da galeria de cores)
-    fireEvent.click(screen.getByRole('button', { name: 'Layout do flyer' }));
-    fireEvent.click(screen.getByText('Laranja Queima-Estoque'));
-    expect(flyer().dataset.layout).toBe('laranja');
-    expect(localStorage.getItem('flyer_layout_v1')).toBe('laranja');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Layout do flyer' }));
-    fireEvent.click(screen.getByText('Vermelho Racing'));
-    expect(flyer().dataset.layout).toBe('racing');
-    expect(localStorage.getItem('flyer_layout_v1')).toBe('racing');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Layout do flyer' }));
-    fireEvent.click(screen.getByText('Amarelo Encarte'));
-    expect(flyer().dataset.layout).toBe('encarte');
-    expect(flyer().querySelector('table')).toBeTruthy();
-    expect(flyer().textContent).toContain('Consulte disponibilidade');
-    expect(localStorage.getItem('flyer_layout_v1')).toBe('encarte');
-
-    // vitrine da loja: foto no topo + faixa FIXA de marcas + logos oficiais nas linhas
-    fireEvent.click(screen.getByRole('button', { name: 'Layout do flyer' }));
-    fireEvent.click(screen.getByText('Vitrine da loja'));
-    expect(flyer().dataset.layout).toBe('vitrine');
-    expect(flyer().textContent).toContain('OFERTAS');
-    expect(flyer().querySelector('[data-faixa-marcas]')?.querySelectorAll('img')).toHaveLength(6);
-    expect(flyer().querySelector('img[alt="MICHELIN"]')).toBeTruthy();
-    expect(localStorage.getItem('flyer_layout_v1')).toBe('vitrine');
-
-    // volta para o clássico
-    fireEvent.click(screen.getByRole('button', { name: 'Layout do flyer' }));
-    fireEvent.click(screen.getByText('Clássico'));
-    expect(flyer().dataset.layout).toBe('atual');
-    expect(localStorage.getItem('flyer_layout_v1')).toBe('atual');
   });
 
   it('orçamentos: MENU DADOS leva até a sub-aba da aba Dados', () => {

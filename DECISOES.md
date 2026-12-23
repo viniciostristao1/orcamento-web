@@ -86,7 +86,7 @@
 
 ## Tire Flyer
 - Botão **Imprimir** (imagem gerada pelo pipeline do PNG, A4 retrato 1 página, margem 10 mm; tamanhos reais variam com o nº de linhas) (v0.227).
-- Layout clássico (`atual`) é o padrão e **nunca é substituído**; os outros são opção (v0.20).
+- **Só o layout Vitrine da loja** (foto da loja + logos das marcas); os outros seis "eram testes" (v0.260, 23/12/2026).
 - Vitrine: faixa fixa das 6 marcas no topo da foto, na ordem pedida (v0.145).
 - Preço "10x" mostra o valor **integral** a prazo, rótulo "Em até 10x" (v0.148).
 
@@ -110,3 +110,4 @@
 - Card "APROVADO E DESCONTO" removido; desconto/parcelas/peças moram no card CLAUDE (v0.224). → ajustada: desconto foi para o RESUMO LÍQUIDO (v0.240).
 - Documento interno travado em 896px; prévia na tela em escala 0,43 (v0.220, v0.224). → escala passou a 0,45 (v0.236).
 - ~~MENU DADOS lateral esquerda, 170px (v0.98, v0.225).~~ → **124px** = largura do maior item (BUSCAR + lupa) com respiro; ~~a largura liberada vai para a prévia (457px, escala 0,51)~~ → **prévia volta a 404px / escala 0,45 (v0.239, 01/12/2026: "quero o tamanho que estava antes, bem menor")**; a largura do menu vai para o centro (CLAUDE). Não aumentar a prévia sem o usuário pedir.
+- ~~Layout clássico do flyer (`atual`) é o padrão e nunca é substituído (v0.20).~~ → só a Vitrine da loja (v0.260, 23/12/2026).

@@ -12,9 +12,7 @@ import { abrirWhats, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from '../components/BotaoWhats';
 import FlyerHistoryModal from './components/FlyerHistoryModal';
 import { adicionarAoFlyerHistorico, type FlyerSalvo } from './utils/historicoFlyer';
-import { lerLayoutFlyer, salvarLayoutFlyer, type LayoutFlyer } from './utils/layoutFlyer';
 import { lerCopiarPneusRecolhido, salvarCopiarPneusRecolhido } from './utils/copiarPneus';
-import SeletorLayoutFlyer from './components/SeletorLayoutFlyer';
 import { ALTURA_BOTAO_GERAR } from '../components/alturaBotoes';
 
 const DEFAULT_INPUT = `265/60R18	MARCA/MODELO	À PRAZO 10x	À VISTA (10%)	ESTOQUE
@@ -42,7 +40,6 @@ const TireFlyerApp: React.FC<{
   const [contato, setContato] = useState('');
   const [telefone, setTelefone] = useState('');
   const [historicoAberto, setHistoricoAberto] = useState(false);
-  const [layout, setLayout] = useState<LayoutFlyer>(lerLayoutFlyer);
   const [alturaFlyer, setAlturaFlyer] = useState(0);
   const [copiadoDescricao, setCopiadoDescricao] = useState(false);
   // COPIAR PNEUS recolhido (seta no cabeçalho); lembrado ao reabrir o app.
@@ -57,11 +54,6 @@ const TireFlyerApp: React.FC<{
   // ela a 100% da área útil — proporções e cores idênticas às do cliente.
   const [imagemImpressao, setImagemImpressao] = useState<string | null>(null);
   const printImgRef = useRef<HTMLImageElement>(null);
-
-  // O layout escolhido vale para o PNG exportado e fica salvo no navegador.
-  useEffect(() => {
-    salvarLayoutFlyer(layout);
-  }, [layout]);
 
   // Clique no aviso de lembrete: abre o histórico no cartão em questão.
   useEffect(() => {
@@ -339,7 +331,7 @@ const TireFlyerApp: React.FC<{
               <div style={{ transform: `scale(${ESCALA_PREVIEW})`, transformOrigin: 'top left', width: 750 }}>
                 <div className="absolute -inset-4 bg-blue-600/10 rounded-[3rem] blur-2xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
                 <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-2xl">
-                  <Flyer data={promoData} flyerRef={flyerRef} layout={layout} />
+                  <Flyer data={promoData} flyerRef={flyerRef} />
                 </div>
               </div>
             </div>
@@ -360,7 +352,7 @@ const TireFlyerApp: React.FC<{
                 <IconeWhatsApp size={28} />
                 Abrir WhatsApp
               </button>
-              <div className="grid grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={copiarImagem}
@@ -379,7 +371,6 @@ const TireFlyerApp: React.FC<{
                   <Printer size={26} />
                   Imprimir
                 </button>
-                <SeletorLayoutFlyer layout={layout} onChange={setLayout} />
               </div>
             </div>
           </div>

@@ -80,7 +80,7 @@ arquivo** e a skill deve ser corrigida na hora):
 - **Item desmarcado aparece riscado** no PNG (nunca `opacity` na `<tr>`); só a caixinha some
   (`data-ui` + filtro do export + `@media print`).
 - **Dados do cliente (placa, nome, chassi, telefone) ficam só no histórico** — não vão para o PNG.
-- **Flyer** = 750px, export `pixelRatio: 2`; o layout clássico (`atual`) não muda.
+- **Flyer** = 750px, export `pixelRatio: 2`; um layout só, a **Vitrine da loja** (v0.260); o visual dela é contrato.
 - **Botões ícone-only têm `aria-label` + `title`** (testes usam `getByRole('button', {name})`).
 - **Repo é PÚBLICO**: nunca commitar PDF, print ou PNG de cliente real, nem colar nome/CPF/
   e-mail/telefone real em teste ou documento — usar dados fictícios. Amostras ficam em
@@ -134,7 +134,7 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `@font-face` com NOME PRÓPRIO, usado só onde se quer (o 600 foi testado assim nos campos do CLAUDE e o usuário preferiu o
   900 original, 2026-12-10); importar o peso na família `'Inter'` mudaria todo `font-semibold`, inclusive nas saídas.
   Conferir no build que o `src` do `@font-face` virou `data:`.
-- **Testes:** 643 testes em 62 arquivos: 642 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
+- **Testes:** 639 testes em 61 arquivos: 638 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
   `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
@@ -218,10 +218,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-23.
-- **Versão:** v0.259.1 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.259.1 — conferir com `gh release list`).
-- **Testes:** 643 testes em 62 arquivos: 642 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
-- **Pronto e NÃO publicado (23/12/2026):** menu lateral, temas só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer. Falta o "pode executar".
-- **Publicado:** v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
+- **Versão:** v0.260.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.260.0 — conferir com `gh release list`).
+- **Testes:** 639 testes em 61 arquivos: 638 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
+- **Publicado:** v0.260.0 (23/12/2026) — menu na lateral, só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer, flyer só com a Vitrine da loja; cópia da v0.259.1 em `/root/backups/Orcamento-v0.259.1.html`. Antes: v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
   `/root/backups/Orcamento-v0.253.0.html`.
@@ -242,7 +241,7 @@ original é contrato).
 | Aba | Pasta | O que faz |
 |---|---|---|
 | **Orçamentos** | `src/components/OrcamentosApp.tsx` + `src/sistema/` | Lista de itens colada (card **CLAUDE**) ou PDF/print do sistema (card **SISTEMA**, pdf.js + OCR) → soma, desconto em peças, parcelas → prévia → **PNG** + histórico |
-| **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (7 layouts) → PNG; a borracha do DADOS DA TABELA limpa tabela + CONTATO, nunca o histórico (v0.236); COPIAR PNEUS recolhível pela seta (v0.254) |
+| **Tire Flyer** | `src/tire/` | Tabela de pneus colada (TAB) → flyer de promoção 750px (layout único: Vitrine da loja, foto + logos) → PNG; a borracha do DADOS DA TABELA limpa tabela + CONTATO, nunca o histórico (v0.236); COPIAR PNEUS recolhível pela seta (v0.254) |
 | **Dados** | `src/dados/` | Tabelas e notas de apoio em sub-abas (peças, O.S's…), com busca |
 | **Revisões** | `src/revisoes/` | Passagens do HSV (portal Toyota; coluna esquerda: **HSV → PRÓXIMA REVISÃO → PASSAGENS**) → projeção da próxima revisão (10 mil km / 12 meses) + lista com lembrete e WhatsApp |
 | **Calendário** | `src/calendario/` | Grade do mês com os lembretes dos 3 históricos (só leitura, v0.199); legenda com a contagem do mês por tipo (v0.235); etiqueta mostra só o nome, a hora fica no tooltip (v0.236) |
@@ -311,7 +310,7 @@ src/
                                  atalhos (teclado) · frequentes (itens do histórico)
   sistema/                       PDF (pdf.js) + OCR (tesseract, idioma por.traineddata.gz embutido)
                                  + extracao.ts (puro: layouts Toyota e complementar)
-  tire/                          Tire Flyer (Flyer.tsx = dispatcher de layout; assets/ = logos/fotos)
+  tire/                          Tire Flyer (Flyer.tsx = nó do PNG, FlyerVitrine.tsx = o layout; assets/ = logos/fotos)
   dados/                         aba Dados (tabelas.ts = modelo puro)
   revisoes/                      aba Revisões (parseRevisoes.ts = puro)
   calendario/                    aba Calendário (calendario.ts = puro; lê os lembretes existentes)
@@ -325,7 +324,7 @@ dist/index.html                  build único (~17 MB, fora do git) — é o que
 **Chaves do localStorage** (todas com sufixo `_v1`; o backup geral cobre as listadas em
 `CHAVES_BACKUP` de `src/utils/backup.ts`): `orcamentos_historico`, `orcamento_ultimo`,
 `orcamento_rascunho`, `orcamento_colapsados`, `orcamentos_tema`, `flyer_historico`,
-`flyer_layout`, `flyer_copiar_recolhido` (COPIAR PNEUS recolhido; chave própria — a `orcamento_colapsados` é regravada
+`flyer_layout` (sem uso desde a v0.260, só p/ backup antigo), `flyer_copiar_recolhido` (COPIAR PNEUS recolhido; chave própria — a `orcamento_colapsados` é regravada
 inteira pela aba Orçamentos), `dados_tabelas`, `rotulos`, `lembretes_rapidos`, `notas_gerais`,
 `revisoes_historico`, `revisoes_ordem_lista`, `revisoes_texto`, `revisoes_ultima_busca`,
 `app_bloqueio_senha`, `backup_ultimo`, `zap_*` (legado da aba Whats, só para restaurar backup antigo).

@@ -23,7 +23,7 @@ const promoCom = (
 
 const renderVitrine = (data: PromoInfo) => {
   const ref = React.createRef<HTMLDivElement>();
-  return render(<Flyer data={data} flyerRef={ref} layout="vitrine" />);
+  return render(<Flyer data={data} flyerRef={ref} />);
 };
 
 describe('separarMarcaModelo', () => {

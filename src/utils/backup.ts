@@ -39,7 +39,7 @@ export const CHAVES_BACKUP = [
   SCRIPT_REVISAO_KEY,
   'zap_template', // chave antiga: mantém compatibilidade na restauração
   FLYER_KEY,
-  'flyer_layout_v1',
+  'flyer_layout_v1', // sem uso desde a v0.260 (um layout só); fica para restaurar backup antigo
   'dados_tabelas_v1',
   'revisoes_texto_v1',
   REVISOES_HISTORICO_KEY,
