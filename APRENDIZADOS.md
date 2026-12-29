@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.262.0](#v26200) — 2026-12-29 — Lembrete de Revisão com WhatsApp e mensagem pronta (v0.262.0)
 - [v0.261.1](#v26101) — 2026-12-29 — Orçamento do Átria sem o alarme falso da conta e sem o aviso da revisão (v0.261.1)
 - [v0.261.0](#v26100) — 2026-12-29 — Orçamento direto do Átria (extensão), Enviar no WhatsApp com a imagem copiada, larguras (v0.261.0)
 - [v0.260.0](#v26000) — 2026-12-23 — Menu na lateral, só Duna e Noite, botões com nome, copiar imagem do flyer, flyer só com a Vitrine da loja (v0.260.0)
@@ -46,6 +47,16 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v26200"></a>
+## 2026-12-29 — Lembrete de Revisão com WhatsApp e mensagem pronta (v0.262.0)
+
+**Causa:** o usuário escrevia à mão a mensagem de prospecção de cada cliente que aparecia nos lembretes.
+**Feito:** botão do WhatsApp na caixinha (só origem Revisão), igual ao relógio; `mensagemRevisao.ts` monta o texto com o modelo e o
+km alvo da previsão; `telefone.ts` aceita `texto`. Sem telefone o botão fica apagado e o clique explica; editar nome ou telefone na
+lista avisa a caixinha na hora (`avisarLembretesMudaram`).
+**Validação:** `tests/mensagem_revisao.test.tsx`; Chrome nos 2 temas: mesmo tamanho e cor do relógio; link `whatsapp://` do Windows
+com o texto inteiro. Falta o usuário confirmar no WhatsApp dele.
 
 <a id="v26101"></a>
 ## 2026-12-29 — Átria: sem alarme falso e sem aviso da revisão (v0.261.1)

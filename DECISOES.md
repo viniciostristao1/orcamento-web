@@ -21,7 +21,7 @@
 - **No máximo 5 etapas do Átria ao cliente** (29/12/2026): Átria → "Gerar orçamento" na ficha (extensão) → conferir → "Enviar no WhatsApp" → Ctrl+V e Enter. Imprimir continua com um clique. Sem crédito pago de IA: os nomes seguem as regras do projeto "Orçamentos" do Claude, copiadas em `src/sistema/regrasNomes.ts`; o Claude Chat fica para os casos estranhos.
 - **Revisão aprovada do orçamento do Átria é sempre digitada** (o Átria não traz o valor certo do NBS): cursor já cai no campo, **sem aviso na tela**, e Enter refaz o documento (29/12/2026).
 - Serviço do PDF que não deu para ler, ou telefone da ficha diferente do PDF: preenche e **não gera sozinho**. O total geral do PDF não serve para conferir, porque leva a revisão errada do NBS (29/12/2026).
-- Botão WhatsApp da aba Orçamentos **copia a imagem e abre a conversa** (29/12/2026); nos históricos e no flyer abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78).
+- Botão WhatsApp da aba Orçamentos **copia a imagem e abre a conversa** (29/12/2026); nos históricos e no flyer abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78); texto pronto só na caixinha do lembrete de Revisão.
 - Cor do cliente: verde = quer fazer; vermelho = só pesquisou; marcada depois, no histórico (v0.79).
 - V / P / X de aprovação salvam no histórico sem mudar a data do registro (v0.105–v0.111); desde a v0.231 marcam **o registro que está na tela** (conteúdo congelado da geração; contato só preenche o que estava vazio), nunca criam cópia.
 - PDF/print do sistema sempre passa por **revisão** antes de virar orçamento (v0.84).
@@ -53,6 +53,7 @@
 - **Layout "Menu na lateral"** (ideia 2 de 8, 23/12/2026): menu à esquerda com nomes, montar à esquerda, conferir e enviar à direita, botões com nome. Valem sobre as larguras e posições antigas citadas abaixo (124px, 85%, 9 botões em cima da prévia, zoom .675). A prévia segue em 404px / escala 0,45.
 - **Só dois temas: Duna (claro) e Noite (escuro, marrom + laranja)** (23/12/2026: "Apenas esses 2"). Os outros saíram; escolhas antigas abrem no parecido.
 - **Aba Orçamentos:** topo sem o nome do cliente (Nº, placa e data ficam) e coluna de montar com no máximo **720px**, conjunto no meio (29/12/2026). **Tire Flyer:** DADOS DA TABELA larga o bastante para todas as colunas e flyer na tela em escala **0,7** em tela larga (0,5 abaixo de 1280); o PNG não muda (29/12/2026).
+- **WhatsApp na caixinha do lembrete de Revisão** (29/12/2026): abre a conversa com a mensagem de prospecção escrita (texto dele em `src/revisoes/utils/mensagemRevisao.ts`; modelo do veículo e km alvo = último + 10.000; Bom dia/Boa tarde pela hora; da sua/do seu pelo modelo). Não conclui o lembrete. É a única conversa que abre com texto pronto.
 - Lembretes vencidos ficam numa **faixa no alto**, não mais em cima dos botões de enviar (23/12/2026).
 - Interface a **75%** (`zoom .75` por seção) — o usuário usava o Chrome a 75% (v0.3.0).
 - **Janela dos Históricos (Orçamentos e Tire Flyer) quase da altura da tela** — `max-h calc((100vh-4rem)/0.75)` na casca `HistoricoBase` (v0.243, 03/12/2026).

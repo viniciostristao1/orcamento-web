@@ -337,6 +337,7 @@ export function atualizarContatoRevisao(
     r.id === id ? { ...r, nome: nome.trim(), telefone: telefone.trim() } : r,
   );
   gravar(out, storage);
+  avisarLembretesMudaram(); // a caixinha do alto mostra o nome e usa o telefone
   return out;
 }
 

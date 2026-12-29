@@ -27,17 +27,17 @@ export function temTelefoneValido(valor: string | undefined | null): boolean {
 }
 
 /**
- * URL da conversa no WhatsApp (só abre o chat, sem texto pronto).
+ * URL da conversa no WhatsApp; com `texto`, a mensagem já vem escrita (quem envia é o usuário).
  * Null quando não há telefone válido — o botão fica desabilitado.
  */
-export function urlWhats(valor: string | undefined | null): string | null {
+export function urlWhats(valor: string | undefined | null, texto = ''): string | null {
   if (!temTelefoneValido(valor)) return null;
-  return `https://wa.me/${normalizarTelefoneParaWhats(valor)}`;
+  return `https://wa.me/${normalizarTelefoneParaWhats(valor)}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 }
 
 /** Abre a conversa no WhatsApp Web/app em nova aba. Não faz nada sem número. */
-export function abrirWhats(valor: string | undefined | null): void {
-  const url = urlWhats(valor);
+export function abrirWhats(valor: string | undefined | null, texto = ''): void {
+  const url = urlWhats(valor, texto);
   if (url) window.open(url, '_blank', 'noopener');
 }
 
@@ -45,13 +45,13 @@ export function abrirWhats(valor: string | undefined | null): void {
  * Conversa direto no WhatsApp instalado no Windows (sem a página "Abrir app" do wa.me no meio).
  * Fora do Windows (celular, Linux) vale o `wa.me`, que lá já abre o aplicativo.
  */
-export function abrirWhatsNoPrograma(valor: string | undefined | null): boolean {
+export function abrirWhatsNoPrograma(valor: string | undefined | null, texto = ''): boolean {
   if (!temTelefoneValido(valor) || !/Windows/i.test(navigator.userAgent)) {
-    abrirWhats(valor);
+    abrirWhats(valor, texto);
     return false;
   }
   const link = document.createElement('a');
-  link.href = `whatsapp://send/?phone=${normalizarTelefoneParaWhats(valor)}`;
+  link.href = `whatsapp://send/?phone=${normalizarTelefoneParaWhats(valor)}${texto ? `&text=${encodeURIComponent(texto)}` : ''}`;
   link.click();
   return true;
 }
