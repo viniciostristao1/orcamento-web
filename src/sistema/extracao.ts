@@ -247,18 +247,20 @@ export function juntarMoQuebrada(linhas: string[]): string[] {
   return saidas;
 }
 
-const ehCodigoPeca = (l: string): boolean => /^\s*Código Peça\b/i.test(l);
-const ehCodigoMO = (l: string): boolean => /^\s*Código MO\b/i.test(l);
-const ehTotalCompl = (l: string): boolean => /Total (do Servi[cç]o|Pe[cç]as|MO)\s*:/i.test(l);
+export const ehCodigoPeca = (l: string): boolean => /^\s*Código Peça\b/i.test(l);
+export const ehCodigoMO = (l: string): boolean => /^\s*Código MO\b/i.test(l);
+export const ehTotalCompl = (l: string): boolean => /Total (do Servi[cç]o|Pe[cç]as|MO)\s*:/i.test(l);
 
-const buscarTituloComplementar = (linhas: string[], idxCabecalho: number): string => {
+/** Título do bloco acima do cabeçalho. `cru` = como está no PDF, sem trocar "Oxi" (as regras de nomes fazem isso). */
+export const buscarTituloComplementar = (linhas: string[], idxCabecalho: number, cru = false): string => {
   for (let j = idxCabecalho - 1; j >= 0; j--) {
     const t = linhas[j].trim();
     if (!t) continue;
     if (TITULO_INVALIDO.test(t)) break;
     if (/^(Código|Total|Página|Rodovia|\(51\)|94\.674|Consultor|Mecânico|Placa:|Modelo|OS:|Nº:)/i.test(t)) break;
     // "Oxi" do PDF vira a higienização (palavra inteira, qualquer caixa).
-    return normalizarOxi(t.replace(/\s+/g, ' ').trim());
+    const titulo = t.replace(/\s+/g, ' ').trim();
+    return cru ? titulo : normalizarOxi(titulo);
   }
   return '';
 };

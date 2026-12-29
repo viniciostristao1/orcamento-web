@@ -3,7 +3,7 @@ import { QuoteSummary } from '../types';
 import { calcularPrevia, construirPrevia, ehLinhaVazia, formatCurrency, numeroExibicaoPrevia, parseBrazilianNumber, previaVazia, type PreviaOrcamento } from '../utils/quoteLogic';
 import { Printer, Download, Images, Check, Minus, X, Plus, RotateCcw, ClipboardCopy } from 'lucide-react';
 import { dataUrlParaBlob, exportarPng } from '../utils/exportImage';
-import { abrirWhats, temTelefoneValido } from '../utils/telefone';
+import { abrirWhats, abrirWhatsNoPrograma, temTelefoneValido } from '../utils/telefone';
 import { IconeWhatsApp } from './BotaoWhats';
 import { montarTextoOrcamento } from '../utils/textoOrcamento';
 
@@ -346,20 +346,20 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
 
   // v0.252: copia a IMAGEM (o mesmo PNG do "Baixar") para colar direto no WhatsApp Web com Ctrl+V.
   const [imagemCopiada, setImagemCopiada] = useState(false);
-  const copiarImagem = async () => {
-    if (!printableRef.current) return;
+  const copiarImagem = async (): Promise<boolean> => {
+    if (!printableRef.current) return false;
     if (previaVazia(prev)) {
       alert('O orçamento está vazio: preencha ao menos uma descrição ou valor (ou a revisão aprovada) antes de copiar a imagem.');
-      return;
+      return false;
     }
     const Item = (window as unknown as { ClipboardItem?: typeof ClipboardItem }).ClipboardItem;
     if (!Item || !navigator.clipboard?.write) {
       alert('Este navegador não deixa copiar imagem. Use "Baixar imagem".');
-      return;
+      return false;
     }
     await confirmarEdicaoAberta();
     const no = printableRef.current;
-    if (!no) return;
+    if (!no) return false;
     try {
       // A promessa vai direto para o ClipboardItem: o navegador mantém a permissão do clique
       // enquanto a imagem é gerada (~1 s).
@@ -367,11 +367,27 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
       await navigator.clipboard.write([new Item({ 'image/png': blob })]);
       setImagemCopiada(true);
       window.setTimeout(() => setImagemCopiada(false), 2000);
+      return true;
     } catch (error) {
       console.error('Erro ao copiar imagem:', error);
       alert('Não deu para copiar a imagem. Use "Baixar imagem".');
+      return false;
     }
   };
+
+  // Enviar no WhatsApp (29/12/2026): copia a imagem ANTES (a página precisa estar na frente para copiar) e
+  // abre a conversa do cliente; lá é só Ctrl+V e Enter. Se a cópia falhar, a conversa abre do mesmo jeito.
+  const [avisoWhats, setAvisoWhats] = useState<'copiada' | 'semImagem' | null>(null);
+  const [abriuPrograma, setAbriuPrograma] = useState(false);
+  const enviarNoWhats = async () => {
+    if (!temTelefoneValido(telefone)) return;
+    const copiou = await copiarImagem();
+    setAbriuPrograma(abrirWhatsNoPrograma(telefone));
+    setAvisoWhats(copiou ? 'copiada' : 'semImagem');
+  };
+  // Outro cliente na tela: o aviso do anterior não vale mais.
+  useEffect(() => setAvisoWhats(null), [telefone, summary.currentTime]);
+
 
   // v0.252: atalhos do documento. A função mais nova fica na ref (estado atual sem religar o ouvinte).
   const atalhoRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -392,7 +408,7 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
         void copiarComoTexto();
       } else if (alt && e.code === 'KeyW') {
         e.preventDefault();
-        if (temTelefoneValido(telefone)) abrirWhats(telefone);
+        void enviarNoWhats();
       }
     };
   });
@@ -716,18 +732,29 @@ const QuoteTable: React.FC<QuoteTableProps> = ({
         </button>
       </div>
 
-      {/* WhatsApp do cliente: abre só a conversa (sem texto). Apagado sem telefone. */}
+      {/* WhatsApp do cliente: copia a imagem e abre a conversa (sem texto). Apagado sem telefone. */}
       <button
         type="button"
-        onClick={() => abrirWhats(telefone)}
+        onClick={enviarNoWhats}
         disabled={!temTelefoneValido(telefone)}
         aria-label="Conversar no WhatsApp"
-        title={temTelefoneValido(telefone) ? `Conversar no WhatsApp (${telefone}) — Alt+W` : 'Conversar no WhatsApp (digite o telefone do cliente)'}
+        title={temTelefoneValido(telefone) ? `Copia a imagem e abre a conversa (${telefone}): lá é só Ctrl+V e Enter — Alt+W` : 'Conversar no WhatsApp (digite o telefone do cliente)'}
         className="bt bt-whats bt-grande w-full shrink-0 print:hidden"
       >
         <IconeWhatsApp size={21} />
-        Abrir WhatsApp
+        Enviar no WhatsApp
       </button>
+      {avisoWhats && (
+        <p role="status" className="shrink-0 text-center text-sm font-bold text-slate-400 print:hidden">
+          {avisoWhats === 'copiada' ? 'Imagem copiada: na conversa, Ctrl+V e Enter.' : 'A imagem não foi copiada: use Baixar e anexe na conversa.'}
+          {abriuPrograma && (
+            <>
+              {' '}
+              <button type="button" onClick={() => abrirWhats(telefone)} className="underline cursor-pointer">Não abriu? Abrir pelo navegador</button>
+            </>
+          )}
+        </p>
+      )}
 
       <div className="shrink-0 grid grid-cols-5 gap-2 print:hidden">
         {/* Copia a imagem (colar no WhatsApp Web com Ctrl+V). Fica ✓ por 2 s. */}

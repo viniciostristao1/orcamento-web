@@ -6,6 +6,7 @@
 ## Abertas
 
 ### Funcionalidade
+- **Orçamento do Átria (v0.261, em teste):** provar no Chrome do usuário, com o Átria de verdade: botão na ficha, PDF baixado com o login dele, telefone certo, WhatsApp do Windows abrindo e Ctrl+V colando. Aqui só foi provado com um Átria de mentira.
 - **Temas claros (Duna, Latte): textos claros que somem** — na lista da Revisões o nome do cliente é
   `text-white` (quase invisível) e o modelo do carro `text-amber-400`; os avisos em `text-amber-400` (lembretes, linhas
   ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS do próprio tema; nos outros, só com o

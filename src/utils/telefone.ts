@@ -40,3 +40,18 @@ export function abrirWhats(valor: string | undefined | null): void {
   const url = urlWhats(valor);
   if (url) window.open(url, '_blank', 'noopener');
 }
+
+/**
+ * Conversa direto no WhatsApp instalado no Windows (sem a página "Abrir app" do wa.me no meio).
+ * Fora do Windows (celular, Linux) vale o `wa.me`, que lá já abre o aplicativo.
+ */
+export function abrirWhatsNoPrograma(valor: string | undefined | null): boolean {
+  if (!temTelefoneValido(valor) || !/Windows/i.test(navigator.userAgent)) {
+    abrirWhats(valor);
+    return false;
+  }
+  const link = document.createElement('a');
+  link.href = `whatsapp://send/?phone=${normalizarTelefoneParaWhats(valor)}`;
+  link.click();
+  return true;
+}

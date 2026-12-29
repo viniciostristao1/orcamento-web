@@ -11,6 +11,8 @@ import BotaoHistorico from './BotaoHistorico';
 import { adicionarAoHistorico, conteudoSemMarcacoes, mesmoOrcamentoAberto, restaurarRegistroHistorico, atualizarAprovacaoHistorico, atualizarChassiHistorico, atualizarConteudoHistorico, atualizarDescontoHistorico, atualizarPecasRevisaoHistorico, atualizarPreviaHistorico, listarHistorico, processQuoteDoRegistro, retratoDoResumo, votarNoRegistro, type OrcamentoSalvo } from '../utils/historico';
 import SistemaCard from '../sistema/SistemaCard';
 import { decidirFontePlay, type CabecalhoOrcamento } from '../sistema/extracao';
+import { MSG_ATRIA_RECEBIDO, ehPedidoAtria, lerOrcamentoAtria, pdfDoPedido, type OrcamentoAtria, type PedidoAtria } from '../sistema/atria';
+import { extrairTextoPdf } from '../sistema/pdf';
 import { lerRascunho, salvarRascunho } from '../utils/rascunho';
 import { lerUltimoOrcamento, salvarUltimoOrcamento } from '../utils/ultimoOrcamento';
 import { lerColapsados, salvarColapsados } from '../utils/colapsados';
@@ -147,9 +149,11 @@ interface OrcamentosAppProps {
   destaqueHistoricoVez?: number;
   /** v0.252: aba Orçamentos na tela (e sem cadeado) — liga os atalhos de teclado. */
   ativa?: boolean;
+  /** Chegou orçamento do Átria (extensão): o App mostra esta aba. */
+  onChegouAtria?: () => void;
 }
 
-const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAberto, onFecharHistorico, onAbrirHistorico, acoes, destaqueHistoricoId = null, destaqueHistoricoVez = 0 }) => {
+const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtria, historicoAberto, onFecharHistorico, onAbrirHistorico, acoes, destaqueHistoricoId = null, destaqueHistoricoVez = 0 }) => {
   // Último orçamento em edição (localStorage local). Sem rascunho, lista vazia.
   const [rascunho] = useState(lerRascunho);
   const [listaAdicional, setListaAdicional] = useState<string>(() => rascunho?.listaAdicional ?? "");
@@ -537,6 +541,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
   // Zera a revisão pendente: o contexto agora é o registro aberto.
   const abrirDoHistorico = (r: OrcamentoSalvo) => {
     onFecharHistorico();
+    setAvisoAtria(null);
     const result = processQuoteDoRegistro(r);
     // Textos que geraram o doc (o votar V/X os reutiliza sem reconverter).
     textosBaseRef.current = { desc: r.descReparo ?? '', dados: r.orcamentoRaw ?? '' };
@@ -913,6 +918,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
   /** "+" do CLAUDE (Alt+N). */
   const novoOrcamento = () => {
     fecharSobrescrita();
+    setAvisoAtria(null);
     // v0.249: começa um orçamento NOVO — limpa tudo do cliente/orçamento
     // anterior: lista, revisão (aprovada + peças), ajuste, nome, WhatsApp,
     // placa, chassi, Nº e data (Nº/chassi/placa/nome que sobravam faziam o
@@ -1040,6 +1046,86 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
     persistirPrevia(nova, sincronizado, sel);
   };
 
+  // ORÇAMENTO DO ÁTRIA (extensão do Chrome): chega o PDF da ficha + o telefone → preenche tudo e já gera.
+  // Conta que não fecha com o total do PDF = preenche e NÃO gera (o usuário confere).
+  const [avisoAtria, setAvisoAtria] = useState<{ grave: boolean; textos: string[] } | null>(null);
+  const [gerarAtria, setGerarAtria] = useState<{ lista: string; revisao: string } | null>(null);
+  const atendidosAtria = useRef(new Set<string>());
+
+  const receberAtria = (o: OrcamentoAtria) => {
+    const historico = listarHistorico();
+    // Mesmo Nº já no histórico: refazer troca o conteúdo salvo (pode ter ajuste à mão) — pergunta antes.
+    const jaTem = o.numero ? historico.find((x) => (x.numeroOrcamento ?? '').trim() === o.numero) : undefined;
+    if (jaTem && !window.confirm(
+      `O orçamento Nº ${o.numero}${o.nome ? ` (${o.nome})` : ''} já está no histórico.\n\n` +
+      'OK = refazer pelo PDF do Átria · Cancelar = abrir o que já está salvo.',
+    )) {
+      abrirDoHistorico(jaTem);
+      return;
+    }
+    const naTela = historico.find((x) => x.id === (registroAbertoRef.current?.id ?? idUltimoRef.current));
+    const digitado = listaAdicional.trim();
+    if (digitado && digitado !== (naTela?.listaAdicional ?? '').trim()
+      && !window.confirm('Há uma lista digitada na tela que ainda não virou orçamento. Descartar essa lista e abrir o orçamento do Átria?')) return;
+    onFecharHistorico();
+    novoOrcamento(); // nada do cliente anterior sobra na tela
+    setEntrada('lista');
+    setNome(o.nome);
+    setTelefone(o.telefone);
+    setPlaca(o.placa);
+    setChassi(o.chassi);
+    setNumero(o.numero);
+    setDataDoc(o.data);
+    setRevAprovadaInput(formatarValorInput(o.revisaoInicial));
+    setListaAdicional(o.lista);
+    setAvisoAtria(o.problemas.length + o.avisos.length > 0 ? { grave: o.problemas.length > 0, textos: [...o.problemas, ...o.avisos] } : null);
+    // O Gerar lê os campos do estado: roda no efeito abaixo, já com eles preenchidos.
+    if (o.problemas.length === 0) setGerarAtria({ lista: o.lista, revisao: o.revisaoInicial });
+  };
+
+  useEffect(() => {
+    if (!gerarAtria) return;
+    setGerarAtria(null);
+    const { desc, dados } = converterListaParaBruto(parseListaItens(gerarAtria.lista).itens);
+    processarComTextos(desc, dados, parseBrazilianNumber(gerarAtria.revisao), gerarAtria.lista);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gerarAtria]);
+
+  const atenderAtria = async (p: PedidoAtria) => {
+    onChegouAtria?.();
+    let lido: OrcamentoAtria | null;
+    try {
+      lido = lerOrcamentoAtria((await extrairTextoPdf(pdfDoPedido(p))).texto, p.telefone);
+    } catch {
+      setAvisoAtria({ grave: true, textos: ['Não consegui ler o PDF do Átria. O orçamento da tela não mudou.'] });
+      return;
+    }
+    if (!lido) {
+      setAvisoAtria({ grave: true, textos: ['O PDF do Átria não é o de serviços complementares. O orçamento da tela não mudou.'] });
+      return;
+    }
+    receberAtriaRef.current(lido);
+  };
+  // A leitura do PDF demora: ao terminar, vale a função mais nova (estado atual da tela).
+  const receberAtriaRef = useRef(receberAtria);
+  const atenderAtriaRef = useRef(atenderAtria);
+  useEffect(() => {
+    receberAtriaRef.current = receberAtria;
+    atenderAtriaRef.current = atenderAtria;
+  });
+  useEffect(() => {
+    const ouvir = (e: MessageEvent) => {
+      // Só a própria página (a extensão escreve nela); outra janela ou site não entra.
+      if (e.source !== window || !ehPedidoAtria(e.data)) return;
+      window.postMessage({ tipo: MSG_ATRIA_RECEBIDO, id: e.data.id }, '*');
+      if (atendidosAtria.current.has(e.data.id)) return;
+      atendidosAtria.current.add(e.data.id);
+      void atenderAtriaRef.current(e.data);
+    };
+    window.addEventListener('message', ouvir);
+    return () => window.removeEventListener('message', ouvir);
+  }, []);
+
   // v0.252: atalhos da aba (ligados só com a aba na tela e sem cadeado; com janela por cima, quietos).
   // Botão "Novo orçamento" do menu lateral (App) chama a ação desta aba.
   useEffect(() => {
@@ -1160,6 +1246,20 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, historicoAb
           Limpar valores
         </button>
       </div>
+
+      {avisoAtria && (
+        <div
+          role="alert"
+          data-aviso-atria={avisoAtria.grave ? 'grave' : 'leve'}
+          className={`mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 print:hidden ${avisoAtria.grave ? 'border-red-500/60 bg-red-500/10' : 'border-amber-500/40 bg-amber-500/10'}`}
+        >
+          <div className="min-w-0 flex-1 text-sm font-bold text-slate-200">
+            {avisoAtria.grave && <p>Confira antes de enviar — não gerei o orçamento sozinho:</p>}
+            {avisoAtria.textos.map((t) => <p key={t}>{t}</p>)}
+          </div>
+          <button type="button" onClick={() => setAvisoAtria(null)} className="bt">Entendi</button>
+        </div>
+      )}
 
       {/* v0.260: menu na lateral (App) → aqui sobram 2 colunas: montar | conferir e enviar. */}
       <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_446px] gap-5 items-start">

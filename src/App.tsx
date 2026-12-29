@@ -275,6 +275,7 @@ const AppInterno: React.FC = () => {
         <div className={aba === 'orcamentos' ? '' : 'hidden'}>
           <OrcamentosApp
             ativa={aba === 'orcamentos' && !bloqueado}
+            onChegouAtria={() => setAba('orcamentos')}
             historicoAberto={historicoAberto}
             onFecharHistorico={() => setHistoricoAberto(false)}
             onAbrirHistorico={() => setHistoricoAberto(true)}
