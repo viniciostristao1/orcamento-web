@@ -1,4 +1,4 @@
-import { formatarKmPtBr } from './parseRevisoes';
+import { formatarKmPtBr, parseDataPtBr, somarMeses } from './parseRevisoes';
 import type { RevisaoAgendada } from './historicoRevisoes';
 
 /** Modelos de duas palavras; o resto é a primeira palavra do veículo ("HILUX CD DSL 4X4 SRV AT" → "HILUX"). */
@@ -16,15 +16,24 @@ const saudacao = (hora: number): string => (hora < 12 ? 'Bom dia' : hora < 18 ? 
 
 /**
  * Mensagem de prospecção do lembrete de revisão (texto do usuário, 29/12/2026). O km é o alvo da previsão:
- * último km registrado + 10.000.
+ * último km registrado + 10.000. Previsão "pelo limite" (12 meses chegam antes do km) fala de tempo, não de km.
  */
-export function mensagemRevisao(r: Pick<RevisaoAgendada, 'veiculo' | 'kmAlvo'>, agora: Date = new Date()): string {
+export function mensagemRevisao(
+  r: Pick<RevisaoAgendada, 'veiculo' | 'kmAlvo' | 'motivoPrevisao' | 'ultimaAbertura'>,
+  agora: Date = new Date(),
+): string {
   const modelo = modeloCurto(r.veiculo ?? '');
   const feminino = FEMININOS.includes(modelo);
+  const ultima = parseDataPtBr(r.ultimaAbertura ?? '');
+  const passouDeUmAno = ultima !== null && agora.getTime() > somarMeses(ultima, 13).getTime();
+  const motivo = r.motivoPrevisao === 'limite'
+    ? passouDeUmAno
+      ? 'já faz mais de 1 ano da última revisão. '
+      : `${feminino ? 'ela' : 'ele'} está completando 1 ano da última revisão. `
+    : `${feminino ? 'ela pode estar próxima' : 'ele pode estar próximo'} dos ${formatarKmPtBr(r.kmAlvo)} km pelo seu ritmo. `;
   return (
     `${saudacao(agora.getHours())}. Aqui é Vinícios da Toyota Weiand Lajeado. ` +
-    `Cuidamos ${feminino ? 'da sua' : 'do seu'} ${modelo || 'Toyota'} aqui na loja e, pelos registros, ` +
-    `${feminino ? 'ela pode estar próxima' : 'ele pode estar próximo'} dos ${formatarKmPtBr(r.kmAlvo)} km pelo seu ritmo. ` +
+    `Cuidamos ${feminino ? 'da sua' : 'do seu'} ${modelo || 'Toyota'} aqui na loja e, pelos registros, ${motivo}` +
     'Quer que eu deixe um horário reservado?'
   );
 }

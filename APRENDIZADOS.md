@@ -53,7 +53,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 **Causa:** o usuário escrevia à mão a mensagem de prospecção de cada cliente que aparecia nos lembretes.
 **Feito:** botão do WhatsApp na caixinha (só origem Revisão), igual ao relógio; `mensagemRevisao.ts` monta o texto com o modelo e o
-km alvo da previsão; `telefone.ts` aceita `texto`. Sem telefone o botão fica apagado e o clique explica; editar nome ou telefone na
+km alvo da previsão (ou 1 ano da última revisão, quando é "pelo limite"); `telefone.ts` aceita `texto`. Sem telefone o botão fica apagado e o clique explica; editar nome ou telefone na
 lista avisa a caixinha na hora (`avisarLembretesMudaram`).
 **Validação:** `tests/mensagem_revisao.test.tsx`; Chrome nos 2 temas: mesmo tamanho e cor do relógio; link `whatsapp://` do Windows
 com o texto inteiro. Falta o usuário confirmar no WhatsApp dele.

@@ -5,6 +5,7 @@ import App from '../src/App';
 import { REVISOES_HISTORICO_KEY, atualizarContatoRevisao } from '../src/revisoes/utils/historicoRevisoes';
 import { mensagemRevisao, modeloCurto } from '../src/revisoes/utils/mensagemRevisao';
 
+const ritmo = { motivoPrevisao: 'ritmo' as const, ultimaAbertura: '28/09/2026' };
 const manha = new Date(2026, 11, 29, 9, 0);
 const semear = (telefone: string) =>
   localStorage.setItem(REVISOES_HISTORICO_KEY, JSON.stringify([{
@@ -22,13 +23,21 @@ afterEach(() => {
 
 describe('mensagem de revisão no lembrete', () => {
   it('texto do usuário, com o modelo e o km da previsão', () => {
-    expect(mensagemRevisao({ veiculo: 'HILUX CD DSL 4X4 SRV AT', kmAlvo: 53660 }, manha)).toBe(
+    expect(mensagemRevisao({ ...ritmo, veiculo: 'HILUX CD DSL 4X4 SRV AT', kmAlvo: 53660 }, manha)).toBe(
       'Bom dia. Aqui é Vinícios da Toyota Weiand Lajeado. Cuidamos da sua HILUX aqui na loja e, pelos registros, ela pode estar próxima dos 53.660 km pelo seu ritmo. Quer que eu deixe um horário reservado?',
     );
-    const tarde = mensagemRevisao({ veiculo: 'COROLLA - FLEX', kmAlvo: 30000 }, new Date(2026, 11, 29, 14, 0));
+    const tarde = mensagemRevisao({ ...ritmo, veiculo: 'COROLLA - FLEX', kmAlvo: 30000 }, new Date(2026, 11, 29, 14, 0));
     expect(tarde).toContain('Boa tarde. ');
     expect(tarde).toContain('Cuidamos do seu COROLLA aqui na loja e, pelos registros, ele pode estar próximo dos 30.000 km');
-    expect(mensagemRevisao({ veiculo: '', kmAlvo: 30000 }, manha)).toContain('do seu Toyota aqui');
+    expect(mensagemRevisao({ ...ritmo, veiculo: '', kmAlvo: 30000 }, manha)).toContain('do seu Toyota aqui');
+  });
+
+  it('previsão pelo tempo fala de 1 ano, sem km', () => {
+    const r = { veiculo: 'HILUX CD', kmAlvo: 53660, motivoPrevisao: 'limite' as const, ultimaAbertura: '27/12/2025' };
+    expect(mensagemRevisao(r, manha)).toBe(
+      'Bom dia. Aqui é Vinícios da Toyota Weiand Lajeado. Cuidamos da sua HILUX aqui na loja e, pelos registros, ela está completando 1 ano da última revisão. Quer que eu deixe um horário reservado?',
+    );
+    expect(mensagemRevisao({ ...r, veiculo: 'YARIS HB', ultimaAbertura: '10/10/2025' }, manha)).toContain('pelos registros, já faz mais de 1 ano da última revisão.');
   });
 
   it('só o modelo, sem a versão', () => {
