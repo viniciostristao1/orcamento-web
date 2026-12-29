@@ -60,12 +60,14 @@
     meu.textContent = 'Gerando…';
     try {
       const url = enderecoDe(botao);
-      // Sem o endereço à vista: aperta o botão do Átria e a extensão pega o PDF da aba que ele abrir.
-      if (!url) {
+      const telefone = telefoneDe(ficha);
+      let r = url ? await chrome.runtime.sendMessage({ tipo: 'gerar', url, telefone }) : { apertar: true };
+      // Sem um endereço que sirva no botão: aperta o do Átria e a extensão pega o PDF da aba que ele abrir.
+      if (r?.apertar) {
         await chrome.runtime.sendMessage({ tipo: 'preparar' });
         botao.click();
+        r = await chrome.runtime.sendMessage({ tipo: 'gerar', url: '', telefone });
       }
-      const r = await chrome.runtime.sendMessage({ tipo: 'gerar', url, telefone: telefoneDe(ficha) });
       if (!r || !r.ok) avisar((r && r.erro) || 'Não deu certo. Tente de novo.', true);
     } catch {
       avisar('A extensão foi atualizada: aperte F5 no Átria e tente de novo.', true);

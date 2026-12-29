@@ -9,3 +9,4 @@ entrega ao Orçamentos Web aberto no Chrome. Não guarda nem envia dados para fo
 - `atria.js`: roda no Átria (botão, telefone, endereço do PDF).
 - `fundo.js`: baixa o PDF, acha a aba do app pelo título "Gerador de Orçamentos" e entrega. Mudou o `<title>`? Mudar aqui.
 - A leitura, a soma e os nomes ficam no app (`src/sistema/atria.ts` e `regrasNomes.ts`), com teste.
+- `scripts/prova-extensao.mjs` prova a extensão num Chrome de verdade, com um Átria de mentira. Mudou a extensão: subir a versão no `manifest.json` e rodar.

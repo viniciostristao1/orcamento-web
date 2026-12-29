@@ -3,7 +3,9 @@
  * arquivo do computador. Nada é guardado nem enviado para fora: só o endereço do arquivo fica anotado.
  */
 const TITULO_APP = 'Gerador de Orçamentos';
-const EH_PDF_ATRIA = /^https:\/\/[^/]*orcamento\.app\/.*imprimir\.php/i;
+/** O botão do Átria pode trazer o endereço em http: o site aceita https, e é sempre por ele que o PDF é baixado. */
+const EH_PDF_ATRIA = /^https?:\/\/([^/]+\.)?orcamento\.app\/.*imprimir\.php/i;
+const seguro = (url) => url.replace(/^http:/i, 'https:');
 /** Abas do Átria à espera do PDF que elas mesmas vão abrir. */
 const esperando = new Map();
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -24,15 +26,14 @@ function pdfDaProximaAba(abaAtria) {
       fim(resolver, d.url);
     };
     const relogio = setTimeout(() => fim(recusar, new Aviso('O Átria não abriu o PDF desta ficha. Tente de novo.')), 12000);
-    chrome.webRequest.onBeforeRequest.addListener(ouvir, { urls: ['https://*.orcamento.app/*'] });
+    chrome.webRequest.onBeforeRequest.addListener(ouvir, { urls: ['*://*.orcamento.app/*'] });
   });
 }
 
 async function baixarPdf(url) {
-  if (!EH_PDF_ATRIA.test(url)) throw new Aviso('O endereço do PDF não é o que eu conheço do Átria.');
   let bytes;
   try {
-    const r = await fetch(url, { credentials: 'include' });
+    const r = await fetch(seguro(url), { credentials: 'include' });
     if (!r.ok) throw new Error(String(r.status));
     bytes = new Uint8Array(await r.arrayBuffer());
   } catch {
@@ -96,6 +97,8 @@ function entregar(pedido) {
 }
 
 async function gerar({ url, telefone }, abaAtria) {
+  // Endereço que não conheço no botão: a página repete apertando o botão do próprio Átria.
+  if (url && !EH_PDF_ATRIA.test(url)) return { apertar: true };
   const endereco = url || (await (esperando.get(abaAtria) ?? pdfDaProximaAba(abaAtria)));
   esperando.delete(abaAtria);
   const pdfBase64 = await baixarPdf(endereco);
@@ -108,6 +111,7 @@ async function gerar({ url, telefone }, abaAtria) {
     await chrome.tabs.update(abaAtria, { active: true }).catch(() => {});
     throw new Aviso('Este Orçamentos Web é uma versão antiga, sem o botão do Átria. Abra a versão nova.');
   }
+  return { ok: true };
 }
 
 chrome.runtime.onMessage.addListener((msg, quem, responder) => {
@@ -121,7 +125,7 @@ chrome.runtime.onMessage.addListener((msg, quem, responder) => {
   }
   if (msg?.tipo !== 'gerar') return undefined;
   gerar(msg, quem.tab.id).then(
-    () => responder({ ok: true }),
+    (r) => responder(r),
     (e) => responder({ ok: false, erro: e instanceof Aviso ? e.message : 'Algo deu errado na extensão. Tente de novo.' }),
   );
   return true; // a resposta vem depois

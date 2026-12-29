@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Átria → Orçamentos Web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Põe o botão Gerar orçamento nas fichas do Átria e abre o Orçamentos Web já preenchido.",
   "minimum_chrome_version": "120",
   "permissions": ["scripting", "storage", "webRequest"],
-  "host_permissions": ["https://acampa.app/*", "https://*.acampa.app/*", "https://*.orcamento.app/*", "file:///*"],
+  "host_permissions": ["https://acampa.app/*", "https://*.acampa.app/*", "*://*.orcamento.app/*", "file:///*"],
   "background": { "service_worker": "fundo.js" },
   "content_scripts": [
     {
