@@ -154,6 +154,8 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   eu o rodei sem o `--testTimeout` na v0.249 — desde 09/12 o `vite.config.ts` fixa 20 s para tudo. Com a VPS apertada, rodar
   os arquivos pesados em série (`--no-file-parallelism`) antes de concluir que é bug.
 - **`DECISOES.md`:** decisão nova vai na seção do tema; o FIM do arquivo é a seção "Revogadas" (v0.249 errou isso).
+- **Átria:** a revisão aprovada do PDF está errada (não vem certa do NBS): nunca preencher sozinha. Mudou a extensão → subir a
+  versão no `manifest.json`, rodar `scripts/prova-extensao.mjs` e mandar o zip novo ao usuário (ele carrega à mão) (v0.261).
 - **Dinheiro:** "1.600" era lido 1,60 (ponto sem vírgula = decimal) e "R$ 1.766,23" colado virava 0 → `parseBrazilianNumber`;
   o guarda `tests/contrato_dinheiro.test.ts` trava — número dele que precisar mudar = avisar o usuário ANTES (v0.251).
 - **Data do documento:** regerar mantinha a data de criação e o PNG saía com a validade vencida → `atualizadoEm` (v0.251).
@@ -212,19 +214,19 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 - [ ] `tests/docs_padrao.test.ts` verde (CLAUDE.md, links, skills × tabela do §0).
 
 ## 6. Canal externo / ponte
-**Não se aplica.** O projeto não usa a ponte com a Muse nem outro canal externo; a "memória" entre sessões é o
+Só a **extensão do Átria** ([`extensao/`](extensao/LEIA-ME.md), roda no Chrome do usuário; nada passa por servidor). Sem ponte com a Muse; a "memória" entre sessões é o
 `git log` + `APRENDIZADOS.md` (+ a ficha do projeto na memória do Claude Code).
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-29.
-- **Versão:** v0.261.0 no código, **em teste com o usuário, não publicada** (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.260.0 — conferir com `gh release list`).
+- **Versão:** v0.261.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.261.0 — conferir com `gh release list`).
 - **Testes:** 682 testes em 63 arquivos: 681 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-29.
-- **Publicado:** v0.260.0 (23/12/2026) — menu na lateral, só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer, flyer só com a Vitrine da loja; cópia da v0.259.1 em `/root/backups/Orcamento-v0.259.1.html`. Antes: v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
+- **Publicado:** v0.261.0 (29/12/2026) — orçamento direto do Átria pela extensão, Enviar no WhatsApp com a imagem copiada, larguras do Tire Flyer e de Orçamentos; cópia da v0.260.0 em `/root/backups/Orcamento-v0.260.0.html`. Antes: v0.260.0 (23/12/2026) — menu na lateral, só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer, flyer só com a Vitrine da loja; cópia da v0.259.1 em `/root/backups/Orcamento-v0.259.1.html`. Antes: v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
   `/root/backups/Orcamento-v0.253.0.html`.
-- **Em teste (29/12/2026):** orçamento direto do Átria — extensão do Chrome ([`extensao/`](extensao/LEIA-ME.md)) entrega o PDF da ficha + telefone por `postMessage` → `src/sistema/atria.ts` lê e confere a conta → `regrasNomes.ts` nomeia → `OrcamentosApp` gera. "Enviar no WhatsApp" copia a imagem e abre a conversa.
+- **Orçamento do Átria (29/12/2026):** extensão do Chrome ([`extensao/`](extensao/LEIA-ME.md)) entrega o PDF da ficha + telefone por `postMessage` → `src/sistema/atria.ts` lê e confere a conta → `regrasNomes.ts` nomeia → `OrcamentosApp` gera. "Enviar no WhatsApp" copia a imagem e abre a conversa.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** "Copiar imagem" (Alt+C) colando no WhatsApp Web — o Chrome headless não testa a área de transferência;
   confirmar com o usuário no Chrome dele.

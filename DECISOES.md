@@ -19,6 +19,7 @@
 - **RESUMO LÍQUIDO fica na coluna do centro, entre o CLAUDE e o ORÇAMENTO DO SISTEMA** (saiu da coluna da direita, que fica com botões + prévia + AJUSTE); os 4 cartões (TOTAL PEÇAS, TOTAL SERVIÇOS, DESC., VALOR LÍQUIDO) numa linha só, 2 por linha em tela pequena. Conteúdo, play e cálculo iguais (v0.241, 01/12/2026).
 - Desconto padrão **5%** em peças e **6x** de parcelas; **versão nova do app sempre abre em 6x** (o rascunho guarda a versão; v0.232, 01/12/2026); só o botão "Novo orçamento manual" restaura o padrão (v0.88; as borrachas e o "+" do CLAUDE limpam campos e mantêm desconto/parcelas, v0.228).
 - **No máximo 5 etapas do Átria ao cliente** (29/12/2026): Átria → "Gerar orçamento" na ficha (extensão) → conferir → "Enviar no WhatsApp" → Ctrl+V e Enter. Imprimir continua com um clique. Sem crédito pago de IA: os nomes seguem as regras do projeto "Orçamentos" do Claude, copiadas em `src/sistema/regrasNomes.ts`; o Claude Chat fica para os casos estranhos.
+- **Revisão aprovada do orçamento do Átria é sempre digitada** (o Átria não traz o valor certo do NBS): cursor já cai no campo, o aviso leva até ele e Enter refaz o documento (29/12/2026).
 - Conta que não fecha com o total do PDF, ou telefone da ficha diferente do PDF: preenche e **não gera sozinho** (29/12/2026).
 - Botão WhatsApp da aba Orçamentos **copia a imagem e abre a conversa** (29/12/2026); nos históricos e no flyer abre **só a conversa** (`wa.me`, sem texto pronto) (v0.78).
 - Cor do cliente: verde = quer fazer; vermelho = só pesquisou; marcada depois, no histórico (v0.79).

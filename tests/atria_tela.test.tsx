@@ -52,10 +52,11 @@ describe('Orçamento do Átria na tela', () => {
     await chegar(pdf('CLIENTE UM', '10000000001'), 'a');
     expect(campo('Nome do cliente')).toBe('CLIENTE UM');
     expect(campo('Telefone do cliente (WhatsApp)')).toBe('(51) 99999-9999');
-    expect(campo('Revisão aprovada (R$)')).toBe('1.000,00');
+    // O valor do Átria (1.000,00 no PDF) não é confiável: nunca entra sozinho.
+    expect(campo('Revisão aprovada (R$)')).toBe('0,00');
     expect(campo('Itens do adicional')).toBe('Higienização do ar condicionado\tR$ 100,00');
     expect(historico()).toHaveLength(1);
-    expect(historico()[0]).toMatchObject({ nome: 'CLIENTE UM', telefone: '(51) 99999-9999', numeroOrcamento: '10000000001', totalGeral: 1100 });
+    expect(historico()[0]).toMatchObject({ nome: 'CLIENTE UM', telefone: '(51) 99999-9999', numeroOrcamento: '10000000001', totalGeral: 100 });
     await chegar(pdf('CLIENTE UM', '10000000001'), 'a');
     expect(historico()).toHaveLength(1);
     expect(ecos).toHaveBeenCalledTimes(2);
@@ -67,7 +68,7 @@ describe('Orçamento do Átria na tela', () => {
     const antes = historico()[0];
     await chegar(pdf('CLIENTE DOIS', '10000000002', '300,00', '1.300,00'), 'b');
     expect(historico()).toHaveLength(2);
-    expect(historico()[0]).toMatchObject({ nome: 'CLIENTE DOIS', totalGeral: 1300 });
+    expect(historico()[0]).toMatchObject({ nome: 'CLIENTE DOIS', totalGeral: 300 });
     expect(historico()[1]).toEqual(antes);
   });
 
@@ -79,7 +80,25 @@ describe('Orçamento do Átria na tela', () => {
     await chegar(pdf('CLIENTE UM', '10000000001', '500,00', '1.500,00'), 'b');
     expect(pergunta).toHaveBeenCalledTimes(1);
     expect(historico()).toHaveLength(1);
-    expect(historico()[0].totalGeral).toBe(1100);
+    expect(historico()[0].totalGeral).toBe(100);
+  });
+
+  it('revisão aprovada: cursor já no campo, o aviso leva até ele e Enter atualiza o MESMO orçamento', async () => {
+    render(<App />);
+    await chegar(pdf('CLIENTE UM', '10000000001'), 'a');
+    const rev = screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement;
+    await waitFor(() => expect(document.activeElement).toBe(rev));
+    rev.blur();
+    fireEvent.click(screen.getByRole('button', { name: /Falta a revisão aprovada/ }));
+    expect(document.activeElement).toBe(rev);
+    expect([rev.selectionStart, rev.selectionEnd]).toEqual([0, rev.value.length]);
+    fireEvent.change(rev, { target: { value: '1272,51' } });
+    // Digitado mas ainda não gerado: o aviso continua.
+    expect(screen.getByRole('button', { name: /Falta a revisão aprovada/ })).toBeTruthy();
+    fireEvent.keyDown(rev, { key: 'Enter' });
+    expect(historico()).toHaveLength(1);
+    expect(historico()[0].totalGeral).toBe(1372.51);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('conta que não fecha: preenche, avisa e NÃO gera', async () => {

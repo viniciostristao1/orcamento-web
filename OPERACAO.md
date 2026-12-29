@@ -57,7 +57,7 @@ grep -c '<link[^>]*rel="stylesheet"' dist/index.html
 # 5) commit + push
 git add -A && git commit -m "v$V: <resumo>" && git push
 
-# 6) Release (sempre os DOIS arquivos)
+# 6) Release (sempre os DOIS arquivos; mudou `extensao/`? Vai junto um Extensao-Atria.zip com a pasta `extensao-atria`)
 cp dist/index.html /tmp/Orcamento-v$V.html
 cp dist/index.html /tmp/Orcamento.html
 gh release create v$V /tmp/Orcamento-v$V.html /tmp/Orcamento.html \
@@ -114,6 +114,7 @@ Cópias locais (para voltar sem internet, em `/root/backups/`):
 - `Orcamento-v0.256.0.html` (baixada da Release v0.256.0 em 12/12/2026).
 - `Orcamento-v0.257.0.html` (baixada da Release v0.257.0 em 14/12/2026).
 - `Orcamento-v0.258.0.html` (baixada da Release v0.258.0 em 15/12/2026).
+- `Orcamento-v0.260.0.html` (baixada da Release v0.260.0 em 29/12/2026).
 - `Orcamento-v0.259.1.html` (baixada da Release v0.259.1 em 23/12/2026).
 - `Orcamento-v0.259.0.html` (baixada da Release v0.259.0 em 21/12/2026).
 Atualizar a cada Release: baixar o `Orcamento.html` da versão que sai de cena.

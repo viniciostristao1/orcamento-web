@@ -47,7 +47,7 @@ describe('Orçamento do Átria: leitura do PDF', () => {
     );
     expect(r).toMatchObject({
       nome: 'CLIENTE TESTE', telefone: '(51) 99999-9999', placa: 'TST1A23', numero: '10000000001',
-      data: '28/12/2026', revisaoInicial: '1.272,51', avisos: [], problemas: [],
+      data: '28/12/2026', avisos: [], problemas: [],
     });
   });
 
@@ -73,13 +73,6 @@ describe('Orçamento do Átria: leitura do PDF', () => {
     expect(r.problemas).toEqual([]);
     expect(r.avisos).toHaveLength(1);
     expect(lerOrcamentoAtria('Qualquer outro PDF', '')).toBeNull();
-  });
-
-  it('PDF sem o valor da revisão avisa (não sai 0,00 em silêncio)', () => {
-    const r = lerOrcamentoAtria(pdfTeste(QUATRO).replace(/^Serviços contratados.*\n/m, ''), '(51) 99999-9999')!;
-    expect(r.revisaoInicial).toBe('');
-    expect(r.problemas).toEqual([]);
-    expect(r.avisos).toEqual(['O PDF não traz o valor da revisão aprovada: preencha, se houver.']);
   });
 
   it('só aceita o pedido completo', () => {

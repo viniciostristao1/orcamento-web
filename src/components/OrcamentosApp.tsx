@@ -346,6 +346,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
     // O Total Revisão é só manual (como antes do CLAUDE): a lista não o altera.
     const { desc, dados } = converterListaParaBruto(resA.itens);
     processarComTextos(desc, dados, parseBrazilianNumber(revAprovadaInput), textoA, opcoes);
+    // Conferiu e gerou: o "não gerei sozinho" do Átria já não vale.
+    setAvisoAtria((a) => (a?.grave ? { grave: false, textos: [], faltaRevisao: a.faltaRevisao } : a));
   };
 
   /**
@@ -1048,8 +1050,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
 
   // ORÇAMENTO DO ÁTRIA (extensão do Chrome): chega o PDF da ficha + o telefone → preenche tudo e já gera.
   // Conta que não fecha com o total do PDF = preenche e NÃO gera (o usuário confere).
-  const [avisoAtria, setAvisoAtria] = useState<{ grave: boolean; textos: string[] } | null>(null);
-  const [gerarAtria, setGerarAtria] = useState<{ lista: string; revisao: string } | null>(null);
+  const [avisoAtria, setAvisoAtria] = useState<{ grave: boolean; textos: string[]; faltaRevisao?: boolean } | null>(null);
+  const [gerarAtria, setGerarAtria] = useState<string | null>(null);
   const atendidosAtria = useRef(new Set<string>());
 
   const receberAtria = (o: OrcamentoAtria) => {
@@ -1076,18 +1078,25 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
     setChassi(o.chassi);
     setNumero(o.numero);
     setDataDoc(o.data);
-    setRevAprovadaInput(formatarValorInput(o.revisaoInicial));
     setListaAdicional(o.lista);
-    setAvisoAtria(o.problemas.length + o.avisos.length > 0 ? { grave: o.problemas.length > 0, textos: [...o.problemas, ...o.avisos] } : null);
+    // Revisão aprovada: sempre à mão (o Átria não traz o valor certo do NBS). O cursor já cai no campo.
+    setAvisoAtria({ grave: o.problemas.length > 0, textos: [...o.problemas, ...o.avisos], faltaRevisao: true });
     // O Gerar lê os campos do estado: roda no efeito abaixo, já com eles preenchidos.
-    if (o.problemas.length === 0) setGerarAtria({ lista: o.lista, revisao: o.revisaoInicial });
+    if (o.problemas.length === 0) setGerarAtria(o.lista);
+    setTimeout(irParaRevisao, 250); // depois do Gerar e da rolagem dele
+  };
+
+  const campoRevisao = useRef<HTMLInputElement>(null);
+  const irParaRevisao = () => {
+    campoRevisao.current?.focus();
+    campoRevisao.current?.select();
   };
 
   useEffect(() => {
     if (!gerarAtria) return;
     setGerarAtria(null);
-    const { desc, dados } = converterListaParaBruto(parseListaItens(gerarAtria.lista).itens);
-    processarComTextos(desc, dados, parseBrazilianNumber(gerarAtria.revisao), gerarAtria.lista);
+    const { desc, dados } = converterListaParaBruto(parseListaItens(gerarAtria).itens);
+    processarComTextos(desc, dados, 0, gerarAtria);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gerarAtria]);
 
@@ -1165,6 +1174,10 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
   }, [ativa]);
 
   const visivel = summary ? recalcularComSelecao(summary, selecionados) : null;
+  // O aviso some quando o DOCUMENTO já tem a revisão (digitar sem gerar não basta).
+  const faltaRevisao =
+    avisoAtria?.faltaRevisao === true &&
+    (avisoAtria.grave ? parseBrazilianNumber(revAprovadaInput) <= 0 : !((summary?.revisaoAprovada ?? 0) > 0));
   // Desconto calculado no play, mas peças/serviços ou o percentual mudaram depois.
   const descDesatualizado =
     descCalc !== null &&
@@ -1245,17 +1258,22 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
         </button>
       </div>
 
-      {avisoAtria && (
+      {avisoAtria && (faltaRevisao || avisoAtria.textos.length > 0) && (
         <div
           role="alert"
           data-aviso-atria={avisoAtria.grave ? 'grave' : 'leve'}
-          className={`mb-4 xl:max-w-[1186px] mx-auto flex items-start gap-3 rounded-xl border px-4 py-3 print:hidden ${avisoAtria.grave ? 'border-red-500/60 bg-red-500/10' : 'border-amber-500/40 bg-amber-500/10'}`}
+          className={`mb-4 xl:max-w-[1186px] mx-auto flex items-center gap-3 rounded-xl border px-4 py-3 print:hidden ${avisoAtria.grave ? 'border-red-500/60 bg-red-500/10' : 'border-amber-500/40 bg-amber-500/10'}`}
         >
-          <div className="min-w-0 flex-1 text-sm font-bold text-slate-200">
+          <div className="min-w-0 flex-1 space-y-1 text-sm font-bold text-slate-200">
             {avisoAtria.grave && <p>Confira antes de enviar — não gerei o orçamento sozinho:</p>}
             {avisoAtria.textos.map((t) => <p key={t}>{t}</p>)}
+            {faltaRevisao && (
+              <button type="button" onClick={irParaRevisao} className="block w-full text-left underline underline-offset-4 cursor-pointer">
+                Falta a revisão aprovada: clique aqui, digite o valor e aperte Enter.
+              </button>
+            )}
           </div>
-          <button type="button" onClick={() => setAvisoAtria(null)} className="bt">Entendi</button>
+          <button type="button" onClick={() => setAvisoAtria(null)} className="bt">{faltaRevisao && !avisoAtria.grave ? 'Não tem revisão' : 'Entendi'}</button>
         </div>
       )}
 
@@ -1302,7 +1320,14 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
                         setRevAprovadaInput(formatarValorInput(colado));
                       }
                     }}
+                    ref={campoRevisao}
                     onBlur={(e) => setRevAprovadaInput(formatarValorInput(e.target.value))}
+                    onKeyDown={(e) => {
+                      // Enter = pronto: refaz o documento com o valor digitado (Ctrl+Enter já é o atalho da aba).
+                      if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || !listaAdicional.trim()) return;
+                      e.preventDefault();
+                      gerarDasListas();
+                    }}
                     placeholder="0,00"
                     aria-label="Revisão aprovada (R$)"
                   />

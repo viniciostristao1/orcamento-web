@@ -43,7 +43,6 @@ export interface OrcamentoAtria {
   chassi: string;
   numero: string;
   data: string;
-  revisaoInicial: string;
   /** Observações que não impedem de gerar (ex.: retífica sem pastilhas). */
   avisos: string[];
   /** A conta não fecha ou falta algo: preenche a lista, mas NÃO gera sozinho. */
@@ -108,6 +107,8 @@ export function lerOrcamentoAtria(textoPdf: string, telefoneFicha: string): Orca
   const lidos = todos.filter((b) => /Total do Servi[cç]o:/i.test(b.texto)).length;
   if (impressos !== lidos) problemas.push(`O PDF tem ${impressos} serviços com total e só li ${lidos}.`);
 
+  // O "orçamento inicial" do PDF só serve para esta conferência: o Átria não traz do NBS o valor certo da revisão
+  // aprovada, então ela é SEMPRE digitada pelo usuário (29/12/2026).
   // Conferência 2: inicial + serviços = total geral do fim do PDF. Com reprovados o PDF soma só os aprovados: não vale.
   const geral = texto.match(/Total Or[cç]amento Inicial[^\n]*\n?[^\n]*?R\$\s*([\d.,]+)/i);
   if (geral && comp.revisaoInicial && !/Reprovad/i.test(texto)) {
@@ -116,8 +117,6 @@ export function lerOrcamentoAtria(textoPdf: string, telefoneFicha: string): Orca
       problemas.push(`A soma dos itens deu R$ ${formatCurrency(soma / 100)}, mas o total do PDF indica R$ ${formatCurrency(esperado / 100)}.`);
     }
   }
-
-  if (!comp.revisaoInicial) avisos.push('O PDF não traz o valor da revisão aprovada: preencha, se houver.');
 
   // Telefone: vale o da ficha, desde que termine igual ao do PDF (que só mostra os 4 últimos).
   let telefone = temTelefoneValido(telefoneFicha) ? telefoneFicha.trim() : '';
@@ -137,7 +136,6 @@ export function lerOrcamentoAtria(textoPdf: string, telefoneFicha: string): Orca
     chassi: cab.chassi.trim().toUpperCase(),
     numero: comp.numero.trim(),
     data: comp.data.trim(),
-    revisaoInicial: comp.revisaoInicial.trim(),
     avisos,
     problemas,
   };

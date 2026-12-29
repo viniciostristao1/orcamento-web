@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.261.0](#v26100) — 2026-12-29 — Orçamento direto do Átria (extensão), Enviar no WhatsApp com a imagem copiada, larguras (v0.261.0)
 - [v0.260.0](#v26000) — 2026-12-23 — Menu na lateral, só Duna e Noite, botões com nome, copiar imagem do flyer, flyer só com a Vitrine da loja (v0.260.0)
 - [v0.259.1](#v25901) — 2026-12-21 — Duna claro: veículo da lista de previsões e aviso de chassi repetido legíveis (v0.259.1)
 - [v0.259.0](#v25900) — 2026-12-15 — Temas Latte e Verde WhatsApp removidos (salvos → Azul) (v0.259.0)
@@ -44,6 +45,21 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v26100"></a>
+## 2026-12-29 — Orçamento direto do Átria, em 5 etapas (v0.261.0)
+
+**Causa:** o caminho Átria → PDF → Claude Chat → app → WhatsApp tinha etapas demais; o usuário pediu no máximo 5, sem crédito
+pago de IA. O vídeo dele mostrou que o Claude só copiava título + "Total do Serviço" e padronizava nomes.
+**Feito:** `extensao/` (Chrome, sem compactação) põe "Gerar orçamento" na ficha, baixa o PDF e entrega por `postMessage`;
+`atria.ts` lê e confere com o total impresso; `regrasNomes.ts` = regras do projeto "Orçamentos" do Claude (retífica soma no eixo);
+problema na conta ou telefone diferente = preenche e não gera. Revisão aprovada sempre à mão (o Átria não traz o valor certo
+do NBS): cursor já no campo, aviso clicável, Enter refaz. "Enviar no WhatsApp" copia a imagem e abre a conversa. Tire Flyer:
+tabela larga e flyer a 0,7; Orçamentos: coluna de até 720px e topo sem o nome.
+**Validação:** 4 PDFs reais (locais) fecham no centavo; `scripts/prova-extensao.mjs` num Chrome de verdade; usuário confirmou no
+Átria real; PNG do orçamento e do flyer idênticos aos da v0.260.0; impressão em 1 página.
+**Gotchas:** a 1ª extensão recusou o endereço do botão do Átria (só aceitava https) → aceitar http e, na dúvida, apertar o botão
+dele e pegar o pedido por `webRequest` (`tabs.onUpdated` não mostra o endereço do PDF).
 
 <a id="v26000"></a>
 ## 2026-12-23 — Menu na lateral, só Duna e Noite, flyer só Vitrine (v0.260.0)
