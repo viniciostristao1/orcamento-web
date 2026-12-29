@@ -519,7 +519,7 @@ describe('App — smoke test (render + processar)', () => {
       // telefone aparece no cartão + botão habilitado abre a conversa (sem texto)
       expect(screen.getByText('51 99999-9999')).toBeTruthy();
       // nome no cartão do histórico, mas FORA do documento (sem "Cliente:" no PNG)
-      expect(screen.getAllByText('JOAO')).toHaveLength(2); // título da aba + cartão
+      expect(screen.getAllByText('JOAO')).toHaveLength(1); // só no cartão: o topo não mostra o nome (29/12/2026)
       expect(document.querySelector('#printable-quote')?.textContent).not.toContain('JOAO');
       const botao = screen.getByRole('button', { name: 'Chamar no WhatsApp' });
       expect((botao as HTMLButtonElement).disabled).toBe(false);

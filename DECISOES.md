@@ -51,6 +51,7 @@
 ## Interface
 - **Layout "Menu na lateral"** (ideia 2 de 8, 23/12/2026): menu à esquerda com nomes, montar à esquerda, conferir e enviar à direita, botões com nome. Valem sobre as larguras e posições antigas citadas abaixo (124px, 85%, 9 botões em cima da prévia, zoom .675). A prévia segue em 404px / escala 0,45.
 - **Só dois temas: Duna (claro) e Noite (escuro, marrom + laranja)** (23/12/2026: "Apenas esses 2"). Os outros saíram; escolhas antigas abrem no parecido.
+- **Aba Orçamentos:** topo sem o nome do cliente (Nº, placa e data ficam) e coluna de montar com no máximo **720px**, conjunto no meio (29/12/2026). **Tire Flyer:** DADOS DA TABELA larga o bastante para todas as colunas e flyer na tela em escala **0,7** em tela larga (0,5 abaixo de 1280); o PNG não muda (29/12/2026).
 - Lembretes vencidos ficam numa **faixa no alto**, não mais em cima dos botões de enviar (23/12/2026).
 - Interface a **75%** (`zoom .75` por seção) — o usuário usava o Chrome a 75% (v0.3.0).
 - **Janela dos Históricos (Orçamentos e Tire Flyer) quase da altura da tela** — `max-h calc((100vh-4rem)/0.75)` na casca `HistoricoBase` (v0.243, 03/12/2026).

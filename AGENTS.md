@@ -217,9 +217,9 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-23.
+- **Data:** 2026-12-29.
 - **Versão:** v0.261.0 no código, **em teste com o usuário, não publicada** (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.260.0 — conferir com `gh release list`).
-- **Testes:** 639 testes em 61 arquivos: 638 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
+- **Testes:** 682 testes em 63 arquivos: 681 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-29.
 - **Publicado:** v0.260.0 (23/12/2026) — menu na lateral, só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer, flyer só com a Vitrine da loja; cópia da v0.259.1 em `/root/backups/Orcamento-v0.259.1.html`. Antes: v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
@@ -258,7 +258,7 @@ topo. Lembretes vencidos = faixa no alto da página (variável `--faixa` descont
 
 | Onde | O que mora | Detalhes que importam |
 |---|---|---|
-| Título | Nome do cliente (ou "Novo orçamento"), Nº/placa/data; **Em branco · Voltar ao último · Histórico · Limpar valores** | Um só botão Histórico na aba |
+| Topo | Só Nº/placa/data, **sem o nome do cliente** (29/12/2026); **Em branco · Voltar ao último · Histórico · Limpar valores** | Um só botão Histórico na aba |
 | Esquerda | Cliente (Nome, WhatsApp, Revisão aprovada, Parcelas) → **Itens** (**Colar lista** ou **PDF do sistema**) → **RESUMO LÍQUIDO** → **AJUSTE (ID VALOR)** | Os dois lados de Itens ficam montados (`hidden`); "Passar para a lista" volta para Colar lista. "Card CLAUDE" nos textos antigos = Cliente + Itens. DESC. e VALOR LÍQUIDO só depois de "Calcular desconto" (`descCalc`/`calcularDesconto`) |
 | Direita, 446px | Prévia (404px, escala 0,45) → **Aprovou / Em parte / Não quis** → **Abrir WhatsApp** → Copiar, Baixar, Imprimir, Texto, Original | `sticky`, cabe na janela: a prévia rola por dentro (`.previa-mesa`) e os botões ficam sempre à vista |
 

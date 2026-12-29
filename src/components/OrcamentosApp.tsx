@@ -1198,11 +1198,9 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
 
   return (
     <>
-      <div className="flex flex-wrap items-end gap-x-2 gap-y-3 mb-4 print:hidden">
-        <div className="min-w-0 flex-1 basis-56">
-          <h1 className="titulo-tema text-[26px] font-semibold leading-tight text-slate-100 truncate">
-            {nome.trim() || 'Novo orçamento'}
-          </h1>
+      <div className="flex flex-wrap items-end gap-x-2 gap-y-3 mb-4 xl:max-w-[1186px] mx-auto print:hidden">
+        {/* Sem o nome do cliente aqui (pedido de 29/12/2026): ele já está no campo logo abaixo. */}
+        <div className="min-w-0 flex-1 basis-56 self-center">
           <p className="text-sm text-slate-500 truncate">
             {[numero.trim() && `Nº ${numero.trim()}`, placa.trim() && `Placa ${placa.trim()}`, visivel ? `Documento de ${visivel.currentTime}` : 'Preencha o cliente e os itens']
               .filter(Boolean)
@@ -1251,7 +1249,7 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
         <div
           role="alert"
           data-aviso-atria={avisoAtria.grave ? 'grave' : 'leve'}
-          className={`mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 print:hidden ${avisoAtria.grave ? 'border-red-500/60 bg-red-500/10' : 'border-amber-500/40 bg-amber-500/10'}`}
+          className={`mb-4 xl:max-w-[1186px] mx-auto flex items-start gap-3 rounded-xl border px-4 py-3 print:hidden ${avisoAtria.grave ? 'border-red-500/60 bg-red-500/10' : 'border-amber-500/40 bg-amber-500/10'}`}
         >
           <div className="min-w-0 flex-1 text-sm font-bold text-slate-200">
             {avisoAtria.grave && <p>Confira antes de enviar — não gerei o orçamento sozinho:</p>}
@@ -1262,7 +1260,8 @@ const OrcamentosApp: React.FC<OrcamentosAppProps> = ({ ativa = true, onChegouAtr
       )}
 
       {/* v0.260: menu na lateral (App) → aqui sobram 2 colunas: montar | conferir e enviar. */}
-      <div id="grade-orcamentos" className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_446px] gap-5 items-start">
+      {/* Coluna de montar com no máximo 720px (pedido de 29/12/2026: sobrava largura); o conjunto fica no meio. */}
+      <div id="grade-orcamentos" className="xl:max-w-[1186px] mx-auto grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_446px] gap-5 items-start">
           <div className="min-w-0 space-y-4 print:hidden">
             <section data-neon-box className="cartao p-4 @container">
               <div data-fileira-cliente className="grid grid-cols-[1.15fr_1fr_82px] @min-[560px]:grid-cols-[minmax(0,1fr)_166px_146px_82px] gap-2.5">

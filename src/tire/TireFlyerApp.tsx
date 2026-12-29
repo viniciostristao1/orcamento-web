@@ -23,8 +23,6 @@ const DEFAULT_INPUT = `265/60R18	MARCA/MODELO	À PRAZO 10x	À VISTA (10%)	ESTOQU
 4265262025	BF Goodrich	R$ 2.855,64	R$ 2.570,43	0
 4265252005	Dunlop	R$ 1.383,02	R$ 1.245,07	0`;
 
-const ESCALA_PREVIEW = 0.5;
-
 /** Mesma imagem ao baixar, copiar e imprimir (1500px de largura). */
 const OPCOES_PNG = { quality: 1, pixelRatio: 2, backgroundColor: '#ffffff' };
 
@@ -205,9 +203,9 @@ const TireFlyerApp: React.FC<{
     <div className="ui-compacta pt-1 pb-12 text-slate-200" data-impressao-flyer={imagemImpressao ? 'imagem' : undefined}>
       {/* Conteúdo mais estreito e centralizado: margens laterais no painel
           "DADOS DA TABELA" e no flyer (a largura útil cai ~pela metade). */}
-      <div className="max-w-[1150px] mx-auto tela-flyer">
+      <div className="max-w-[1550px] mx-auto tela-flyer">
 
-      <div className="grid lg:grid-cols-[1fr_auto] gap-10 items-start">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_auto] gap-8 items-start">
         {/* Seção de Entrada */}
         <div className="space-y-8">
           <NeonCard
@@ -320,15 +318,15 @@ const TireFlyerApp: React.FC<{
 
         {/* Visualização do Flyer */}
         <div className="flex flex-col items-center">
-          <div className="cartao p-5 lg:sticky lg:top-5 lg:max-h-[calc((100vh-2.5rem-var(--faixa,0px))/0.75)] flex flex-col items-center w-[440px]">
+          <div className="cartao p-5 lg:sticky lg:top-5 lg:max-h-[calc((100vh-2.5rem-var(--faixa,0px))/0.75)] flex flex-col items-center w-[440px] xl:w-[590px]">
             <div className="previa-mesa w-full min-h-[260px] flex-1 overflow-y-auto overflow-x-hidden rounded-xl py-4 mb-4 flex justify-center items-start">
-            {/* Preview na metade do tamanho — só o visual. O PNG continua 750px
+            {/* Preview reduzida (--esc: metade; 0,7 em tela larga, pedido de 29/12/2026) — só o visual. O PNG continua 750px
                 (a captura usa o tamanho do nó; transform não interfere). */}
             <div
-              className="relative group w-[375px]"
-              style={alturaFlyer ? { height: alturaFlyer * ESCALA_PREVIEW } : undefined}
+              className="relative group w-[calc(750px*var(--esc))] [--esc:0.5] xl:[--esc:0.7]"
+              style={alturaFlyer ? { height: `calc(${alturaFlyer}px * var(--esc))` } : undefined}
             >
-              <div style={{ transform: `scale(${ESCALA_PREVIEW})`, transformOrigin: 'top left', width: 750 }}>
+              <div style={{ transform: 'scale(var(--esc))', transformOrigin: 'top left', width: 750 }}>
                 <div className="absolute -inset-4 bg-blue-600/10 rounded-[3rem] blur-2xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
                 <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-2xl">
                   <Flyer data={promoData} flyerRef={flyerRef} />

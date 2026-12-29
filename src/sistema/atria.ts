@@ -117,6 +117,8 @@ export function lerOrcamentoAtria(textoPdf: string, telefoneFicha: string): Orca
     }
   }
 
+  if (!comp.revisaoInicial) avisos.push('O PDF não traz o valor da revisão aprovada: preencha, se houver.');
+
   // Telefone: vale o da ficha, desde que termine igual ao do PDF (que só mostra os 4 últimos).
   let telefone = temTelefoneValido(telefoneFicha) ? telefoneFicha.trim() : '';
   const final4 = texto.match(/\*{3,}[\s-]*(\d{4})\b/)?.[1];
