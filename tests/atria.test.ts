@@ -51,9 +51,18 @@ describe('Orçamento do Átria: leitura do PDF', () => {
     });
   });
 
-  it('conta que não fecha com o total do PDF vira problema (não gera sozinho)', () => {
-    const r = lerOrcamentoAtria(pdfTeste(QUATRO, '1 x R$ 4.100,00'), '(51) 99999-9999')!;
-    expect(r.problemas).toEqual(['A soma dos itens deu R$ 2.726,52, mas o total do PDF indica R$ 2.827,49.']);
+  it('total geral do PDF menor que a revisão (valor errado do NBS) não é problema', () => {
+    const r = lerOrcamentoAtria(pdfTeste(QUATRO, '1 x R$ 926,47'), '(51) 99999-9999')!;
+    expect(r.lista.split('\n')).toHaveLength(4);
+    expect(r.problemas).toEqual([]);
+  });
+
+  it('serviço que não deu para ler (sem cabeçalho ou sem total) é problema', () => {
+    const semCabeca = `${QUATRO}\nServiço estranho\nLinha que não conheço\nTotal Peças: R$ 50,00`;
+    const semTotal = `${QUATRO}\nServiço cortado\n${CABECA_PECA}\nABC|1 PECA 1 R$ 50,00 Sim R$ 50,00`;
+    for (const t of [semCabeca, semTotal]) {
+      expect(lerOrcamentoAtria(pdfTeste(t), '(51) 99999-9999')!.problemas).toEqual([expect.stringContaining('pode ter ficado de fora')]);
+    }
   });
 
   it('com reprovados o total do PDF não conta: todos os serviços entram, sem falso alarme', () => {

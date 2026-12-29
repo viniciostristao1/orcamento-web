@@ -2,7 +2,7 @@
  * Orçamento que chega do Átria pela extensão do Chrome (pasta `extensao/`): a extensão só busca o PDF e o
  * telefone da ficha e entrega aqui; ler, somar, nomear e conferir é tudo deste lado. Funções PURAS.
  */
-import { formatCurrency, itensParaLista, parseBrazilianNumber } from '../utils/quoteLogic';
+import { itensParaLista, parseBrazilianNumber } from '../utils/quoteLogic';
 import { somenteDigitos, temTelefoneValido } from '../utils/telefone';
 import { buscarTituloComplementar, ehCodigoMO, ehCodigoPeca, ehLayoutComplementar, ehTotalCompl, extrairCabecalho, extrairComplementar, normalizarTextoExtraido } from './extracao';
 import { aplicarRegrasDeNomes, type BlocoServico } from './regrasNomes';
@@ -45,7 +45,7 @@ export interface OrcamentoAtria {
   data: string;
   /** Observações que não impedem de gerar (ex.: retífica sem pastilhas). */
   avisos: string[];
-  /** A conta não fecha ou falta algo: preenche a lista, mas NÃO gera sozinho. */
+  /** Falta algo ou o cliente pode ser outro: preenche a lista, mas NÃO gera sozinho. */
   problemas: string[];
 }
 
@@ -83,7 +83,7 @@ export function blocosDoComplementar(texto: string): BlocoServico[] {
   return blocos;
 }
 
-/** Lê o texto do PDF e monta o orçamento inteiro, com a conta conferida. Null = não é o PDF de complementares. */
+/** Lê o texto do PDF e monta o orçamento inteiro. Null = não é o PDF de complementares. */
 export function lerOrcamentoAtria(textoPdf: string, telefoneFicha: string): OrcamentoAtria | null {
   const texto = normalizarTextoExtraido(textoPdf);
   if (!ehLayoutComplementar(texto)) return null;
@@ -101,21 +101,13 @@ export function lerOrcamentoAtria(textoPdf: string, telefoneFicha: string): Orca
   if (zerados > 0) avisos.push(`${zerados === 1 ? 'Um serviço com valor zero ficou' : `${zerados} serviços com valor zero ficaram`} de fora.`);
   if (itens.length === 0) problemas.push('Não encontrei nenhum serviço com valor no PDF.');
 
-  // Conferência 1: todo "Total do Serviço" impresso entrou na conta.
-  const soma = itens.reduce((t, i) => t + centavos(i.valor), 0);
-  const impressos = (texto.match(/Total do Servi[cç]o:\s*R\$/gi) ?? []).length;
-  const lidos = todos.filter((b) => /Total do Servi[cç]o:/i.test(b.texto)).length;
-  if (impressos !== lidos) problemas.push(`O PDF tem ${impressos} serviços com total e só li ${lidos}.`);
-
-  // O "orçamento inicial" do PDF só serve para esta conferência: o Átria não traz do NBS o valor certo da revisão
-  // aprovada, então ela é SEMPRE digitada pelo usuário (29/12/2026).
-  // Conferência 2: inicial + serviços = total geral do fim do PDF. Com reprovados o PDF soma só os aprovados: não vale.
-  const geral = texto.match(/Total Or[cç]amento Inicial[^\n]*\n?[^\n]*?R\$\s*([\d.,]+)/i);
-  if (geral && comp.revisaoInicial && !/Reprovad/i.test(texto)) {
-    const esperado = centavos(parseBrazilianNumber(geral[1])) - centavos(parseBrazilianNumber(comp.revisaoInicial));
-    if (esperado !== soma) {
-      problemas.push(`A soma dos itens deu R$ ${formatCurrency(soma / 100)}, mas o total do PDF indica R$ ${formatCurrency(esperado / 100)}.`);
-    }
+  // Conferência: toda linha de total impressa entrou em algum serviço, e nenhum serviço ficou sem total. Não usar o
+  // "orçamento inicial" nem o total geral do PDF: o Átria traz do NBS a revisão errada (já deu total NEGATIVO, 29/12/2026).
+  const linhas = texto.split('\n');
+  const lidas = todos.reduce((t, b) => t + b.texto.split('\n').filter(ehTotalCompl).length, 0);
+  const depoisDoUltimoTotal = linhas.slice(linhas.map(ehTotalCompl).lastIndexOf(true) + 1);
+  if (linhas.filter(ehTotalCompl).length !== lidas || depoisDoUltimoTotal.some((l) => ehCodigoPeca(l) || ehCodigoMO(l))) {
+    problemas.push('Algum serviço do PDF pode ter ficado de fora: compare a lista com o PDF.');
   }
 
   // Telefone: vale o da ficha, desde que termine igual ao do PDF (que só mostra os 4 últimos).

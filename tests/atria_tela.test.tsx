@@ -83,27 +83,30 @@ describe('Orçamento do Átria na tela', () => {
     expect(historico()[0].totalGeral).toBe(100);
   });
 
-  it('revisão aprovada: cursor já no campo, o aviso leva até ele e Enter atualiza o MESMO orçamento', async () => {
+  it('revisão aprovada: cursor já no campo, sem aviso nenhum, e Enter atualiza o MESMO orçamento', async () => {
     render(<App />);
     await chegar(pdf('CLIENTE UM', '10000000001'), 'a');
     const rev = screen.getByLabelText('Revisão aprovada (R$)') as HTMLInputElement;
     await waitFor(() => expect(document.activeElement).toBe(rev));
-    rev.blur();
-    fireEvent.click(screen.getByRole('button', { name: /Falta a revisão aprovada/ }));
-    expect(document.activeElement).toBe(rev);
+    expect(screen.queryByRole('alert')).toBeNull();
     expect([rev.selectionStart, rev.selectionEnd]).toEqual([0, rev.value.length]);
     fireEvent.change(rev, { target: { value: '1272,51' } });
-    // Digitado mas ainda não gerado: o aviso continua.
-    expect(screen.getByRole('button', { name: /Falta a revisão aprovada/ })).toBeTruthy();
     fireEvent.keyDown(rev, { key: 'Enter' });
     expect(historico()).toHaveLength(1);
     expect(historico()[0].totalGeral).toBe(1372.51);
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('conta que não fecha: preenche, avisa e NÃO gera', async () => {
+  it('total do PDF que não bate com a revisão (valor errado do NBS): gera normal, sem aviso', async () => {
     render(<App />);
-    await chegar(pdf('CLIENTE UM', '10000000001', '100,00', '9.999,00'), 'a');
+    await chegar(pdf('CLIENTE UM', '10000000001', '100,00', '653,96'), 'a');
+    expect(historico()[0].totalGeral).toBe(100);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('serviço que não deu para ler: preenche, avisa e NÃO gera', async () => {
+    render(<App />);
+    await chegar(pdf('CLIENTE UM', '10000000001').replace('Total Orçamento', 'Serviço estranho\nTotal Peças: R$ 50,00\nTotal Orçamento').replace('Total Peças: R$ 100,00\n', 'Total Peças: R$ 100,00\nlinha\n'), 'a');
     expect(historico()).toHaveLength(0);
     expect(campo('Itens do adicional')).toContain('100,00');
     expect(screen.getByRole('alert').textContent).toContain('não gerei o orçamento sozinho');

@@ -15,7 +15,7 @@ const doc = (nome, n) => `<style>*{font:12px Arial;margin:0 0 6px}</style>${[
   'ORÇAMENTO DE SERVIÇOS COMPLEMENTARES', `Nº: 1000000000${n}`, `Nome Cliente: ${nome}`, `Telefone: (51) *******-000${n}`, 'Placa: TST1A23 KM: 1000',
   'Serviços contratados inicialmente e aprovados pelo orçamento inicial R$ 1.000,00', 'Serviços Complementares Aprovados', 'Oxi',
   'Código Peça Descrição Qtd Preço Unit Estoque Total Peças', 'CARE040703|1 PRODUTO 1 R$ 100,00 Sim R$ 100,00', 'Total Peças: R$ 100,00',
-  'Total Orçamento Inicial + Serviços Complementares Aprovados', '1 x R$ 1.100,00'].map((l) => `<div>${l}</div>`).join('')}`;
+  'Total Orçamento Inicial + Serviços Complementares Aprovados', '1 x R$ 653,96'].map((l) => `<div>${l}</div>`).join('')}`;
 const fim = (n) => `imprimir.php?codConcessionaria=1&codCheckList=${n}&checklist=26`;
 /** As formas em que o botão do Átria pode trazer o PDF. */
 const CASOS = [

@@ -154,7 +154,8 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   eu o rodei sem o `--testTimeout` na v0.249 — desde 09/12 o `vite.config.ts` fixa 20 s para tudo. Com a VPS apertada, rodar
   os arquivos pesados em série (`--no-file-parallelism`) antes de concluir que é bug.
 - **`DECISOES.md`:** decisão nova vai na seção do tema; o FIM do arquivo é a seção "Revogadas" (v0.249 errou isso).
-- **Átria:** a revisão aprovada do PDF está errada (não vem certa do NBS): nunca preencher sozinha. Mudou a extensão → subir a
+- **Átria:** a revisão aprovada do PDF está errada (não vem certa do NBS): nunca preencher sozinha nem
+  conferir a conta com o total geral do PDF (alarme falso, total negativo, v0.261.1). Mudou a extensão → subir a
   versão no `manifest.json`, rodar `scripts/prova-extensao.mjs` e mandar o zip novo ao usuário (ele carrega à mão) (v0.261).
 - **Dinheiro:** "1.600" era lido 1,60 (ponto sem vírgula = decimal) e "R$ 1.766,23" colado virava 0 → `parseBrazilianNumber`;
   o guarda `tests/contrato_dinheiro.test.ts` trava — número dele que precisar mudar = avisar o usuário ANTES (v0.251).

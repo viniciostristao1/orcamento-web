@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.261.1](#v26101) — 2026-12-29 — Orçamento do Átria sem o alarme falso da conta e sem o aviso da revisão (v0.261.1)
 - [v0.261.0](#v26100) — 2026-12-29 — Orçamento direto do Átria (extensão), Enviar no WhatsApp com a imagem copiada, larguras (v0.261.0)
 - [v0.260.0](#v26000) — 2026-12-23 — Menu na lateral, só Duna e Noite, botões com nome, copiar imagem do flyer, flyer só com a Vitrine da loja (v0.260.0)
 - [v0.259.1](#v25901) — 2026-12-21 — Duna claro: veículo da lista de previsões e aviso de chassi repetido legíveis (v0.259.1)
@@ -45,6 +46,15 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v26101"></a>
+## 2026-12-29 — Átria: sem alarme falso e sem aviso da revisão (v0.261.1)
+
+**Causa:** a conferência usava "total geral − orçamento inicial" do PDF, e o inicial vem errado do NBS: num PDF real deu total
+negativo e o orçamento certo não foi gerado. O aviso "Falta a revisão aprovada" sobrava, porque o cursor já cai no campo.
+**Feito:** saíram as duas coisas. A conferência agora é de estrutura: toda linha de total impressa tem de pertencer a um serviço
+lido, e nenhum serviço pode ficar sem total. Aviso só para serviço que faltou, telefone de outro cliente ou PDF ilegível.
+**Validação:** 4 PDFs reais (locais) sem problema; testes novos dos dois lados; `prova-extensao.mjs` com total menor que a revisão.
 
 <a id="v26100"></a>
 ## 2026-12-29 — Orçamento direto do Átria, em 5 etapas (v0.261.0)
