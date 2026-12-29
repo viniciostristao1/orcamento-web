@@ -1,18 +1,49 @@
 {
   "manifest_version": 3,
-  "name": "Átria → Orçamentos Web",
-  "version": "0.1.1",
-  "description": "Põe o botão Gerar orçamento nas fichas do Átria e abre o Orçamentos Web já preenchido.",
+  "name": "Átria e HSV → Orçamentos Web",
+  "version": "0.2.0",
+  "description": "Átria: botão Gerar orçamento. HSV: botão Prospectar, com a mensagem do WhatsApp pronta.",
   "minimum_chrome_version": "120",
-  "permissions": ["scripting", "storage", "webRequest"],
-  "host_permissions": ["https://acampa.app/*", "https://*.acampa.app/*", "*://*.orcamento.app/*", "file:///*"],
-  "background": { "service_worker": "fundo.js" },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://acampa.app/*",
+    "https://*.acampa.app/*",
+    "*://sparts.toyota.com.br/*",
+    "*://*.orcamento.app/*",
+    "file:///*"
+  ],
+  "background": {
+    "service_worker": "fundo.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://acampa.app/*", "https://*.acampa.app/*"],
-      "js": ["atria.js"],
+      "matches": [
+        "https://acampa.app/*",
+        "https://*.acampa.app/*"
+      ],
+      "js": [
+        "atria.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://sparts.toyota.com.br/*"
+      ],
+      "js": [
+        "hsv.js"
+      ],
       "all_frames": true,
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "action": {
+    "default_title": "Tirar uma foto da tela do NBS"
+  }
 }

@@ -37,6 +37,8 @@ export interface RevisaoAgendada {
   lembreteEm?: string | null;
   /** Já chamei (segundo contato): caixinha da lista que acinzenta o item. */
   chamado?: boolean;
+  /** Último dia (dd/mm/aaaa) em que a mensagem foi aberta pelo botão do HSV: avisa antes de repetir. */
+  mensagemEm?: string;
   /** Nota sobre a revisão (texto livre do item). */
   nota?: string;
   /** Observação do lembrete (entra na busca do sino via rótulo? fica no cartão). */

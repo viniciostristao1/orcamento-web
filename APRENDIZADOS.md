@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.263.0](#v26300) — 2026-12-29 — Prospectar no HSV em um clique (extensão 0.2.0) (v0.263.0)
 - [v0.262.0](#v26200) — 2026-12-29 — Lembrete de Revisão com WhatsApp e mensagem pronta (v0.262.0)
 - [v0.261.1](#v26101) — 2026-12-29 — Orçamento do Átria sem o alarme falso da conta e sem o aviso da revisão (v0.261.1)
 - [v0.261.0](#v26100) — 2026-12-29 — Orçamento direto do Átria (extensão), Enviar no WhatsApp com a imagem copiada, larguras (v0.261.0)
@@ -47,6 +48,17 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v26300"></a>
+## 2026-12-29 — Prospectar no HSV em um clique (v0.263.0, extensão 0.2.0)
+
+**Causa:** NBS → copiar chassi → HSV → copiar passagens → Revisões → voltar ao NBS pelo nome e telefone → salvar → WhatsApp.
+**Feito:** `hsv.js` põe o botão no HSV; `prospeccao.ts` calcula, acha o contato pelo chassi (Previsões, depois orçamentos), salva e
+responde; o usuário não sai do HSV. A conversa abre pela página do HSV (https), onde o Chrome oferece "sempre permitir". Vencida não
+deixa lembrete atrasado e guarda `mensagemEm`, que avisa antes de repetir. O ícone da extensão tira a foto original do NBS
+(`activeTab`: o endereço do NBS não entra no repositório, que é público).
+**Validação:** `tests/prospeccao.test.tsx` e `prova-extensao.mjs` (8 provas). Falta conferir no HSV e no NBS de verdade.
+**Gotcha:** o NBS é tela remota (imagem). Tesseract errou chassi e telefone no print; as letras são de fonte fixa, dá para comparar.
 
 <a id="v26200"></a>
 ## 2026-12-29 — Lembrete de Revisão com WhatsApp e mensagem pronta (v0.262.0)

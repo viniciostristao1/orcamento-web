@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarArrowDown, Check, ClockArrowDown, ClockArrowUp, Copy, Eraser, PhoneOff, Zap, Plus, Search, StickyNote, Trash2, X } from 'lucide-react';
 import NeonCard from '../components/NeonCard';
 import ClearButton from '../components/ClearButton';
+import { MSG_HSV_RECEBIDO, ehPedidoHsv, prospectar, type RespostaHsv } from './utils/prospeccao';
 import BotaoWhats from '../components/BotaoWhats';
 import { BotaoRelogio, EditorLembrete } from '../components/LembreteRelogio';
 import { formatarLembrete, LEMBRETES_EVENTO } from '../utils/lembretes';
@@ -114,6 +115,19 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
       window.removeEventListener(LEMBRETES_EVENTO, recarregar);
       window.removeEventListener('storage', recarregar);
     };
+  }, []);
+
+  // Botão "Prospectar" da extensão no HSV: atende uma vez por clique e devolve o que a página deve mostrar.
+  useEffect(() => {
+    const atendidos = new Map<string, RespostaHsv>();
+    const ouvir = (e: MessageEvent) => {
+      if (e.source !== window || !ehPedidoHsv(e.data)) return;
+      const resposta = atendidos.get(e.data.id) ?? prospectar(e.data);
+      atendidos.set(e.data.id, resposta);
+      window.postMessage({ tipo: MSG_HSV_RECEBIDO, id: e.data.id, resposta }, '*');
+    };
+    window.addEventListener('message', ouvir);
+    return () => window.removeEventListener('message', ouvir);
   }, []);
 
   // Foto do filtro (data + busca) no momento do clique no aviso/sino: o item

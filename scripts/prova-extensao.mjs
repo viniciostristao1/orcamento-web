@@ -1,4 +1,4 @@
-// Prova a extensão (extensao/) num Chrome de verdade, com um Átria de mentira e dados inventados.
+// Prova a extensão (extensao/) num Chrome de verdade, com Átria, HSV e NBS de mentira e dados inventados.
 // Antes: npm run build. Uso: node scripts/prova-extensao.mjs <pasta temporária> [playwright-core/index.mjs] [chrome]
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,6 +10,10 @@ fs.mkdirSync(E, { recursive: true });
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', `${E}/k.pem`, '-out', `${E}/c.pem`, '-days', '2', '-subj', '/CN=teste'], { stdio: 'ignore' });
 fs.copyFileSync('dist/index.html', `${E}/Orcamento (99).html`);
 fs.cpSync('extensao', `${E}/ext`, { recursive: true });
+// No Chrome dele o clique no ícone libera a aba (activeTab); aqui não há esse clique, então a CÓPIA de prova ganha o endereço.
+const mf = JSON.parse(fs.readFileSync(`${E}/ext/manifest.json`, 'utf8'));
+mf.host_permissions.push('<all_urls>');
+fs.writeFileSync(`${E}/ext/manifest.json`, JSON.stringify(mf));
 
 const doc = (nome, n) => `<style>*{font:12px Arial;margin:0 0 6px}</style>${[
   'ORÇAMENTO DE SERVIÇOS COMPLEMENTARES', `Nº: 1000000000${n}`, `Nome Cliente: ${nome}`, `Telefone: (51) *******-000${n}`, 'Placa: TST1A23 KM: 1000',
@@ -26,8 +30,20 @@ const CASOS = [
 ];
 const fichas = CASOS.map(([, b], i) => `<div class="card"><h3>CLIENTE ${i + 1}</h3><p>Telefone: (51) 99999-000${i + 1}</p><p>Entrada: 28/12/2026</p><div><a>PDF Checklist</a>${b(i + 1)}</div></div>`).join('');
 const PDFS = {};
+/** HSV no formato dos prints: filtro com campos, dados do veículo e tabela com linhas "Outros". */
+const hsv = (chassi, veiculo, data, km) => `<form action="/x"><fieldset>Chassi: <input value="${chassi}"><input value="${veiculo}"><br>Abertura da OS: <input> a <input><button>Buscar</button></fieldset></form>
+<table><tr><td>Chassi: ${chassi}</td><td>Ano Fab./Mod.: 2019/2019</td></tr><tr><td>Veículo: ${veiculo}</td><td>Katashiki: GUN126L</td><td>Venda: 21/03/2019</td></tr></table>
+<table><tr><th>Posição</th><th>Abertura</th><th>KM</th><th>Distribuidor</th><th>OS</th><th>Sts</th><th>Item</th><th>Tipo</th><th>Descrição</th></tr>
+<tr><td>1</td><td>${data}</td><td>${km}</td><td><div>1421420 - LOJA</div><div>TESTE LTDA</div></td><td><a href="#">173502</a></td><td>F</td><td>1</td><td><a href="#">CSP</a></td><td>Revisao 07 TROCA</td></tr>
+<tr><td></td><td></td><td></td><td>Outros</td><td></td><td></td><td>2</td><td><a href="#">CSR</a></td><td>Balanceamento</td></tr>
+<tr><td>2</td><td>19/02/2020</td><td>9842</td><td>1421420 - LOJA</td><td>166017</td><td>F</td><td>1</td><td>CSP</td><td>1 REVISAO 10 000 GUN12690B1D33</td></tr></table>`;
+const NBS = '<canvas id=t width=900 height=500 style="width:450px"></canvas><canvas width=20 height=20></canvas><script>const c=t.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,900,500);c.fillStyle="#00f";c.fillText("CLIENTE TESTE",50,50)</script>';
 const srv = https.createServer({ key: fs.readFileSync(`${E}/k.pem`), cert: fs.readFileSync(`${E}/c.pem`) }, (q, r) => {
   const u = new URL(q.url, 'https://x');
+  if (q.headers.host.startsWith('sparts') || q.headers.host.startsWith('nbs')) {
+    const p = Object.fromEntries(u.searchParams);
+    return r.setHeader('content-type', 'text/html; charset=utf-8').end(`<meta charset=utf-8>${p.c ? hsv(p.c, p.v, p.d, p.k) : NBS}`);
+  }
   if (u.pathname.endsWith('imprimir.php')) {
     if (q.headers.host.startsWith('outro')) return r.writeHead(302, { location: `https://at.orcamento.app${q.url}` }).end();
     return r.setHeader('content-type', 'application/pdf').end(PDFS[u.searchParams.get('codCheckList')]);
@@ -37,7 +53,7 @@ const srv = https.createServer({ key: fs.readFileSync(`${E}/k.pem`), cert: fs.re
 const ctx = await chromium.launchPersistentContext(`${E}/perfil${Date.now()}`, {
   executablePath, headless: false,
   args: ['--headless=new', '--no-sandbox', `--disable-extensions-except=${E}/ext`, `--load-extension=${E}/ext`, '--ignore-certificate-errors',
-    '--host-resolver-rules=MAP at.orcamento.app 127.0.0.1:8443, MAP acampa.app 127.0.0.1:8443, MAP outro.exemplo 127.0.0.1:8443'],
+    '--host-resolver-rules=MAP at.orcamento.app 127.0.0.1:8443, MAP acampa.app 127.0.0.1:8443, MAP outro.exemplo 127.0.0.1:8443, MAP sparts.toyota.com.br 127.0.0.1:8443, MAP nbs.exemplo 127.0.0.1:8443'],
 });
 let falhas = 0;
 try {
@@ -60,6 +76,45 @@ try {
     const aviso = await g.locator('[data-orcamentos-web="aviso"]').allInnerTexts();
     console.log(bom ? 'OK   ' : 'FALHA', CASOS[i][0], bom ? '' : JSON.stringify({ nome, salvos, aviso, abas: [abas, ctx.pages().length] }));
   }
+  // HSV: o usuário não sai da página; o app calcula, salva e responde lá atrás.
+  const conferir = (nome, bom, extra) => { if (!bom) falhas++; console.log(bom ? 'OK   ' : 'FALHA', nome, bom ? '' : JSON.stringify(extra)); };
+  const h = await ctx.newPage();
+  const abrir = (c, d, k) => h.goto(`https://sparts.toyota.com.br/hsv/consulta/consultarChassi.jsf?${new URLSearchParams({ c, v: 'HILUX CD DSL 4X4 SRV AT', d, k })}`);
+  const dia = (meses) => { const x = new Date(); x.setMonth(x.getMonth() + meses); return x.toLocaleDateString('pt-BR'); };
+  const lista = () => app.evaluate(() => JSON.parse(localStorage.revisoes_historico_v1 ?? '[]'));
+  const caixa = h.locator('[data-orcamentos-web="hsv"] #txt');
+  await abrir('8AJBA3FS0S2345679', dia(-1), '110977');
+  await h.getByRole('button', { name: 'Prospectar' }).click();
+  await h.getByLabel('Nome do cliente').fill('cliente hsv');
+  await h.getByLabel('WhatsApp do cliente').fill('51 99999-0001');
+  if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-contato.png` });
+  await h.keyboard.press('Enter');
+  await h.getByText('Lembrete marcado').waitFor({ timeout: 8000 });
+  let l = await lista();
+  conferir('HSV: revisão longe só agenda', l.length === 1 && l[0].nome === 'CLIENTE HSV' && l[0].kmAlvo === 120977 && !!l[0].lembreteEm && h.url().includes('sparts'), [l, await caixa.innerText()]);
+  await abrir('8AJBA3FS0S2345680', dia(-13), '90000');
+  await h.getByRole('button', { name: 'Prospectar' }).click();
+  await h.getByLabel('Nome do cliente').fill('CLIENTE VENCIDO');
+  await h.getByLabel('WhatsApp do cliente').fill('51999990002');
+  await h.keyboard.press('Enter');
+  const zap = h.getByRole('link', { name: 'Abrir o WhatsApp' });
+  await zap.waitFor({ timeout: 8000 });
+  if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-vencida.png` });
+  l = await lista();
+  const href = decodeURIComponent(await zap.getAttribute('href'));
+  conferir('HSV: vencida abre a mensagem', l.length === 2 && l[0].lembreteEm === null && href.startsWith('whatsapp://send/?phone=5551999990002&text=') && href.includes('sua HILUX'), [l, href]);
+  await abrir('8AJBA3FS0S2345680', dia(-13), '90000');
+  await h.getByRole('button', { name: 'Prospectar' }).click();
+  await h.getByText('já abriu a mensagem').waitFor({ timeout: 8000 });
+  conferir('HSV: contato conhecido dispensa digitar e avisa a repetição', (await lista()).length === 2, await caixa.innerText());
+  // Foto do NBS pelo ícone da extensão: no tamanho original, sem o zoom da tela.
+  const nbs = await ctx.newPage();
+  await nbs.goto('https://nbs.exemplo/software/html5.html');
+  const [baixado] = await Promise.all([
+    nbs.waitForEvent('download', { timeout: 8000 }),
+    ctx.serviceWorkers()[0].evaluate(async () => { const [a] = await chrome.tabs.query({ url: '*://nbs.exemplo/*' }); await fotografar(a); }),
+  ]);
+  conferir('NBS: foto original', baixado.suggestedFilename() === 'NBS-original-900x500-1.png', baixado.suggestedFilename());
 } finally {
   await ctx.close();
   srv.close();
