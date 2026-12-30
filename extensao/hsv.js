@@ -1,5 +1,5 @@
 /*
- * Roda dentro do HSV (Toyota). Com um veículo na tela, põe o botão "Prospectar": manda o texto da página ao Orçamentos
+ * Roda dentro do HSV (Toyota). Com um veículo na tela, põe o botão "+" (Prospectar): manda o texto da página ao Orçamentos
  * Web, que calcula a próxima revisão, salva e responde. Só lê a página; não busca nem muda nada no HSV.
  */
 (() => {
@@ -34,16 +34,21 @@
       * { box-sizing: border-box; font-family: system-ui, sans-serif }
       .caixa { width: 340px; margin-bottom: 12px; padding: 16px; border-radius: 14px; background: #1e293b; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 15px; line-height: 1.45 }
       .caixa.erro { background: #b91c1c }
+      .caixa.ok { background: #166534 }
+      .caixa.ok .links #abrir { background: #fff; color: #166534 }
+      #titulo { font-size: 17px; font-weight: 700; margin-bottom: 4px }
+      #titulo:empty { display: none }
       .caixa[hidden], form[hidden], .links[hidden] { display: none }
       p { margin: 0; white-space: pre-line }
       form, .links { margin-top: 12px; display: grid; gap: 8px }
       input { width: 100%; padding: 10px 12px; border: 1px solid #64748b; border-radius: 8px; background: #fff; color: #0f172a; font-size: 15px }
       button, a { display: block; width: 100%; padding: 11px 16px; border: 0; border-radius: 10px; background: #15803d; color: #fff; font-size: 15px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer }
       a.leve { padding: 4px; background: none; font-weight: 400; font-size: 13px; text-decoration: underline }
-      #ir { width: 340px; padding: 15px; font-size: 17px; box-shadow: 0 6px 20px rgba(0,0,0,.3) }
+      #ir { width: 40px; height: 40px; margin-left: auto; padding: 0; border-radius: 50%; font-size: 24px; line-height: 40px; box-shadow: 0 3px 10px rgba(0,0,0,.3) }
       button:disabled { opacity: .6; cursor: default }
     </style>
     <div class="caixa" role="status" hidden>
+      <p id="titulo"></p>
       <p id="txt"></p>
       <form hidden>
         <input id="nome" placeholder="Nome do cliente" aria-label="Nome do cliente" maxlength="60" autocomplete="off">
@@ -52,7 +57,7 @@
       </form>
       <div class="links" hidden><a id="abrir">Abrir o WhatsApp</a><a id="web" class="leve" target="_blank" rel="noopener">Não abriu? Abrir pelo navegador</a></div>
     </div>
-    <button id="ir" type="button">Prospectar</button>`;
+    <button id="ir" type="button" aria-label="Prospectar" title="Prospectar: salvar na Lista de Previsões">+</button>`;
   document.documentElement.appendChild(casa);
   const q = (s) => raiz.querySelector(s);
   const caixa = q('.caixa');
@@ -60,22 +65,37 @@
   const links = q('.links');
   const ir = q('#ir');
 
-  const mostrar = (texto, erro) => {
+  /** tipo: '' (informação), 'ok' (salvo, verde) ou 'erro' (vermelho). */
+  const mostrar = (texto, tipo = '', titulo = '') => {
+    q('#titulo').textContent = titulo;
     q('#txt').textContent = texto;
-    caixa.classList.toggle('erro', !!erro);
+    caixa.classList.toggle('erro', tipo === 'erro');
+    caixa.classList.toggle('ok', tipo === 'ok');
     caixa.hidden = false;
     form.hidden = true;
     links.hidden = true;
   };
 
+  /** O botão vira ✓ depois de salvar e volta a "+" no próximo veículo. */
+  const marcar = (salvo) => { ir.textContent = salvo ? '✓' : '+'; };
+
   const pedir = async (nome, telefone) => {
+    const digitando = !form.hidden;
+    const doVeiculo = chassi;
+    // Falhou no meio: o que ele digitou continua ali para tentar de novo.
+    const falhou = (texto) => { mostrar(texto, 'erro'); form.hidden = !digitando; };
+    mostrar(digitando ? 'Salvando…' : 'Consultando…');
     const botoes = [ir, form.querySelector('button')];
     botoes.forEach((b) => { b.disabled = true; });
     try {
       const r = await chrome.runtime.sendMessage({ tipo: 'prospectar', texto: textoDaPagina(), nome, telefone });
-      if (!r?.ok) return mostrar(r?.erro || 'Não deu certo. Tente de novo.', true);
+      if (!r?.ok) return falhou(r?.erro || 'Não deu certo. Tente de novo.');
       const o = r.resposta;
-      mostrar([[o.nome, o.telefone].filter(Boolean).join(' · '), o.texto].filter(Boolean).join('\n'), o.estado === 'erro');
+      // O app só responde estes dois estados depois de conferir que gravou.
+      const salvo = o.estado === 'agendado' || o.estado === 'mensagem';
+      mostrar([[o.nome, o.telefone].filter(Boolean).join(' · '), o.texto].filter(Boolean).join('\n'),
+        salvo ? 'ok' : o.estado === 'erro' ? 'erro' : '', salvo ? '✓ Salvo na Lista de Previsões' : '');
+      if (salvo && doVeiculo === chassi) marcar(true);
       if (o.estado === 'falta-contato') {
         form.hidden = false;
         q('#nome').value = o.nome;
@@ -88,7 +108,7 @@
         if (o.abrir) q('#abrir').click();
       }
     } catch {
-      mostrar('A extensão foi atualizada: aperte F5 no HSV e tente de novo.', true);
+      falhou('A extensão foi atualizada: aperte F5 no HSV e tente de novo.');
     } finally {
       botoes.forEach((b) => { b.disabled = false; });
     }
@@ -102,15 +122,18 @@
   // O que se digita na caixinha não chega aos atalhos da página.
   for (const t of ['keydown', 'keypress', 'keyup']) casa.addEventListener(t, (e) => e.stopPropagation());
 
-  // O HSV pode trocar o resultado sem recarregar: veículo novo fecha a caixinha do anterior.
+  // O HSV pode trocar o resultado sem recarregar: só um veículo DIFERENTE fecha a caixinha (redesenhar o mesmo, não).
   let chassi = '';
   let marcado = 0;
   const conferir = () => {
     marcado = 0;
     const tem = temVeiculo();
     const atual = tem ? (document.body.innerText.match(/Chassi:\s*([A-Z0-9]{17})\b/i) || [])[1] : '';
-    if (atual !== chassi) caixa.hidden = true;
-    chassi = atual;
+    if (tem && atual !== chassi) {
+      caixa.hidden = true;
+      marcar(false);
+      chassi = atual;
+    }
     casa.style.display = tem ? 'block' : 'none';
   };
   new MutationObserver(() => { if (!marcado) marcado = setTimeout(conferir, 300); }).observe(document.body, { childList: true, subtree: true });

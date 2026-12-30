@@ -1,7 +1,8 @@
 # Extensão "Átria e HSV → Orçamentos Web"
 
-**HSV:** com um veículo na tela, o botão **Prospectar** manda o texto da página ao app, que calcula, salva e responde. Vencida:
+**HSV:** com um veículo na tela, o botão **+** (Prospectar) manda o texto da página ao app, que calcula, salva e responde. Vencida:
 abre o WhatsApp com a mensagem pronta. Longe: só marca o lembrete. Sem contato conhecido: pede nome e telefone ali mesmo.
+Salvou: caixinha verde "Salvo na Lista de Previsões" e o botão vira ✓ até o próximo veículo.
 **Ícone da extensão:** baixa uma foto da tela do NBS no tamanho original (para ensinar a leitura das letras; provisório).
 
 ## Átria

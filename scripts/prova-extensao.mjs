@@ -88,8 +88,20 @@ try {
   await h.getByLabel('Nome do cliente').fill('cliente hsv');
   await h.getByLabel('WhatsApp do cliente').fill('51 99999-0001');
   if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-contato.png` });
+  const mais = h.getByRole('button', { name: 'Prospectar' });
+  const antes = [await mais.innerText(), (await mais.boundingBox()).width];
   await h.keyboard.press('Enter');
   await h.getByText('Lembrete marcado').waitFor({ timeout: 8000 });
+  if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-salvo.png` });
+  // O HSV some com o resultado e redesenha o MESMO veículo: a confirmação continua; veículo diferente a fecha.
+  const salvo = h.getByText('Salvo na Lista de Previsões');
+  await h.evaluate(async () => { const b = document.body; const s = b.innerHTML; b.innerHTML = ''; await new Promise((r) => setTimeout(r, 600)); b.innerHTML = s; });
+  await h.waitForTimeout(600);
+  const depois = [await mais.innerText(), await salvo.isVisible()];
+  await h.evaluate(() => { document.body.innerHTML = document.body.innerHTML.replaceAll('8AJBA3FS0S2345679', '8AJBA3FS0S2345678'); });
+  await h.waitForTimeout(600);
+  const outro = [await mais.innerText(), await salvo.isVisible()];
+  conferir('HSV: "+" pequeno, confirma e só fecha em outro veículo', JSON.stringify([antes, depois, outro]) === '[["+",40],["✓",true],["+",false]]', [antes, depois, outro]);
   let l = await lista();
   conferir('HSV: revisão longe só agenda', l.length === 1 && l[0].nome === 'CLIENTE HSV' && l[0].kmAlvo === 120977 && !!l[0].lembreteEm && h.url().includes('sparts'), [l, await caixa.innerText()]);
   await abrir('8AJBA3FS0S2345680', dia(-13), '90000');
@@ -99,6 +111,7 @@ try {
   await h.keyboard.press('Enter');
   const zap = h.getByRole('link', { name: 'Abrir o WhatsApp' });
   await zap.waitFor({ timeout: 8000 });
+  await h.getByText('Salvo na Lista de Previsões').waitFor({ timeout: 2000 });
   if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-vencida.png` });
   l = await lista();
   const href = decodeURIComponent(await zap.getAttribute('href'));

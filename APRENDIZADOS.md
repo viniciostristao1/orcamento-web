@@ -58,6 +58,9 @@ responde; o usuário não sai do HSV. A conversa abre pela página do HSV (https
 deixa lembrete atrasado e guarda `mensagemEm`, que avisa antes de repetir. O ícone da extensão tira a foto original do NBS
 (`activeTab`: o endereço do NBS não entra no repositório, que é público).
 **Validação:** `tests/prospeccao.test.tsx` e `prova-extensao.mjs` (8 provas). Falta conferir no HSV e no NBS de verdade.
+**Ajuste 30/12 (extensão 0.2.1):** funcionou no HSV de verdade, mas o usuário achou o botão grande e não viu resposta ao salvar. Botão
+virou "+" de 40px; caixinha verde "Salvo na Lista de Previsões" e ✓ no botão; "Salvando…" durante a espera; o HSV redesenhar o mesmo
+veículo não fecha mais a caixinha (causa provável, não confirmada no HSV real). O app não mudou.
 **Gotcha:** o NBS é tela remota (imagem). Tesseract errou chassi e telefone no print; as letras são de fonte fixa, dá para comparar.
 
 <a id="v26200"></a>
