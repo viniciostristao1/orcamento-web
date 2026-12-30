@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.263.1](#v26301) — 2026-12-30 — Contatado conclui o lembrete de Revisão (v0.263.1)
 - [v0.263.0](#v26300) — 2026-12-29 — Prospectar no HSV em um clique (extensão 0.2.0) (v0.263.0)
 - [v0.262.0](#v26200) — 2026-12-29 — Lembrete de Revisão com WhatsApp e mensagem pronta (v0.262.0)
 - [v0.261.1](#v26101) — 2026-12-29 — Orçamento do Átria sem o alarme falso da conta e sem o aviso da revisão (v0.261.1)
@@ -48,6 +49,15 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v26301"></a>
+## 2026-12-30 — Contatado conclui o lembrete de Revisão (v0.263.1)
+
+**Causa:** marcar a caixinha OK só gravava `chamado`; o lembrete seguia no alto, no sino e no calendário.
+**Feito:** `atualizarChamadoRevisao` tira o `lembreteEm` e o guarda em `lembreteGuardado` (desmarcar devolve) e avisa as telas.
+`limparLembretesDeContatados` roda uma vez na abertura: conclui os vencidos já contatados cuja data é a da previsão.
+**Validação:** `tests/revisoes_contatado_lembrete.test.tsx` (falhava antes) e a suíte inteira.
+**Gotcha:** não filtrar lembrete por `chamado`: recolar o chassi mantém `chamado`, e o lembrete da próxima revisão sumiria calado.
 
 <a id="v26300"></a>
 ## 2026-12-29 — Prospectar no HSV em um clique (v0.263.0, extensão 0.2.0)

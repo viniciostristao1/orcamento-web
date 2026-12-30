@@ -35,6 +35,8 @@ export interface RevisaoAgendada {
   ritmoKmPorDia?: number | null;
   /** Lembrete com data/hora (botão relógio; ISO "YYYY-MM-DDTHH:mm"). */
   lembreteEm?: string | null;
+  /** Lembrete que valia quando foi marcado como contatado: desmarcar devolve. Sai quando o usuário marca outro. */
+  lembreteGuardado?: string | null;
   /** Já chamei (segundo contato): caixinha da lista que acinzenta o item. */
   chamado?: boolean;
   /** Último dia (dd/mm/aaaa) em que a mensagem foi aberta pelo botão do HSV: avisa antes de repetir. */
@@ -283,6 +285,7 @@ export function adicionarAhistoricoRevisoes(
       telefone: novo.telefone.trim() || atual.telefone,
       chamado: novo.chamado ?? atual.chamado,
       nota: novo.nota ?? atual.nota,
+      lembreteGuardado: undefined, // previsão nova manda no lembrete
       id: atual.id,
       criadoEm: atual.criadoEm,
       adicionadoEm: agora,
@@ -359,6 +362,7 @@ export function atualizarDataPrevista(
           ...r,
           dataPrevista,
           lembreteEm: dataPtBrParaISOManha(dataPrevista, r.lembreteEm) ?? r.lembreteEm,
+          lembreteGuardado: undefined,
         }
       : r,
   );
@@ -382,6 +386,7 @@ export function atualizarLembreteRevisao(
       ? {
           ...r,
           lembreteEm,
+          lembreteGuardado: undefined,
           observacao: observacao === undefined ? r.observacao : observacao.trim().slice(0, 120),
         }
       : r,
@@ -392,8 +397,9 @@ export function atualizarLembreteRevisao(
 }
 
 /**
- * Marca/desmarca "já chamei" (segundo contato). Salva na hora;
- * o item fica acinzentado na lista.
+ * Marca/desmarca "já chamei" (segundo contato). Salva na hora; o item fica acinzentado na lista.
+ * Contatado conclui o lembrete (alto da página, sino e calendário) e o guarda no item; desmarcar devolve.
+ * Lembrete marcado DEPOIS num contatado vale normalmente: por isso não se filtra por `chamado` ao listar.
  */
 export function atualizarChamadoRevisao(
   id: string,
@@ -401,10 +407,39 @@ export function atualizarChamadoRevisao(
   storage: Storage = localStorage,
 ): RevisaoAgendada[] {
   const out = listarHistoricoRevisoes(storage).map((r) =>
-    r.id === id ? { ...r, chamado } : r,
+    r.id === id ? (chamado ? concluirPorContato(r) : { ...r, chamado, lembreteEm: r.lembreteEm ?? r.lembreteGuardado ?? null, lembreteGuardado: undefined }) : r,
   );
   gravar(out, storage);
+  avisarLembretesMudaram();
   return out;
+}
+
+const concluirPorContato = (r: RevisaoAgendada): RevisaoAgendada => ({
+  ...r,
+  chamado: true,
+  lembreteEm: null,
+  lembreteGuardado: r.lembreteEm ?? r.lembreteGuardado,
+});
+
+const CONTATADOS_LIMPOS_KEY = 'revisoes_contatados_limpos_v1';
+
+/**
+ * Uma vez só (v0.263.1): contatados de antes ficaram com o lembrete vencido preso no alto. Conclui os vencidos cuja data
+ * é a da própria previsão (o automático); reprogramado à mão ou ainda por vir pode ser de propósito e fica.
+ */
+export function limparLembretesDeContatados(agora: number = Date.now(), storage: Storage = localStorage): void {
+  try {
+    if (storage.getItem(CONTATADOS_LIMPOS_KEY)) return;
+    const lista = listarHistoricoRevisoes(storage);
+    const preso = (r: RevisaoAgendada): boolean => {
+      const t = tempoLembreteRevisao(r?.lembreteEm);
+      return !!r?.chamado && t !== null && t <= agora && isoParaDataPtBr(r.lembreteEm) === (r.dataPrevista ?? '').trim();
+    };
+    if (lista.some(preso)) gravar(lista.map((r) => (preso(r) ? concluirPorContato(r) : r)), storage);
+    storage.setItem(CONTATADOS_LIMPOS_KEY, '1');
+  } catch {
+    /* cota/privacidade: tenta na próxima abertura */
+  }
 }
 
 /**

@@ -790,7 +790,7 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                           checked={!!item.chamado}
                           onChange={(e) => setLista(atualizarChamadoRevisao(item.id, e.target.checked))}
                           aria-label="Marcar como chamado"
-                          title="Já chamei (segundo contato): acinzenta o item"
+                          title="Já chamei: vai para Contatados e conclui o lembrete"
                           className="w-5 h-5 accent-amber-500 cursor-pointer"
                         />
                     </td>
