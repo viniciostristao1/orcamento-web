@@ -57,6 +57,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 **Feito:** `atualizarChamadoRevisao` tira o `lembreteEm` e o guarda em `lembreteGuardado` (desmarcar devolve) e avisa as telas.
 `limparLembretesDeContatados` roda uma vez na abertura: conclui os vencidos já contatados cuja data é a da previsão.
 **Validação:** `tests/revisoes_contatado_lembrete.test.tsx` (falhava antes) e a suíte inteira.
+**Ajuste (v0.263.2):** o clique na caixinha do alto também concluía; em Revisão agora só leva ao cliente. Orçamento e flyer seguem concluindo.
 **Gotcha:** não filtrar lembrete por `chamado`: recolar o chassi mantém `chamado`, e o lembrete da próxima revisão sumiria calado.
 
 <a id="v26300"></a>

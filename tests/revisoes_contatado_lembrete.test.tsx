@@ -24,6 +24,7 @@ const nomes = () => listarTodosLembretes().map((l) => l.rotulo);
 
 beforeEach(() => {
   cleanup();
+  Element.prototype.scrollIntoView = () => {}; // o jsdom não rola a tela
   localStorage.clear();
 });
 
@@ -82,5 +83,18 @@ describe('contatado conclui o lembrete de Revisão', () => {
     const linha = screen.getByDisplayValue('CLIENTE 1').closest('tr') as HTMLElement;
     fireEvent.click(within(linha).getByLabelText('Marcar como chamado'));
     expect([noAlto('CLIENTE 1'), noAlto('CLIENTE 2')]).toEqual([0, 1]);
+  });
+
+  // Relato 30/12/2026: o clique na caixinha levava ao cliente, mas já apagava o lembrete.
+  it('na tela: clicar na caixinha leva ao cliente sem concluir; só o OK conclui', () => {
+    semear([item(1)]);
+    render(<App />);
+    const caixinha = () => screen.queryByRole('button', { name: 'Ir para revisão CLIENTE 1' });
+    fireEvent.click(caixinha() as HTMLElement);
+    expect(caixinha()).not.toBeNull();
+    expect(caixinha()?.title).toContain('sem concluir');
+    expect(listarHistoricoRevisoes()[0].lembreteEm).toBe('2026-01-20T09:00');
+    fireEvent.click(screen.getByLabelText('Marcar como chamado'));
+    expect(caixinha()).toBeNull();
   });
 });

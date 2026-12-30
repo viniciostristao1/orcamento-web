@@ -14,7 +14,6 @@ import NotasGerais from './components/NotasGerais';
 import LembreteHistorico from './components/LembreteHistorico';
 import { atualizarLembreteHistorico } from './utils/historico';
 import { atualizarLembreteFlyer } from './tire/utils/historicoFlyer';
-import { atualizarLembreteRevisao } from './revisoes/utils/historicoRevisoes';
 import {
   LEMBRETES_EVENTO,
   avisarLembretesMudaram,
@@ -91,7 +90,8 @@ const AppInterno: React.FC = () => {
   };
 
   // Clique no botão principal da caixinha: históricos trocam para a aba certa,
-  // abrem o histórico no cartão e concluem o lembrete. Rápido não tem cartão:
+  // abrem o histórico no cartão e concluem o lembrete; Revisão só leva à lista
+  // (quem conclui é o OK de lá). Rápido não tem cartão:
   // abre o sino no item (sem concluir, para poder reprogramar/vê-lo).
   const [flyerHistVez, setFlyerHistVez] = useState(0);
   const irParaLembrete = (item: LembreteVencido) => {
@@ -109,7 +109,6 @@ const AppInterno: React.FC = () => {
         id: item.id,
         vez: (d?.vez ?? 0) + 1,
       }));
-      atualizarLembreteRevisao(item.id, null);
     } else {
       setAba(item.origem === 'flyer' ? 'pneus' : 'orcamentos');
       setIrParaHistorico((d) => ({

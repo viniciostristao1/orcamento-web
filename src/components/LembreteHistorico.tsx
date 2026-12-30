@@ -67,7 +67,9 @@ const LembreteHistorico: React.FC<LembreteHistoricoProps> = ({ item, onIrPara, o
   const tituloIr =
     item.origem === 'rapido'
       ? `Ver "${item.rotulo}" no sino (sem concluir)`
-      : `Abrir ${item.origem === 'flyer' ? 'flyer' : item.origem === 'revisao' ? 'revisão' : 'orçamento'} ${item.rotulo} (conclui o lembrete)`;
+      : item.origem === 'revisao'
+        ? `Ver ${item.rotulo} na lista (sem concluir: marque o OK lá)`
+        : `Abrir ${item.origem === 'flyer' ? 'flyer' : 'orçamento'} ${item.rotulo} (conclui o lembrete)`;
   const hora = formatarLembrete(item.quando);
 
   return (
