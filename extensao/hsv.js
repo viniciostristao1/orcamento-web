@@ -32,22 +32,27 @@
   raiz.innerHTML = `
     <style>
       * { box-sizing: border-box; font-family: system-ui, sans-serif }
-      .caixa { width: 340px; margin-bottom: 12px; padding: 16px; border-radius: 14px; background: #1e293b; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 15px; line-height: 1.45 }
+      .caixa { position: relative; width: 256px; margin-bottom: 8px; padding: 12px; border-radius: 12px; background: #1e293b; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 13px; line-height: 1.4 }
       .caixa.erro { background: #b91c1c }
       .caixa.ok { background: #166534 }
       .caixa.ok .links #abrir { background: #fff; color: #166534 }
-      #titulo { font-size: 17px; font-weight: 700; margin-bottom: 4px }
+      #titulo { font-size: 14px; font-weight: 700; margin-bottom: 2px }
       #titulo:empty { display: none }
       .caixa[hidden], form[hidden], .links[hidden] { display: none }
       p { margin: 0; white-space: pre-line }
-      form, .links { margin-top: 12px; display: grid; gap: 8px }
-      input { width: 100%; padding: 10px 12px; border: 1px solid #64748b; border-radius: 8px; background: #fff; color: #0f172a; font-size: 15px }
-      button, a { display: block; width: 100%; padding: 11px 16px; border: 0; border-radius: 10px; background: #15803d; color: #fff; font-size: 15px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer }
-      a.leve { padding: 4px; background: none; font-weight: 400; font-size: 13px; text-decoration: underline }
-      #ir { width: 40px; height: 40px; margin-left: auto; padding: 0; border-radius: 50%; font-size: 24px; line-height: 40px; box-shadow: 0 3px 10px rgba(0,0,0,.3) }
+      #titulo, #titulo:empty + #txt { padding-right: 22px }
+      form, .links { margin-top: 8px; display: grid; gap: 6px }
+      input { width: 100%; padding: 7px 9px; border: 1px solid #64748b; border-radius: 7px; background: #fff; color: #0f172a; font-size: 13px }
+      button, a { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 8px; background: #15803d; color: #fff; font-size: 13px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer }
+      a.leve { padding: 2px; background: none; font-weight: 400; font-size: 12px; text-decoration: underline }
+      #ir { display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; padding: 0; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,.3) }
+      #fechar { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; background: none; opacity: .8 }
+      #fechar:hover { opacity: 1; background: rgba(255,255,255,.18) }
+      svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
       button:disabled { opacity: .6; cursor: default }
     </style>
     <div class="caixa" role="status" hidden>
+      <button id="fechar" type="button" aria-label="Fechar" title="Fechar"><svg width="10" height="10" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
       <p id="titulo"></p>
       <p id="txt"></p>
       <form hidden>
@@ -57,7 +62,7 @@
       </form>
       <div class="links" hidden><a id="abrir">Abrir o WhatsApp</a><a id="web" class="leve" target="_blank" rel="noopener">Não abriu? Abrir pelo navegador</a></div>
     </div>
-    <button id="ir" type="button" aria-label="Prospectar" title="Prospectar: salvar na Lista de Previsões">+</button>`;
+    <button id="ir" type="button"><svg width="14" height="14" viewBox="0 0 16 16"><path/></svg></button>`;
   document.documentElement.appendChild(casa);
   const q = (s) => raiz.querySelector(s);
   const caixa = q('.caixa');
@@ -66,7 +71,10 @@
   const ir = q('#ir');
 
   /** tipo: '' (informação), 'ok' (salvo, verde) ou 'erro' (vermelho). */
+  let relogio = 0;
+  const fechar = () => { clearTimeout(relogio); caixa.hidden = true; };
   const mostrar = (texto, tipo = '', titulo = '') => {
+    clearTimeout(relogio);
     q('#titulo').textContent = titulo;
     q('#txt').textContent = texto;
     caixa.classList.toggle('erro', tipo === 'erro');
@@ -77,7 +85,13 @@
   };
 
   /** O botão vira ✓ depois de salvar e volta a "+" no próximo veículo. */
-  const marcar = (salvo) => { ir.textContent = salvo ? '✓' : '+'; };
+  const marcar = (salvo) => {
+    // Desenhados, não digitados: ficam no centro exato em qualquer fonte.
+    ir.querySelector('path').setAttribute('d', salvo ? 'M2 8.5l4 4 8-9' : 'M8 1v14M1 8h14');
+    ir.setAttribute('aria-label', salvo ? 'Salvo. Prospectar de novo' : 'Prospectar');
+    ir.title = salvo ? 'Salvo na Lista de Previsões' : 'Prospectar: salvar na Lista de Previsões';
+  };
+  marcar(false);
 
   const pedir = async (nome, telefone) => {
     const digitando = !form.hidden;
@@ -94,12 +108,16 @@
       // O app só responde estes dois estados depois de conferir que gravou.
       const salvo = o.estado === 'agendado' || o.estado === 'mensagem';
       mostrar([[o.nome, o.telefone].filter(Boolean).join(' · '), o.texto].filter(Boolean).join('\n'),
-        salvo ? 'ok' : o.estado === 'erro' ? 'erro' : '', salvo ? '✓ Salvo na Lista de Previsões' : '');
+        salvo ? 'ok' : o.estado === 'erro' ? 'erro' : '', salvo ? 'Salvo na Lista de Previsões' : '');
+      if (salvo) form.reset();
       if (salvo && doVeiculo === chassi) marcar(true);
+      // Some sozinha em 3 s e fica o ✓. Com o botão do WhatsApp ou um "confira" para ler, espera o usuário fechar.
+      if (o.estado === 'agendado' && !/confira/i.test(o.texto)) relogio = setTimeout(fechar, 3000);
       if (o.estado === 'falta-contato') {
         form.hidden = false;
-        q('#nome').value = o.nome;
-        q('#tel').value = telefone || o.telefone;
+        // Fechou no × e voltou: o que já tinha digitado para ESTE veículo continua (outro veículo limpa o formulário).
+        q('#nome').value = o.nome || q('#nome').value;
+        q('#tel').value = telefone || o.telefone || q('#tel').value;
         (o.nome ? q('#tel') : q('#nome')).focus();
       } else if (o.estado === 'mensagem') {
         links.hidden = false;
@@ -114,6 +132,7 @@
     }
   };
 
+  q('#fechar').addEventListener('click', fechar);
   ir.addEventListener('click', () => void pedir('', ''));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -130,7 +149,8 @@
     const tem = temVeiculo();
     const atual = tem ? (document.body.innerText.match(/Chassi:\s*([A-Z0-9]{17})\b/i) || [])[1] : '';
     if (tem && atual !== chassi) {
-      caixa.hidden = true;
+      fechar();
+      form.reset();
       marcar(false);
       chassi = atual;
     }

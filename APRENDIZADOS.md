@@ -61,6 +61,9 @@ deixa lembrete atrasado e guarda `mensagemEm`, que avisa antes de repetir. O íc
 **Ajuste 30/12 (extensão 0.2.1):** funcionou no HSV de verdade, mas o usuário achou o botão grande e não viu resposta ao salvar. Botão
 virou "+" de 40px; caixinha verde "Salvo na Lista de Previsões" e ✓ no botão; "Salvando…" durante a espera; o HSV redesenhar o mesmo
 veículo não fecha mais a caixinha (causa provável, não confirmada no HSV real). O app não mudou.
+**Extensão 0.2.2 (30/12):** confirmação vista por ele no HSV real; botão de 32px com o sinal desenhado (centrado), janelas menores e com ×,
+a verde some em 3 s e fica o ✓ (com o botão do WhatsApp ou um "confira", espera ele fechar). Na prova, a pergunta "Abrir o WhatsApp?" sem
+resposta segura os cliques da aba: usar aba nova.
 **Gotcha:** o NBS é tela remota (imagem). Tesseract errou chassi e telefone no print; as letras são de fonte fixa, dá para comparar.
 
 <a id="v26200"></a>

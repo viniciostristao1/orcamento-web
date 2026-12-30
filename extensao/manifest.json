@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Átria e HSV → Orçamentos Web",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Átria: botão Gerar orçamento. HSV: botão Prospectar, com a mensagem do WhatsApp pronta.",
   "minimum_chrome_version": "120",
   "permissions": [

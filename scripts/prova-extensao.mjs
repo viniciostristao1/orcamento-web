@@ -89,7 +89,16 @@ try {
   await h.getByLabel('WhatsApp do cliente').fill('51 99999-0001');
   if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-contato.png` });
   const mais = h.getByRole('button', { name: 'Prospectar' });
-  const antes = [await mais.innerText(), (await mais.boundingBox()).width];
+  const estado = async () => ((await mais.getAttribute('aria-label')).startsWith('Salvo') ? '✓' : '+');
+  // × fecha; voltar no "+" mantém o que já estava digitado.
+  await h.getByRole('button', { name: 'Fechar' }).click();
+  const fechou = !(await h.getByLabel('Nome do cliente').isVisible());
+  await mais.click();
+  await h.getByLabel('WhatsApp do cliente').waitFor();
+  conferir('HSV: × fecha e o digitado continua', fechou && (await h.getByLabel('Nome do cliente').inputValue()) === 'cliente hsv' && (await h.getByLabel('WhatsApp do cliente').inputValue()) === '51 99999-0001', fechou);
+  // Centro do sinal × centro do botão.
+  const desvio = await mais.evaluate((b) => { const c = (r) => [r.x + r.width / 2, r.y + r.height / 2]; const [x, y] = c(b.getBoundingClientRect()); const [u, v] = c(b.querySelector('path').getBoundingClientRect()); return Math.max(Math.abs(x - u), Math.abs(y - v)); });
+  const antes = [await estado(), (await mais.boundingBox()).width, desvio < 0.6];
   await h.keyboard.press('Enter');
   await h.getByText('Lembrete marcado').waitFor({ timeout: 8000 });
   if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-salvo.png` });
@@ -97,11 +106,13 @@ try {
   const salvo = h.getByText('Salvo na Lista de Previsões');
   await h.evaluate(async () => { const b = document.body; const s = b.innerHTML; b.innerHTML = ''; await new Promise((r) => setTimeout(r, 600)); b.innerHTML = s; });
   await h.waitForTimeout(600);
-  const depois = [await mais.innerText(), await salvo.isVisible()];
+  const depois = [await estado(), await salvo.isVisible()];
+  await h.waitForTimeout(2600);
+  const sozinha = [await estado(), await salvo.isVisible()];
   await h.evaluate(() => { document.body.innerHTML = document.body.innerHTML.replaceAll('8AJBA3FS0S2345679', '8AJBA3FS0S2345678'); });
   await h.waitForTimeout(600);
-  const outro = [await mais.innerText(), await salvo.isVisible()];
-  conferir('HSV: "+" pequeno, confirma e só fecha em outro veículo', JSON.stringify([antes, depois, outro]) === '[["+",40],["✓",true],["+",false]]', [antes, depois, outro]);
+  const outro = [await estado(), await salvo.isVisible(), await h.getByLabel('Nome do cliente').inputValue()];
+  conferir('HSV: "+" pequeno e centrado, confirma, some em 3 s e fica o ✓', JSON.stringify([antes, depois, sozinha, outro]) === '[["+",32,true],["✓",true],["✓",false],["+",false,""]]', [antes, depois, sozinha, outro, desvio]);
   let l = await lista();
   conferir('HSV: revisão longe só agenda', l.length === 1 && l[0].nome === 'CLIENTE HSV' && l[0].kmAlvo === 120977 && !!l[0].lembreteEm && h.url().includes('sparts'), [l, await caixa.innerText()]);
   await abrir('8AJBA3FS0S2345680', dia(-13), '90000');
@@ -113,13 +124,17 @@ try {
   await zap.waitFor({ timeout: 8000 });
   await h.getByText('Salvo na Lista de Previsões').waitFor({ timeout: 2000 });
   if (process.argv[5]) await h.screenshot({ path: `${process.argv[5]}/hsv-vencida.png` });
+  await h.waitForTimeout(3500);
+  conferir('HSV: com o WhatsApp a caixinha espera', await zap.isVisible());
   l = await lista();
   const href = decodeURIComponent(await zap.getAttribute('href'));
   conferir('HSV: vencida abre a mensagem', l.length === 2 && l[0].lembreteEm === null && href.startsWith('whatsapp://send/?phone=5551999990002&text=') && href.includes('sua HILUX'), [l, href]);
-  await abrir('8AJBA3FS0S2345680', dia(-13), '90000');
-  await h.getByRole('button', { name: 'Prospectar' }).click();
-  await h.getByText('já abriu a mensagem').waitFor({ timeout: 8000 });
-  conferir('HSV: contato conhecido dispensa digitar e avisa a repetição', (await lista()).length === 2, await caixa.innerText());
+  // Aba nova: a pergunta "Abrir o WhatsApp?" do Chrome fica sem resposta aqui e segura os cliques da aba anterior.
+  const h2 = await ctx.newPage();
+  await h2.goto(h.url());
+  await h2.getByRole('button', { name: 'Prospectar' }).click();
+  await h2.getByText('já abriu a mensagem').waitFor({ timeout: 8000 });
+  conferir('HSV: contato conhecido dispensa digitar e avisa a repetição', (await lista()).length === 2, await lista());
   // Foto do NBS pelo ícone da extensão: no tamanho original, sem o zoom da tela.
   const nbs = await ctx.newPage();
   await nbs.goto('https://nbs.exemplo/software/html5.html');
