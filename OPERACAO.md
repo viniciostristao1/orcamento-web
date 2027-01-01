@@ -30,14 +30,14 @@ cd /root/orcamento-web
 V=0.227.0                                   # versão nova (maior que a última tag)
 ANT=0.226.0                                 # versão que sai de cena (a última publicada)
 
-# 0) cópia da versão anterior (e conferir o selo); registrar a linha na lista do §2
+# 0) cópia da versão anterior (e conferir o selo)
 gh release download v$ANT -p Orcamento.html -O /root/backups/Orcamento-v$ANT.html --clobber
 grep -c "$ANT" /root/backups/Orcamento-v$ANT.html          # >= 1
 
 # 1) checagens — um de cada vez (VPS compartilhada)
 npm run typecheck
 npm run lint                                 # só ERROS bloqueiam
-nohup npm test > /tmp/orc-suite.log 2>&1 &   # ~300–365 s, em segundo plano (um `timeout 590` já matou a suíte
+nohup npm test > /tmp/orc-suite.log 2>&1 &   # 5 a 10 min, em segundo plano (um `timeout 590` já matou a suíte
                                              # sob carga); esperar "Tests  N passed" no fim do log. Se cair 1
                                              # teste de tela, rodar de novo 1 vez (ver §3). Falhou de novo = NÃO publicar.
 
@@ -56,12 +56,15 @@ grep -c '<link[^>]*rel="stylesheet"' dist/index.html
 #    geração → §2 "Lógica da geração") no MESMO commit. Decisão nova → DECISOES.md na seção do tema (o fim é "Revogadas").
 
 # 5) commit + push
-git add -A && git commit -m "v$V: <resumo>" && git push
+git add <cada arquivo que entra>             # pelo nome, nunca tudo de uma vez: o repo é público
+git commit -m "v$V: <resumo>" && git push
 
-# 6) Release (sempre os DOIS arquivos; mudou `extensao/`? Vai junto um Extensao-Atria.zip com a pasta `extensao-atria`)
+# 6) Release: os DOIS html + a extensão (a VPS não tem `zip`; o Python faz)
+rm -rf /tmp/ext && mkdir /tmp/ext && cp -r extensao /tmp/ext/extensao-atria
+python3 -c "import shutil; shutil.make_archive('/tmp/Extensao-Atria','zip','/tmp/ext','extensao-atria')"
 cp dist/index.html /tmp/Orcamento-v$V.html
 cp dist/index.html /tmp/Orcamento.html
-gh release create v$V /tmp/Orcamento-v$V.html /tmp/Orcamento.html \
+gh release create v$V /tmp/Orcamento-v$V.html /tmp/Orcamento.html /tmp/Extensao-Atria.zip \
   -t "Orçamentos v$V" -n "<o que mudou, em linguagem do usuário>"
 
 # 7) conferir o link fixo (espera 200) E o selo no arquivo servido (espera >= 1)
@@ -82,46 +85,8 @@ Mudança **só de documentação**: commit + push, sem versão nova e sem Releas
 ## 2. Voltar para uma versão anterior (rollback)
 
 Todas as Releases antigas continuam no GitHub com o seu `Orcamento.html`.
-Cópias locais (para voltar sem internet, em `/root/backups/`):
-- `Orcamento-v0.226.0.html` (baixada da Release v0.226.0 em 30/11/2026);
-- `Orcamento-v0.227.0.html` (baixada da Release v0.227.0 em 30/11/2026);
-- `Orcamento-v0.228.0.html` (baixada da Release v0.228.0 em 30/11/2026);
-- `Orcamento-v0.229.0.html` (baixada da Release v0.229.0 em 30/11/2026);
-- `Orcamento-v0.230.0.html` (baixada da Release v0.230.0 em 01/12/2026);
-- `Orcamento-v0.231.0.html` (baixada da Release v0.231.0 em 01/12/2026);
-- `Orcamento-v0.232.0.html` (baixada da Release v0.232.0 em 01/12/2026);
-- `Orcamento-v0.233.0.html` (baixada da Release v0.233.0 em 01/12/2026);
-- `Orcamento-v0.234.0.html` (baixada da Release v0.234.0 em 01/12/2026);
-- `Orcamento-v0.235.0.html` (baixada da Release v0.235.0 em 01/12/2026);
-- `Orcamento-v0.236.0.html` (baixada da Release v0.236.0 em 01/12/2026);
-- `Orcamento-v0.237.0.html` (baixada da Release v0.237.0 em 01/12/2026);
-- `Orcamento-v0.238.0.html` (baixada da Release v0.238.0 em 01/12/2026);
-- `Orcamento-v0.239.0.html` (baixada da Release v0.239.0 em 01/12/2026);
-- `Orcamento-v0.241.0.html` (baixada da Release v0.241.0 em 03/12/2026);
-- `Orcamento-v0.242.0.html` (baixada da Release v0.242.0 em 03/12/2026);
-- `Orcamento-v0.243.0.html` (baixada da Release v0.243.0 em 03/12/2026);
-- `Orcamento-v0.244.0.html` (baixada da Release v0.244.0 em 03/12/2026);
-- `Orcamento-v0.245.0.html` (baixada da Release v0.245.0 em 03/12/2026);
-- `Orcamento-v0.246.0.html` (baixada da Release v0.246.0 em 03/12/2026).
-- `Orcamento-v0.247.0.html` (baixada da Release v0.247.0 em 05/12/2026).
-- `Orcamento-v0.248.0.html` (baixada da Release v0.248.0 em 06/12/2026).
-- `Orcamento-v0.249.0.html` (baixada da Release v0.249.0 em 06/12/2026).
-- `Orcamento-v0.250.0.html` (baixada da Release v0.250.0 em 09/12/2026).
-- `Orcamento-v0.251.0.html` (baixada da Release v0.251.0 em 09/12/2026).
-- `Orcamento-v0.252.0.html` (baixada da Release v0.252.0 em 10/12/2026).
-- `Orcamento-v0.253.0.html` (baixada da Release v0.253.0 em 10/12/2026).
-- `Orcamento-v0.254.0.html` (baixada da Release v0.254.0 em 11/12/2026).
-- `Orcamento-v0.255.0.html` (baixada da Release v0.255.0 em 11/12/2026).
-- `Orcamento-v0.256.0.html` (baixada da Release v0.256.0 em 12/12/2026).
-- `Orcamento-v0.257.0.html` (baixada da Release v0.257.0 em 14/12/2026).
-- `Orcamento-v0.258.0.html` (baixada da Release v0.258.0 em 15/12/2026).
-- `Orcamento-v0.264.0.html` (baixada da Release v0.264.0 em 31/12/2026).
-- `Orcamento-v0.262.0.html` (baixada da Release v0.262.0 em 31/12/2026).
-- `Orcamento-v0.261.0.html` (baixada da Release v0.261.0 em 29/12/2026).
-- `Orcamento-v0.260.0.html` (baixada da Release v0.260.0 em 29/12/2026).
-- `Orcamento-v0.259.1.html` (baixada da Release v0.259.1 em 23/12/2026).
-- `Orcamento-v0.259.0.html` (baixada da Release v0.259.0 em 21/12/2026).
-Atualizar a cada Release: baixar o `Orcamento.html` da versão que sai de cena.
+Cópias locais, para voltar sem internet: `ls /root/backups/Orcamento-v*.html` (da v0.226.0 em diante). A cada Release, baixar o
+`Orcamento.html` da versão que sai de cena (passo 0 da seção 1).
 
 ### 2a. Rápido — o usuário volta sozinho
 Baixar a versão boa direto pelo número e usar no lugar do arquivo atual (mesmo nome, mesma pasta):
@@ -156,6 +121,7 @@ ela regravar um registro, esses campos novos podem se perder.
 | `gh release create` diz que a tag já existe | Versão repetida: subir o número. Se a Release ficou pela metade: `gh release upload vX.Y.Z <arquivo> --clobber`. |
 | Link fixo baixa versão velha | Conferir se a Release nova tem `Orcamento.html` e está como *latest* (`gh release list -L 3`). |
 | Usuário "perdeu os dados" | Abriu o arquivo de **outra pasta/nome** (o localStorage é por caminho) ou limpou o navegador → pedir para abrir do caminho antigo ou restaurar o backup JSON. **Nunca** mexer nos dados por ele. |
+| O chat não vê os dados dele, ou um pedido não entra | Seção "Deu problema" do [`ponte/LEIA-ME.md`](ponte/LEIA-ME.md). |
 | `npm install` muda o `package-lock.json` sem querer | Não commitar mudança de lock que não foi pedida. |
 
 ---
@@ -169,6 +135,11 @@ ela regravar um registro, esses campos novos podem se perder.
   `/root/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell`
   (usado para screenshots/CDP de validação). As fontes do Linux (DejaVu) diferem das do PC do
   usuário — diferença de fonte no headless não é bug.
+- **Provas num Chrome de verdade** (depois do `npm run build`; dados inventados; ~1 min cada, uma por vez; a pasta temporária é nova):
+  `node scripts/prova-ponte.mjs <pasta> <playwright-core/index.mjs> <chrome>` e `node scripts/prova-extensao.mjs <pasta>`. Nesta VPS, o
+  primeiro é `/root/shots-tmp/node_modules/playwright-core/index.mjs` e o Chrome é
+  `/root/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`. Sumiram? `npm i playwright-core` numa pasta temporária e
+  `npx playwright-core install chromium`.
 - Não existe Python Playwright instalado; validações antigas usaram o binário direto ou CDP.
   CDP sem biblioteca: `node --experimental-websocket` (Node 20) + `vite --port 5199`; semear o
   localStorage com `Runtime.evaluate` e recarregar. **jsdom não mede largura** — layout de

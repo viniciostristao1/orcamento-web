@@ -10,12 +10,6 @@
 - **Prospectar no HSV (publicado na v0.264.0):** o usuário confirmou em 30/12/2026 no HSV real (extensão 0.2.1, com a confirmação); falta ele aprovar o visual da 0.2.2, testar um cliente vencido (WhatsApp), responder se quer lembrete 7 dias depois da mensagem, e as fotos do NBS tiradas pela extensão, para a etapa de ler nome, chassi e telefone da aba Cliente > Telefones.
 - **Mensagem pronta do lembrete de Revisão (v0.262):** falta o usuário dizer se o WhatsApp do Windows abre com o texto escrito.
 - **Orçamento do Átria (v0.261, em teste):** o usuário confirmou em 29/12/2026 no Átria de verdade (extensão 0.1.1): botão, PDF, telefone e imagem copiada. Falta ele dizer se o WhatsApp do Windows abre direto e se o Ctrl+V cola.
-- **Temas claros (Duna, Latte): textos claros que somem** — na lista da Revisões o nome do cliente é
-  `text-white` (quase invisível) e o modelo do carro `text-amber-400`; os avisos em `text-amber-400` (lembretes, linhas
-  ignoradas, "Desatualizado") também ficam fracos. O Colheita já corrige isso no CSS do próprio tema; nos outros, só com o
-  OK do usuário (muda a aparência de temas já em uso). Duna corrigido em 11/12/2026 (v0.255.0); o Latte usam as mesmas
-  classes sem correção no CSS (conferir no Chrome ao corrigir).
-
 - **Copiar imagem (v0.252): confirmar no Chrome do usuário** que o botão / Alt+C cola a imagem no WhatsApp Web com Ctrl+V — o Chrome headless não testa a área de transferência. Se não colar, o app avisa para usar "Baixar imagem".
 
 - **"Novo orçamento manual" não limpa `ajustesManuais`, `revDesc`/`revDados`** — o registro novo sai com ajustes zerados, mas os campos em tela mantêm o valor anterior (só vale o digitado seguinte ao gerar). Observado em 30/11/2026 (v0.228); sem mexer por enquanto, a pedido do usuário.
@@ -35,6 +29,7 @@
   hora: pedir ao Suporte do GitHub ("remove cached views / sensitive data") citando o repo.
 
 ## Fechadas
+- 31/12/2026 (revisão da documentação) — "Textos claros que somem nos temas claros": o Duna foi corrigido nas v0.255.0 e v0.259.1, e o Latte saiu na v0.259.0.
 - 10/12/2026 (v0.254.0) — Ajustes do Colheita: tabelas de Dados sem negrito; setas e "Hoje" do Calendário, botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema (campos do CLAUDE no negrito original, a pedido); **COPIAR PNEUS recolhível** pela seta (todos os temas). Publicado com o "pode executar" do usuário, depois da galeria antes × depois.
 - 10/12/2026 (v0.253.0) — Tema **Colheita (claro)** (estilo Getharvest) publicado, depois da prévia com fotos Duna × Colheita aprovada pelo usuário.
 - 09/12/2026 (v0.252.0) — Gerar depois de fechar e reabrir o app DUPLICAVA o orçamento (o vínculo com o registro se perdia); linha excluída no PNG sumia ao reabrir (a prévia salva nunca era lida); "+" apertado antes de fechar o app era esquecido.

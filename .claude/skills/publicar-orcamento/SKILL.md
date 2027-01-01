@@ -16,8 +16,7 @@ mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git p
 
 ## 0. Pré-voo
 0. **Cópia da versão anterior** (antes de qualquer coisa): `gh release download vANTERIOR -p Orcamento.html
-   -O /root/backups/Orcamento-vANTERIOR.html --clobber`, conferir o selo (`grep -c "ANTERIOR" ...` = ≥1) e
-   acrescentar a linha na lista do `OPERACAO.md` §2. Dizer ao usuário **onde ficou**.
+   -O /root/backups/Orcamento-vANTERIOR.html --clobber`, conferir o selo (`grep -c "ANTERIOR" ...` = ≥1). Dizer ao usuário **onde ficou**.
 1. `cd /root/orcamento-web && git status --short` — só o que deve entrar. Se aparecer PDF,
    PNG ou print de cliente fora de `ideias/`/`src/`: **parar** (repo público; amostras vão em `amostras/`).
 2. Última versão publicada: `gh release list -L 1`. A nova (`V`) tem que ser maior.
@@ -28,7 +27,7 @@ mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git p
 ## 1. Checagens (uma de cada vez — VPS compartilhada)
 1. `npm run typecheck` — zero erro.
 2. `npm run lint` — zero **erro** (warnings `set-state-in-effect` são aceitos).
-3. Suíte inteira **uma vez**, em segundo plano com log: `nohup npm test > /tmp/orc-suite.log 2>&1 &` (~300–365 s;
+3. Suíte inteira **uma vez**, em segundo plano com log: `nohup npm test > /tmp/orc-suite.log 2>&1 &` (5 a 10 min;
    um `timeout 590` já a matou sob carga) e esperar "Tests  N passed" no fim do log. Se falhar **um** teste de tela
    por tempo, rodar de novo **uma** vez; se falhar de novo, é bug: parar e corrigir.
 
@@ -54,18 +53,21 @@ mudar igual no `OPERACAO.md` (e vice-versa) no mesmo commit. Começar com `git p
 - Mudou estrutura, aba, comando, chave do localStorage ou fluxo → atualizar `AGENTS.md` (e o **§7 Estado atual**).
 
 ## 5. Commit + push
-`git add -A && git commit -m "vV: <resumo curto>" && git push` (**sem rebase**)
+`git add <arquivos, um a um>`, depois `git commit -m "vV: <resumo curto>" && git push` (**sem rebase**). Nunca `git add -A`: o repo é
+público e as regras do Claude Code daqui bloqueiam.
 (terminar a mensagem com a linha de atribuição do Claude quando houver.)
 
-## 6. Release (sempre os DOIS arquivos)
+## 6. Release (os DOIS html + a extensão)
 ```bash
 cp dist/index.html /tmp/Orcamento-vV.html && cp dist/index.html /tmp/Orcamento.html
-gh release create vV /tmp/Orcamento-vV.html /tmp/Orcamento.html -t "Orçamentos vV" -n "<o que mudou, em linguagem do usuário>"
+rm -rf /tmp/ext && mkdir /tmp/ext && cp -r extensao /tmp/ext/extensao-atria
+python3 -c "import shutil; shutil.make_archive('/tmp/Extensao-Atria','zip','/tmp/ext','extensao-atria')"
+gh release create vV /tmp/Orcamento-vV.html /tmp/Orcamento.html /tmp/Extensao-Atria.zip -t "Orçamentos vV" -n "<o que mudou, em linguagem do usuário>"
 ```
 
 ## 7. Conferir e entregar
 - `curl -sIL -o /dev/null -w '%{http_code}\n' https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html` → `200`.
-- `gh release view vV --json assets -q '.assets[].name'` → os dois arquivos.
+- `gh release view vV --json assets -q '.assets[].name'` → os três arquivos.
 - **Selo no arquivo servido:** `curl -sL <link fixo> -o /tmp/servido.html && grep -c "V" /tmp/servido.html` ≥ 1.
 - `git status -sb` limpo e sincronizado; nenhum `vite`/`vitest`/`chrome-headless` rodando.
 - Responder ao usuário: versão, o **link fixo** acima ("baixe e substitua o arquivo na mesma pasta, para manter

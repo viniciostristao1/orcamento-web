@@ -13,7 +13,7 @@ declare const process: { cwd(): string };
 // frontmatter certo e linha na tabela do AGENTS §0, todo `§N` citado existe.
 export function verificarPadrao(raiz: string): string[] {
   const erros: string[] = [];
-  const ler = (f: string) => readFileSync(join(raiz, f), 'utf-8');
+  const ler = (f: string): string => readFileSync(join(raiz, f), 'utf-8');
   const tem = (f: string) => existsSync(join(raiz, f));
 
   if (!tem('AGENTS.md')) return ['AGENTS.md não existe'];
@@ -27,16 +27,38 @@ export function verificarPadrao(raiz: string): string[] {
   }
   if (!tem('PROTOCOLO_VPS.md')) erros.push('PROTOCOLO_VPS.md não existe');
 
-  // links relativos e caminhos citados em AGENTS/CLAUDE/README
-  for (const f of ['AGENTS.md', 'CLAUDE.md', 'README.md']) {
+  // links relativos e caminhos citados nos documentos vivos (link conta a partir da pasta do documento)
+  const docs = ['AGENTS.md', 'CLAUDE.md', 'README.md', 'OPERACAO.md', 'PROTOCOLO_VPS.md', 'DECISOES.md', 'PENDENCIAS.md', 'APRENDIZADOS.md', 'ponte/LEIA-ME.md', 'extensao/LEIA-ME.md'];
+  for (const f of docs) {
     if (!tem(f)) continue;
     const t = ler(f);
-    for (const m of t.matchAll(/\]\(([^)#]+)\)/g)) {
-      if (!m[1].startsWith('http') && !tem(m[1])) erros.push(`${f}: link quebrado ${m[1]}`);
+    const pasta = f.includes('/') ? f.slice(0, f.lastIndexOf('/') + 1) : '';
+    for (const m of t.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+      if (!m[1].startsWith('http') && !tem(pasta + m[1])) erros.push(`${f}: link quebrado ${m[1]}`);
     }
-    for (const m of t.matchAll(/`((?:scripts|\.claude|docs)\/[\w./-]+)`/g)) {
+    if (f === 'APRENDIZADOS.md') continue; // o diário pode citar arquivo que já saiu
+    for (const m of t.matchAll(/`((?:src|tests|scripts|ponte|extensao|\.claude|docs)\/[\w./-]+)`/g)) {
       if (!/[*<]/.test(m[1]) && !tem(m[1])) erros.push(`${f}: caminho inexistente ${m[1]}`);
     }
+  }
+
+  // o que o código tem e o AGENTS precisa contar: chaves do localStorage, testes citados no §8.4 e a versão do §7
+  if (tem('src')) {
+    const todos: string[] = readdirSync(join(raiz, 'src'), { recursive: true });
+    const arquivos = todos.filter((a) => /\.tsx?$/.test(a));
+    const chaves = new Set(arquivos.flatMap((a) => [...ler(`src/${a}`).matchAll(/'([a-z]+(?:_[a-z]+)*)_v1'/g)].map((m) => m[1])));
+    for (const c of chaves) if (!agents.includes(`\`${c}\``)) erros.push(`AGENTS.md §8.3: falta a chave do localStorage ${c}`);
+  }
+  const guia = agents.split('### 8.4')[1] ?? '';
+  const testes: string[] = tem('tests') ? readdirSync(join(raiz, 'tests')) : [];
+  for (const linha of guia.split('\n').filter((l) => l.startsWith('| ')).slice(1)) {
+    for (const m of (linha.split('|')[3] ?? '').matchAll(/`([a-zA-Z_]+)\*?`/g)) {
+      if (!testes.some((t) => t.startsWith(m[1]))) erros.push(`AGENTS.md §8.4: teste inexistente ${m[1]}`);
+    }
+  }
+  if (tem('package.json')) {
+    const versao = JSON.parse(ler('package.json')).version;
+    if (!agents.includes(`**Versão:** v${versao}`)) erros.push(`AGENTS.md §7: a versão não é a do package.json (${versao})`);
   }
 
   // skills: frontmatter + linha na tabela do §0
@@ -85,7 +107,10 @@ describe('padrão de documentação (AGENTS/CLAUDE/skills)', () => {
   it('reprova um projeto fora do padrão (prova de que o guarda falha)', () => {
     const tmp = mkdtempSync(join(tmpdir(), 'padrao-'));
     try {
-      writeFileSync(join(tmp, 'AGENTS.md'), '# A\n## 0. Ordem\n[x](nao_existe.md)\n');
+      writeFileSync(join(tmp, 'AGENTS.md'), '# A\n## 0. Ordem\n[x](nao_existe.md)\n### 8.4 Onde mexer\n| Quero | Arquivo | Rodar |\n| a | b | `teste_que_sumiu` |\n');
+      mkdirSync(join(tmp, 'src'));
+      writeFileSync(join(tmp, 'src', 'x.ts'), "const K = 'chave_nova_v1';");
+      writeFileSync(join(tmp, 'package.json'), '{"version":"9.9.9"}');
       writeFileSync(join(tmp, 'CLAUDE.md'), Array(20).fill('linha').join('\n'));
       mkdirSync(join(tmp, '.claude', 'skills', 'pasta-a'), { recursive: true });
       writeFileSync(join(tmp, '.claude', 'skills', 'pasta-a', 'SKILL.md'), '---\nname: outro\ndescription: d\n---\n');
@@ -103,6 +128,9 @@ describe('padrão de documentação (AGENTS/CLAUDE/skills)', () => {
       expect(erros.join('\n')).toMatch(/APRENDIZADOS.md passou de 700 linhas/);
       expect(erros.join('\n')).toMatch(/DECISOES.md sem a seção "Revogadas"/);
       expect(erros.join('\n')).toMatch(/riscada fora/);
+      expect(erros.join('\n')).toMatch(/falta a chave do localStorage chave_nova/);
+      expect(erros.join('\n')).toMatch(/teste inexistente teste_que_sumiu/);
+      expect(erros.join('\n')).toMatch(/a versão não é a do package.json \(9.9.9\)/);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

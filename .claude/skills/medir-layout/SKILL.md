@@ -18,7 +18,8 @@ do AGENTS, vale o AGENTS — e conserte esta skill.
 
 ## Passos
 1. `free -h` (~2 GB livres) e nada de `vite`/`chrome-headless` já rodando.
-2. Servidor de teste em segundo plano: `(npx vite --port 5199 > /tmp/vite-medir.log 2>&1 &)`; espere ~4 s.
+2. Servidor de teste em segundo plano, guardando o número do processo:
+   `node node_modules/vite/bin/vite.js --port 5199 --strictPort > /tmp/vite-medir.log 2>&1 & echo $! > /tmp/vite-medir.pid`; espere ~4 s.
    Para o "antes", use a cópia da versão anterior: `file:///root/backups/Orcamento-vX.Y.Z.html` (sem servidor).
 3. Capturar **em 1280 (com `BARRA=1`), 1366 e 1920**, antes e depois:
    ```bash
@@ -34,7 +35,7 @@ do AGENTS, vale o AGENTS — e conserte esta skill.
    - Fonte varia por tema: medir em mais de um tema se a largura depende do texto (`TEMA=noite` no `capturar.mjs`).
    - Inter é embutida (`@fontsource`) → a medida vale no Windows. Data aparece mm/dd no headless (en-US).
 5. **Parar o servidor num comando SEPARADO** (não no mesmo comando que roda a medida):
-   `pkill -f "[v]ite --port"` (sem `awk` de coluna: numa skill, cifrão + número vira o argumento ao carregar — AGENTS §2)
+   `kill "$(cat /tmp/vite-medir.pid)"`. Só o que você iniciou: outra sessão pode ter o `vite` dela (por isso nada de `pkill`).
 
 ## Conferência
 - 3 larguras sem rolagem horizontal (1280 com a barra simulada); títulos/rótulos na linha esperada.

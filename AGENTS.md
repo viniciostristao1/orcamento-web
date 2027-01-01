@@ -6,8 +6,8 @@
 "AGENTS §N" no diário (`APRENDIZADOS.md` e `docs/aprendizados/`) falam do arquivo antigo** (preservado em
 [`docs/AGENTS-legado-v0.204.md`](docs/AGENTS-legado-v0.204.md) até a v0.204).
 
-App **local** (um único `.html`, sem servidor e sem internet) para gerar orçamentos de oficina em
-PNG. Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 convenções · §3 verificação ·
+App **local** (um único `.html`, que funciona inteiro sem internet) para gerar orçamentos de oficina em PNG. Em volta dele há duas
+peças opcionais: a **extensão do Chrome** e a **ponte com o chat**, que usa um servidor nosso (§6). Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 convenções · §3 verificação ·
 §4 versão/release · §5 Definition of Done · §6 canal externo · **§7 estado atual** · **§8 o projeto (referência)**.
 
 ## 0. Ordem de leitura (sempre)
@@ -20,7 +20,7 @@ PNG. Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 conve
 4. [`OPERACAO.md`](OPERACAO.md) — publicar, **voltar versão (rollback)**, o que fazer em erro, limites do ambiente.
 5. [`.claude/skills/`](.claude/skills/) — **ler a descrição das 4 skills antes de agir** (tabela abaixo).
 6. [`DECISOES.md`](DECISOES.md) (o que o usuário decidiu e continua valendo) e [`PENDENCIAS.md`](PENDENCIAS.md).
-7. O código da aba que vai tocar (§8.3).
+7. O código da aba que vai tocar: **§8.4 diz em que arquivo mexer e que teste rodar** para cada tipo de mudança.
 
 **Papéis dos docs:** `AGENTS.md` (regras + estado + referência) · `OPERACAO` (publicar/rollback/erros) ·
 `DECISOES` (decisões do usuário que valem hoje, 1 linha cada; as revogadas ficam no fim) · `PENDENCIAS`
@@ -34,8 +34,8 @@ arquivo** e a skill deve ser corrigida na hora):
 
 | Skill | Por que existe | Quando usar | Como operar (resumo) | Fonte da verdade |
 |---|---|---|---|---|
-| [`publicar-orcamento`](.claude/skills/publicar-orcamento/SKILL.md) | Publicar custa caro se errar (link fixo do usuário, dados no navegador dele) e a ordem importa | Só com o **"pode executar"** do usuário para aquela versão | 1) cópia da versão anterior em `/root/backups/` 2) typecheck → lint → suíte 1× 3) versão nos 2 lugares + build autocontido + docs 4) commit+push, `gh release create` com os 2 arquivos, HTTP 200 + selo no arquivo servido | §4, `OPERACAO.md` §1 |
-| [`medir-layout`](.claude/skills/medir-layout/SKILL.md) | Todo pedido de largura/altura exige medir no Chrome (jsdom não mede) e há armadilhas já vistas | "reduza a coluna", "cabe em 1280?", "sem rolagem", capturas antes/depois | 1) `free -h` 2) `npx vite --port 5199` em segundo plano 3) `scripts/capturar.mjs` em 1280 (com barra), 1366, 1920 4) medir (zoom 0,75) 5) parar o vite num comando separado | §3, `PROTOCOLO_VPS.md`, `OPERACAO.md` §4 |
+| [`publicar-orcamento`](.claude/skills/publicar-orcamento/SKILL.md) | Publicar custa caro se errar (link fixo do usuário, dados no navegador dele) e a ordem importa | Só com o **"pode executar"** do usuário para aquela versão | 1) cópia da versão anterior em `/root/backups/` 2) typecheck → lint → suíte 1× 3) versão nos 2 lugares + build autocontido + docs 4) commit+push, `gh release create` com os 2 html + a extensão, HTTP 200 + selo no arquivo servido | §4, `OPERACAO.md` §1 |
+| [`medir-layout`](.claude/skills/medir-layout/SKILL.md) | Todo pedido de largura/altura exige medir no Chrome (jsdom não mede) e há armadilhas já vistas | "reduza a coluna", "cabe em 1280?", "sem rolagem", capturas antes/depois | 1) `free -h` 2) `vite` na porta 5199 em segundo plano, guardando o número do processo 3) `scripts/capturar.mjs` em 1280 (com barra), 1366, 1920 4) medir (zoom 0,75) 5) parar só esse processo, num comando separado | §3, `PROTOCOLO_VPS.md`, `OPERACAO.md` §4 |
 | [`reproduzir-relato`](.claude/skills/reproduzir-relato/SKILL.md) | O relato chega como print/frase e corrigir "no olho" já errou o diagnóstico (v0.248, v0.249) | Usuário relata erro na geração, na lista do CLAUDE ou no histórico | 1) transcrever com dados **fictícios**, mesma forma (TAB, R$, pontos) 2) `LISTA_ARQ=… npx vitest run tests/diagnostico_lista.test.ts` — e na versão dele via `git show` 3) teste que falha → corrigir → lição em 1 linha no §2 | §2, §5 |
 | [`ponte-orcamento`](.claude/skills/ponte-orcamento/SKILL.md) | O dono pergunta e pede mudanças pelo chat; contatado não é agendado | "quem foi contatado?", "quem não agendou?", lembretes, histórico com valores, tirar de contatados | 1) `orc.py` em `/opt/orcamento-ponte` consulta ou pede 2) o app aberto aplica em até 1 min 3) conferir `resultados` antes de dizer "feito" | [`ponte/LEIA-ME.md`](ponte/LEIA-ME.md) |
 
@@ -137,14 +137,13 @@ aqui no mesmo commit da correção** — é assim que ele só acontece uma vez.)
   `@font-face` com NOME PRÓPRIO, usado só onde se quer (o 600 foi testado assim nos campos do CLAUDE e o usuário preferiu o
   900 original, 2026-12-10); importar o peso na família `'Inter'` mudaria todo `font-semibold`, inclusive nas saídas.
   Conferir no build que o `src` do `@font-face` virou `data:`.
-- **Testes:** 639 testes em 61 arquivos: 638 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-23, em segundo plano (verde na 1ª rodada).
-  `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
+- **Testes de tela:** `display:none` das abas → botão que existe em 2 cards (Histórico, Novo orçamento manual) pede `getAllByRole(...)[0]`.
 - **Dados de captura semeados no localStorage precisam do formato completo** (registro de revisão sem `telefone`/etc. derruba
   a aba Revisões e a página fica em branco).
 - **Shell:** `pkill -f`/`pgrep -f` ou `grep "[v]ite --port"` no MESMO comando que iniciou o vite casa com o próprio shell e o
   mata (exit 144) → parar o servidor num comando separado.
 - **Skills:** num `SKILL.md`, cifrão + número (ex.: a coluna do `awk`) vira o argumento quando a skill é carregada e o comando
-  muda sem aviso (com `xargs kill`, mata o processo errado) → `pkill -f "[v]ite --port"`, `cut` ou `$NF`; `grep -n '\$[0-9]' .claude/skills/*/SKILL.md` tem de dar vazio (2026-12-08).
+  muda sem aviso (com `xargs kill`, mata o processo errado) → `cut` ou `$NF`, e parar processo pelo número guardado ao iniciar; `grep -n '\$[0-9]' .claude/skills/*/SKILL.md` tem de dar vazio (2026-12-08).
 - **Janelas dos Históricos** (`HistoricoBase.tsx`, `.ui-compacta`): altura = `max-h-[calc((100vh-4rem)/0.75)]` — `vh` dentro do zoom .75 rende só 75%, por isso o `/0.75` (v0.243). Cartão do histórico: o nome (ou "(sem nome)") é botão que abre o editor, sem mudar a data. Captura com `scripts/capturar.mjs`: limpar `orcamentos_historico_v1` antes (o registro `o1` semeado é incompleto e derruba o modal).
 - **Revisões · Adicionar à lista** (`RevisoesApp.tsx`): o item gravado entra na lista mesmo fora da DATA INICIAL/aba (estado `recente`) — a DATA INICIAL é **gravada no navegador** e já escondeu itens novos; `gravar()` de `historicoRevisoes.ts` engole erro de cota, por isso a tela confere em `localStorage` depois de gravar (v0.245).
 - **Lista do CLAUDE:** TAB misturado a espaço (ex.: `4⇥ Bucha R$ 713,00`) fazia o número virar a descrição e a linha ser
@@ -180,13 +179,15 @@ Um de cada vez, na pasta do projeto:
 free -h                  # ~2 GB livres antes de começar
 npm run typecheck        # tsc -b (src/ E tests/) — zero erro
 npm run lint             # oxlint — zero ERRO (warnings existentes são aceitos)
-npm test                 # vitest run --testTimeout=20000; suíte inteira ~270–365 s com a VPS calma
+npm test                 # vitest run --testTimeout=20000; suíte inteira 5 a 10 min, conforme a carga da VPS
 npm run build            # vite build → dist/index.html único (~17 MB, fora do git)
 grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet"' dist/index.html   # as duas dão 0
 ```
 - Durante o trabalho: só os testes afetados, `npx vitest run <arquivos>` (o limite de 20 s vem do `vite.config.ts`;
   VPS apertada → `--no-file-parallelism`). Suíte inteira **uma vez** ao fim, em segundo plano com log.
 - Se 1 teste de tela cair por tempo, rodar a suíte de novo **uma** vez; falhou de novo = bug (`OPERACAO.md` §3).
+- Mexeu na extensão: `scripts/prova-extensao.mjs`. Mexeu na ponte: `scripts/prova-ponte.mjs`. As duas pedem o build pronto e abrem
+  um Chrome de verdade, com dados inventados (comandos no `OPERACAO.md` §4).
 - `npm run dev` não é verificação: para ver o app de verdade use a skill `medir-layout`.
 - Falta de memória/OOM: **parar e relatar**, não tentar de novo.
 
@@ -204,7 +205,7 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
   selo `vX.Y.Z` no arquivo servido 9) mandar ao usuário versão, link, onde ficou a cópia e o que testar.
 - Mudança **só de documentação/skills/scripts**: commit + push, **sem** versão nova e **sem** Release.
 - **Rollback**: `OPERACAO.md` §2 (`gh release edit vBOA --latest`; nunca `reset --hard` em commit publicado).
-- Cópias locais das versões antigas: `/root/backups/Orcamento-vX.Y.Z.html` (lista no `OPERACAO.md` §2).
+- Cópias locais das versões antigas: `/root/backups/Orcamento-vX.Y.Z.html` (`OPERACAO.md` §2).
 
 ## 5. Definition of Done (checklist)
 - [ ] Pedido atendido **só nas abas indicadas**; CSS compartilhado só com aviso (§1).
@@ -230,13 +231,13 @@ Sem ponte com a Muse; a "memória" entre sessões é o
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
-- **Data:** 2026-12-31.
+- **Data:** 2027-01-01.
 - **Versão:** v0.265.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.265.0 — conferir com `gh release list`).
 - **Testes:** 731 testes em 68 arquivos: 730 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-31.
-- **Publicado:** v0.265.0 (31/12/2026) — a ponte alcança aprovação, cor, data prevista, cliente novo, Notas, Dados e excluir com cópia; cópia da v0.264.0 em `/root/backups/Orcamento-v0.264.0.html`. Antes: v0.264.0 (31/12/2026) — ponte com o chat do Claude, Prospectar no HSV (extensão 0.2.2) e contatado conclui o lembrete (junta as v0.263.x, que só foram teste); cópia da v0.262.0 em `/root/backups/Orcamento-v0.262.0.html`. Antes: v0.262.0 (29/12/2026) — WhatsApp com mensagem pronta no lembrete de Revisão; Átria sem o alarme falso da conta e sem o aviso da revisão; cópia da v0.261.0 em `/root/backups/Orcamento-v0.261.0.html`. Antes: v0.261.0 (29/12/2026) — orçamento direto do Átria pela extensão, Enviar no WhatsApp com a imagem copiada, larguras do Tire Flyer e de Orçamentos; cópia da v0.260.0 em `/root/backups/Orcamento-v0.260.0.html`. Antes: v0.260.0 (23/12/2026) — menu na lateral, só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer, flyer só com a Vitrine da loja; cópia da v0.259.1 em `/root/backups/Orcamento-v0.259.1.html`. Antes: v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
-  Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
-  o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em
-  `/root/backups/Orcamento-v0.253.0.html`.
+- **Publicado:** v0.265.0 (31/12/2026): a ponte alcança aprovação, cor, data prevista, cliente novo, Notas, Dados e excluir com cópia.
+  Versão anterior guardada em `/root/backups/Orcamento-v0.264.0.html`. O que cada versão trouxe: índice do [`APRENDIZADOS.md`](APRENDIZADOS.md).
+- **Extensão do Chrome:** 0.2.2 (`extensao/manifest.json`), em uso no PC do dono.
+- **Ponte com o chat:** no ar na VPS; `/opt/orcamento-ponte/orc.py info` diz se ele já conectou.
 - **Orçamento do Átria (29/12/2026):** extensão do Chrome ([`extensao/`](extensao/LEIA-ME.md)) entrega o PDF da ficha + telefone por `postMessage` → `src/sistema/atria.ts` lê e confere a conta → `regrasNomes.ts` nomeia → `OrcamentosApp` gera. "Enviar no WhatsApp" copia a imagem e abre a conversa.
 - **Pendências e decisões em aberto:** só em [`PENDENCIAS.md`](PENDENCIAS.md) (não repetir aqui — evita divergência).
 - **Não conferido:** "Copiar imagem" (Alt+C) colando no WhatsApp Web — o Chrome headless não testa a área de transferência;
@@ -245,8 +246,8 @@ _Só fatos conferidos._
 ## 8. O projeto — referência
 ### 8.1 O que é
 
-App **local** (um único arquivo `.html`, aberto com duplo clique no Chrome, **sem servidor,
-sem internet, sem IA**) para o consultor da oficina gerar **orçamentos** em PNG e mandar ao
+App **local** (um único arquivo `.html`, aberto com duplo clique no Chrome; gera orçamento **sem
+internet e sem IA**) para o consultor da oficina gerar **orçamentos** em PNG e mandar ao
 cliente pelo WhatsApp. Origem: app do Google AI Studio migrado para Vite (o **layout de saída**
 original é contrato).
 
@@ -312,25 +313,33 @@ botões mostram o atalho.
 
 ```
 src/
-  App.tsx, main.tsx, index.css   shell das abas · entrada · Tailwind + temas + reset das saídas
+  App.tsx, main.tsx, index.css   menu lateral e abas · entrada · Tailwind + temas + reset das saídas
   types.ts                       tipos do orçamento
   components/                    telas e peças compartilhadas (OrcamentosApp, QuoteTable = documento
                                  de saída, HistoryModal/HistoricoBase, RelatorioModal, MenuDados,
-                                 SinoLembretes, NotasGerais, Bloqueio, ConfiguracoesTema, AvisosArmazenamento, NeonCard…)
+                                 SinoLembretes, LembreteRelogio, NotasGerais, Bloqueio, ConfiguracoesTema, PonteClaude,
+                                 AvisosArmazenamento, NeonCard…)
   utils/                         LÓGICA PURA + localStorage:
                                  quoteLogic (parse/soma/desconto) · historico · limiteHistorico · relatorio · backup ·
                                  exportImage (PNG) · tema · versao · telefone · lembretes ·
                                  rascunho · ultimoOrcamento · colapsados · rotulos · bloqueio · busca ·
-                                 atalhos (teclado) · frequentes (itens do histórico)
+                                 atalhos (teclado) · frequentes (itens do histórico) · corCliente · textoOrcamento (Copiar
+                                 como texto) · lembretesRapidos (avulsos do sino) · notasGerais ·
+                                 ponte (conversa com o servidor) · pontePedidos (foto e pedidos do chat)
   sistema/                       PDF (pdf.js) + OCR (tesseract, idioma por.traineddata.gz embutido)
-                                 + extracao.ts (puro: layouts Toyota e complementar)
+                                 + extracao.ts (puro: layouts Toyota e complementar) + atria.ts (PDF que a extensão
+                                 entrega) + regrasNomes.ts (nome de cada item, pelas regras do dono)
   tire/                          Tire Flyer (Flyer.tsx = nó do PNG, FlyerVitrine.tsx = o layout; assets/ = logos/fotos)
   dados/                         aba Dados (tabelas.ts = modelo puro)
-  revisoes/                      aba Revisões (parseRevisoes.ts = puro)
+  revisoes/                      aba Revisões (parseRevisoes.ts = puro; historicoRevisoes.ts = a lista guardada;
+                                 mensagemRevisao.ts = texto do WhatsApp; prospeccao.ts = botão + do HSV)
   calendario/                    aba Calendário (calendario.ts = puro; lê os lembretes existentes)
+extensao/                        extensão do Chrome (Átria e HSV); o dono carrega a pasta à mão (LEIA-ME.md)
+ponte/                           servidor.py e orc.py da ponte com o chat; em uso em /opt/orcamento-ponte (LEIA-ME.md)
+scripts/                         capturar.mjs (medir e fotografar a tela), prova-extensao.mjs, prova-ponte.mjs
 tests/                           vitest (lógica pura + telas em jsdom)
 ideias/                          mockups PNG + .md das galerias de design já escolhidas (histórico de design)
-docs/                            documentos de consulta (AGENTS antigo)
+docs/                            só consulta: AGENTS antigo e diário das versões passadas (aprendizados/)
 amostras/                        PDFs/PNGs REAIS de clientes — LOCAL, fora do git (.gitignore)
 dist/index.html                  build único (~17 MB, fora do git) — é o que vai para o Release
 ```
@@ -341,7 +350,10 @@ dist/index.html                  build único (~17 MB, fora do git) — é o que
 `flyer_layout` (sem uso desde a v0.260, só p/ backup antigo), `flyer_copiar_recolhido` (COPIAR PNEUS recolhido; chave própria — a `orcamento_colapsados` é regravada
 inteira pela aba Orçamentos), `dados_tabelas`, `rotulos`, `lembretes_rapidos`, `notas_gerais`,
 `revisoes_historico`, `revisoes_ordem_lista`, `revisoes_texto`, `revisoes_ultima_busca`,
-`app_bloqueio_senha`, `backup_ultimo`, `zap_*` (legado da aba Whats, só para restaurar backup antigo).
+`app_bloqueio_senha`, `backup_ultimo`, `zap_contacts`, `zap_script_pneus`, `zap_script_revisao` e `zap_template` (legado da aba Whats, só para restaurar backup antigo;
+`zap_contacts` e `zap_template` não têm o sufixo).
+**Fora do backup, de propósito:** `ponte_conexao` (endereço e chave), `ponte_aplicados` (pedidos já feitos), `ponte_lixeira` (cópia dos
+últimos 20 excluídos pelo chat) e `revisoes_contatados_limpos` (marca de acerto já rodado).
 
 **Temas** (só 2, pedido de 23/12/2026; `src/utils/tema.ts`): **duna** (claro, padrão) e **noite** (escuro, marrom + laranja
 `#FF7A2E`). Salvo antigo escuro (azul, meianoite, cobre, dark…) abre em Noite; claro ou desconhecido, em Duna. Token novo
@@ -349,3 +361,27 @@ inteira pela aba Orçamentos), `dados_tabelas`, `rotulos`, `lembretes_rapidos`, 
 
 **Ambiente:** Node 20, Vite 8, React 19, Tailwind 4, vitest 4 + jsdom, oxlint, TypeScript ~6.0; fontes
 `@fontsource` embutidas. Headless Chrome para ver o app: ver `OPERACAO.md` §4 e a skill `medir-layout`.
+
+### 8.4 Onde mexer (mudança → arquivo → teste)
+
+| Quero mudar | Arquivo | Rodar durante o trabalho |
+|---|---|---|
+| Como a lista colada é lida, soma, desconto (**dinheiro: avisar antes**) | `src/utils/quoteLogic.ts` | `lista_itens`, `quote_logic`, `contrato_dinheiro` |
+| Gerar, gerar de novo, "+", histórico do orçamento | `src/components/OrcamentosApp.tsx`, `src/utils/historico.ts` | `gerar_atualiza_no_lugar`, `novo_orcamento_limpa`, `historico`, `voto_registro` |
+| O documento do cliente (PNG: **contrato, só a pedido**) | `src/components/QuoteTable.tsx`, `src/utils/exportImage.ts` | `previa`, `resumo_bruto`, `resumo_overlap`, `export_image` + comparar o PNG antes e depois |
+| Leitura do PDF do sistema ou do Átria | `src/sistema/extracao.ts`, `src/sistema/atria.ts` | `sistema_extracao`, `atria`, `atria_tela` |
+| Nome que um item ganha no orçamento do Átria | `src/sistema/regrasNomes.ts` (1 linha por regra) | `atria` |
+| Conta da próxima revisão | `src/revisoes/utils/parseRevisoes.ts` | `revisoes` |
+| Lista de Previsões, contatados, Adicionar à lista | `src/revisoes/RevisoesApp.tsx`, `src/revisoes/utils/historicoRevisoes.ts` | `revisoes_*` |
+| Mensagem do WhatsApp da revisão; botão + do HSV | `src/revisoes/utils/mensagemRevisao.ts`; `prospeccao.ts` (mesma pasta) | `mensagem_revisao`, `prospeccao` |
+| Lembretes, sino, calendário | `src/utils/lembretes.ts`, `src/components/SinoLembretes.tsx`, `src/calendario/` | `lembretes`, `lembretesRapidos`, `calendario` |
+| Flyer de pneus | `src/tire/components/FlyerVitrine.tsx`, `src/tire/utils/parser.ts` | `tire_flyer`, `flyer_*` |
+| Tabelas da aba Dados | `src/dados/utils/tabelas.ts`, `src/dados/DadosApp.tsx` | `dados` |
+| Cor, fonte ou tema | `src/index.css` (**CSS compartilhado: avisar**) | `temas_css`, `temas_ganchos` + ver no Chrome nos 2 temas |
+| Largura, altura, posição | a tela da aba | skill `medir-layout` |
+| O que o chat vê ou consegue mudar | `src/utils/pontePedidos.ts` + `ponte/orc.py` | `ponte`, `ponte_pedidos`, `scripts/prova-ponte.mjs` |
+| A extensão | `extensao/` (subir a versão no `manifest.json`) | `scripts/prova-extensao.mjs` |
+
+**Campo novo num registro guardado:** pôr no tipo como opcional (registro antigo não o tem), ler e gravar no módulo do histórico e, se
+interessar ao chat, pôr no `montarFoto`. **Chave nova no localStorage:** somar em `CHAVES_BACKUP` (ou dizer aqui por que fica fora) e na
+lista do §8.3; o `tests/docs_padrao.test.ts` cobra a lista. `tests/app_smoke.test.tsx` percorre o app inteiro: rodar quando a mudança for de tela.

@@ -52,6 +52,20 @@ backup, "limpar tudo", apagar linha ou tabela de Dados.
   `COM_ALVO`/`SEM_ALVO` em `pontePedidos.ts` + teste + `orc.py` com a versão do app em `MIN`. Tela que guarda os dados na memória
   tem de reler no `MUDOU_POR_FORA_EVENTO`, senão a próxima edição dela grava por cima. Prova de ponta a ponta: `scripts/prova-ponte.mjs` (depois do build).
 
+- **Servidor novo, do zero:** criar o usuário `orcponte`; `/var/lib/orcamento-ponte/` dele (700); copiar os dois `.py` para
+  `/opt/orcamento-ponte/`; criar ali o `.env` (600) com `PONTE_URL` (endereço público terminado em `/orc`) e `PONTE_TOKEN` (chave longa e
+  aleatória); instalar o `orcamento-ponte.service`; no Caddy, `handle_path /orc/* { reverse_proxy 127.0.0.1:8096 }`.
+
+## Deu problema
+| Sintoma | O que é e o que fazer |
+|---|---|
+| `orc.py` diz "Ainda não há foto" | Ele não conectou: Configurações → Ponte com o Claude → colar o código. |
+| Dados velhos ou pedido parado na fila | O app está fechado no PC. Entra sozinho quando ele abrir. |
+| App: "Código recusado" | A chave mudou ou foi colada pela metade: mandar o código de novo, se ele pedir. |
+| App: "Outro navegador assumiu a ponte" | Conectou em outro Chrome. Para voltar: desconectar e colar o código neste. |
+| Pedido não sai da fila com o app aberto | O app dele é mais antigo que o pedido (`orc.py info` diz a versão). Segura também os pedidos seguintes. Mandar o link fixo: entra quando ele atualizar. |
+| App não conecta de jeito nenhum | `systemctl status orcamento-ponte` e `journalctl -u orcamento-ponte -n 30`. Servidor bem? Pode ser a rede da empresa. |
+
 ## Segredo e dados de cliente (repo PÚBLICO)
 - Endereço e chave só em `/opt/orcamento-ponte/.env` e no navegador dele (fora do backup). `orc.py codigo` imprime o código: **só
   se ele pedir**. Trocar a chave = mudar `PONTE_TOKEN`, reiniciar e ele colar o código novo.

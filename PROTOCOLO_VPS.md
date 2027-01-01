@@ -16,19 +16,17 @@ Nunca `killall`, nunca mexa em processo alheio (trader, outros apps, outras sess
 ## 2. Regras de execução (sempre)
 - **Um comando pesado por vez, sem paralelismo e sem sub-agentes**: `typecheck`, `lint`, `test`, `build` e
   navegador headless nunca juntos. **Não** deixe o servidor `vite --port 5199` ligado enquanto roda a suíte.
-- **Suíte inteira (`npm test`) uma vez**, ao fim do trabalho. Dura ~270–365 s com a VPS calma — o Bash tem teto
-  de 600 s por comando, então use `timeout 590 npm test`. Em sessão longa ou instável, rode em segundo plano
-  com log e acompanhe por `tail`:
+- **Suíte inteira (`npm test`) uma vez**, ao fim do trabalho. Dura de 5 a 10 minutos, conforme a carga: rode sempre em
+  segundo plano, com log (comando comum tem teto de 600 s e já matou a suíte no meio):
   ```bash
   nohup npm test > /tmp/orcamento-test.log 2>&1 &
   ```
-- **Testes avulsos** sempre com `npx vitest run --testTimeout=20000 <arquivos>` (o limite padrão de 5 s derruba
-  teste de tela sob carga — não é defeito do teste).
+- **Testes avulsos:** `npx vitest run <arquivos>` (o limite de 20 s já vem do `vite.config.ts`). Um teste de tela que passa do
+  tempo com a VPS ocupada não é defeito: rodar sozinho e depois a suíte de novo, uma vez.
 - **Build**: `npm run build` roda aqui (o projeto não tem CI), **um por vez**; confira 0 `<script src>` e 0
   `<link stylesheet>` em `dist/index.html`.
-- **Navegador headless** (skill `medir-layout`): uma instância por vez; termine-a no fim. O servidor de teste
-  (`npx vite --port 5199`) é parado **num comando separado**:
-  `ps aux | grep "[v]ite --port" | awk '{print $2}' | xargs -r kill`.
+- **Navegador headless** (skill `medir-layout`): uma instância por vez; termine-a no fim. O servidor de teste é
+  iniciado guardando o número do processo e parado **só por esse número** (outra sessão pode ter o `vite` dela).
 - Se qualquer passo falhar por memória (OOM, processo morto): **pare tudo e relate antes de tentar de novo**.
 
 ## 3. No fim da sessão
