@@ -1,6 +1,6 @@
 import { avisarLembretesMudaram, formatarLembrete } from '../../utils/lembretes';
 import { normalizarBusca } from '../../utils/busca';
-import { parseDataPtBr } from './parseRevisoes';
+import { formatarDataPtBr, parseDataPtBr } from './parseRevisoes';
 
 /**
  * Lista da aba REVISÕES (v0.161.0): um item por veículo, com a previsão da
@@ -39,6 +39,8 @@ export interface RevisaoAgendada {
   lembreteGuardado?: string | null;
   /** Já chamei (segundo contato): caixinha da lista que acinzenta o item. */
   chamado?: boolean;
+  /** Dia (dd/mm/aaaa) em que foi marcado como contatado (v0.264; ausente nos marcados antes). */
+  chamadoEm?: string;
   /** Último dia (dd/mm/aaaa) em que a mensagem foi aberta pelo botão do HSV: avisa antes de repetir. */
   mensagemEm?: string;
   /** Nota sobre a revisão (texto livre do item). */
@@ -407,7 +409,7 @@ export function atualizarChamadoRevisao(
   storage: Storage = localStorage,
 ): RevisaoAgendada[] {
   const out = listarHistoricoRevisoes(storage).map((r) =>
-    r.id === id ? (chamado ? concluirPorContato(r) : { ...r, chamado, lembreteEm: r.lembreteEm ?? r.lembreteGuardado ?? null, lembreteGuardado: undefined }) : r,
+    r.id === id ? (chamado ? { ...concluirPorContato(r), chamadoEm: formatarDataPtBr(new Date()) } : { ...r, chamado, chamadoEm: undefined, lembreteEm: r.lembreteEm ?? r.lembreteGuardado ?? null, lembreteGuardado: undefined }) : r,
   );
   gravar(out, storage);
   avisarLembretesMudaram();

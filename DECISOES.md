@@ -6,7 +6,8 @@
 > revogou, e deixar na seção certa só o que vale hoje.
 
 ## Produto
-- Lógica **pura e determinística** — sem IA, sem servidor, sem login, sem nuvem (v0.1).
+- Lógica **pura e determinística** — sem IA, sem servidor, sem login, sem nuvem (v0.1). **Exceção pedida pelo dono em 31/12/2026 (v0.264):** a ponte com o chat do Claude, para perguntar por contatados, lembretes e histórico com valores e pedir mudanças; desligada até ele colar o código.
+- **Contatado não é agendado** (31/12/2026): quem foi contatado e não agendou ele quer chamar de novo. A lista de contatados sai no chat, a pedido.
 - Uso **local**: um `.html` único aberto no Chrome do PC, funcionando offline (v0.1).
 - Saída para o cliente = **PNG** (é o que vai no WhatsApp); PDF/Excel não são necessários (v0.2).
 - **Layout de saída do AI Studio é contrato** — tabela/resumo não mudam sem pedido (v0.2).

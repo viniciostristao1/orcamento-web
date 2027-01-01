@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Settings, Download, Upload, ChevronDown } from 'lucide-react';
 import type { Tema } from '../utils/tema';
 import { diasDesdeBackup, montarBackup, nomeArquivoBackup, precisaLembreteBackup, registrarBackup, restaurarBackup } from '../utils/backup';
+import PonteClaude from './PonteClaude';
 import { temSenha, trocarSenha } from '../utils/bloqueio';
 
 interface ConfiguracoesTemaProps {
@@ -306,6 +307,10 @@ const ConfiguracoesTema: React.FC<ConfiguracoesTemaProps> = ({ tema, onChange })
             </p>
           )}
           </>)}
+
+          <div className="h-px bg-slate-800 my-3"></div>
+
+          <PonteClaude />
         </div>
       )}
     </div>

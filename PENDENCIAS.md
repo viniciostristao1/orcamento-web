@@ -6,7 +6,8 @@
 ## Abertas
 
 ### Funcionalidade
-- **Prospectar no HSV (v0.263.2, em teste, não publicada):** o usuário confirmou em 30/12/2026 no HSV real (extensão 0.2.1, com a confirmação); falta ele aprovar o visual da 0.2.2, testar um cliente vencido (WhatsApp), responder se quer lembrete 7 dias depois da mensagem, e as fotos do NBS tiradas pela extensão, para a etapa de ler nome, chassi e telefone da aba Cliente > Telefones.
+- **Ponte com o chat (v0.264.0, em teste, não publicada):** falta ele abrir a versão, colar o código e confirmar que a rede da empresa deixa passar.
+- **Prospectar no HSV (em teste, não publicada):** o usuário confirmou em 30/12/2026 no HSV real (extensão 0.2.1, com a confirmação); falta ele aprovar o visual da 0.2.2, testar um cliente vencido (WhatsApp), responder se quer lembrete 7 dias depois da mensagem, e as fotos do NBS tiradas pela extensão, para a etapa de ler nome, chassi e telefone da aba Cliente > Telefones.
 - **Mensagem pronta do lembrete de Revisão (v0.262):** falta o usuário dizer se o WhatsApp do Windows abre com o texto escrito.
 - **Orçamento do Átria (v0.261, em teste):** o usuário confirmou em 29/12/2026 no Átria de verdade (extensão 0.1.1): botão, PDF, telefone e imagem copiada. Falta ele dizer se o WhatsApp do Windows abre direto e se o Ctrl+V cola.
 - **Temas claros (Duna, Latte): textos claros que somem** — na lista da Revisões o nome do cliente é

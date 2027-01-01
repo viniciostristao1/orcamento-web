@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.264.0](#v26400) — 2026-12-31 — Ponte com o chat do Claude (v0.264.0)
 - [v0.263.1](#v26301) — 2026-12-30 — Contatado conclui o lembrete de Revisão (v0.263.1)
 - [v0.263.0](#v26300) — 2026-12-29 — Prospectar no HSV em um clique (extensão 0.2.0) (v0.263.0)
 - [v0.262.0](#v26200) — 2026-12-29 — Lembrete de Revisão com WhatsApp e mensagem pronta (v0.262.0)
@@ -49,6 +50,17 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v26400"></a>
+## 2026-12-31 — Ponte com o chat do Claude (v0.264.0)
+
+**Pedido:** perguntar no chat por contatados, lembretes e histórico com valores, tirar alguém de contatados e criar lembretes.
+**Feito:** `src/utils/ponte.ts` + Configurações → Ponte com o Claude; caixa na VPS (`ponte/`), no molde da do Calis Timer. Diferenças:
+o app troca sozinho enquanto está aberto (lá é manual), libera CORS (arquivo local = origem "null") e aceita um navegador por vez.
+`chamadoEm` guarda o dia do contato; "Agendado…" na 1ª linha da nota separa quem agendou, sem campo novo na tela.
+**Validação:** `tests/ponte.test.tsx`; `scripts/prova-ponte.mjs` (Chrome abrindo o arquivo do disco + caixa de verdade, 10 provas).
+**Gotchas:** os históricos engolem erro de gravação (memória cheia): a ponte relê antes de responder "feito". Lembrete rápido usava a
+hora em ms como id: dois pedidos no mesmo instante se confundiam; a ponte passa id próprio.
 
 <a id="v26301"></a>
 ## 2026-12-30 — Contatado conclui o lembrete de Revisão (v0.263.1)

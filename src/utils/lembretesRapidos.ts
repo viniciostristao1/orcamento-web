@@ -35,13 +35,15 @@ function gravar(lista: LembreteRapido[]): void {
 export function criarRapido(
   texto: string,
   quando: string,
+  /** A ponte do chat dá o id: pedido repetido não duplica. */
+  id: string = String(Date.now()),
 ): { ok: true; item: LembreteRapido } | { ok: false; erro: string } {
   if (!texto.trim()) return { ok: false, erro: 'Escreva o texto do lembrete.' };
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(quando)) {
     return { ok: false, erro: 'Escolha a data e a hora.' };
   }
   const item: LembreteRapido = {
-    id: String(Date.now()),
+    id,
     texto: texto.trim().slice(0, 120),
     quando,
     criadoEm: new Date().toLocaleString('pt-BR'),

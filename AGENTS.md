@@ -18,7 +18,7 @@ PNG. Mapa deste arquivo: §0 ordem de leitura · §1 regras de ouro · §2 conve
 3. [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md) — antes de rodar `typecheck`/`test`/`build`/navegador: a VPS é
    compartilhada, um comando por vez, sem sub-agentes.
 4. [`OPERACAO.md`](OPERACAO.md) — publicar, **voltar versão (rollback)**, o que fazer em erro, limites do ambiente.
-5. [`.claude/skills/`](.claude/skills/) — **ler a descrição das 3 skills antes de agir** (tabela abaixo).
+5. [`.claude/skills/`](.claude/skills/) — **ler a descrição das 4 skills antes de agir** (tabela abaixo).
 6. [`DECISOES.md`](DECISOES.md) (o que o usuário decidiu e continua valendo) e [`PENDENCIAS.md`](PENDENCIAS.md).
 7. O código da aba que vai tocar (§8.3).
 
@@ -37,6 +37,7 @@ arquivo** e a skill deve ser corrigida na hora):
 | [`publicar-orcamento`](.claude/skills/publicar-orcamento/SKILL.md) | Publicar custa caro se errar (link fixo do usuário, dados no navegador dele) e a ordem importa | Só com o **"pode executar"** do usuário para aquela versão | 1) cópia da versão anterior em `/root/backups/` 2) typecheck → lint → suíte 1× 3) versão nos 2 lugares + build autocontido + docs 4) commit+push, `gh release create` com os 2 arquivos, HTTP 200 + selo no arquivo servido | §4, `OPERACAO.md` §1 |
 | [`medir-layout`](.claude/skills/medir-layout/SKILL.md) | Todo pedido de largura/altura exige medir no Chrome (jsdom não mede) e há armadilhas já vistas | "reduza a coluna", "cabe em 1280?", "sem rolagem", capturas antes/depois | 1) `free -h` 2) `npx vite --port 5199` em segundo plano 3) `scripts/capturar.mjs` em 1280 (com barra), 1366, 1920 4) medir (zoom 0,75) 5) parar o vite num comando separado | §3, `PROTOCOLO_VPS.md`, `OPERACAO.md` §4 |
 | [`reproduzir-relato`](.claude/skills/reproduzir-relato/SKILL.md) | O relato chega como print/frase e corrigir "no olho" já errou o diagnóstico (v0.248, v0.249) | Usuário relata erro na geração, na lista do CLAUDE ou no histórico | 1) transcrever com dados **fictícios**, mesma forma (TAB, R$, pontos) 2) `LISTA_ARQ=… npx vitest run tests/diagnostico_lista.test.ts` — e na versão dele via `git show` 3) teste que falha → corrigir → lição em 1 linha no §2 | §2, §5 |
+| [`ponte-orcamento`](.claude/skills/ponte-orcamento/SKILL.md) | O dono pergunta e pede mudanças pelo chat; contatado não é agendado | "quem foi contatado?", "quem não agendou?", lembretes, histórico com valores, tirar de contatados | 1) `orc.py` em `/opt/orcamento-ponte` consulta ou pede 2) o app aberto aplica em até 1 min 3) conferir `resultados` antes de dizer "feito" | [`ponte/LEIA-ME.md`](ponte/LEIA-ME.md) |
 
 ## 1. Regras de ouro (NÃO violar)
 - **Projeto isolado.** Só `/root/orcamento-web/` (e `/root/backups/` para as cópias de versão). NUNCA tocar em
@@ -47,7 +48,7 @@ arquivo** e a skill deve ser corrigida na hora):
 - **Não mudar cálculo de dinheiro sem avisar antes**; o PNG fica bruto (§2).
 - **Repo PÚBLICO — dado de cliente nunca vai ao git**: nem PDF/print/PNG, nem nome/CPF/e-mail/telefone real
   em teste, captura, documento ou script. Só dados fictícios. Amostras reais ficam em `amostras/` (ignorada).
-- **Sem segredo em arquivo, commit ou texto** (chaves, tokens, senhas). O app não usa nenhum.
+- **Sem segredo em arquivo, commit ou texto** (chaves, tokens, senhas). O único é o código da ponte (§6): só no `.env` da VPS e no navegador dele.
 - **Verificação local segue o [`PROTOCOLO_VPS.md`](PROTOCOLO_VPS.md)**: um comando pesado por vez, sem
   sub-agentes, sem rodar o servidor de teste junto com a suíte.
 - **CSS compartilhado** (`src/index.css`, componentes usados por mais de uma aba): só mexer **avisando** o usuário
@@ -70,7 +71,8 @@ arquivo** e a skill deve ser corrigida na hora):
 ### Regras duras (não quebrar)
 
 - **Nunca apagar/sobrescrever dados do usuário** (localStorage). Migrações leem o formato antigo.
-- **Arquivo único e offline**: nada de CDN, fonte externa, imagem remota ou `fetch` em runtime.
+- **Arquivo único e offline**: nada de CDN, fonte externa, imagem remota ou `fetch` em runtime. Única exceção, a pedido do dono:
+  a ponte com o chat (`src/utils/ponte.ts`, §6), desligada até ele colar o código; sem ela o app funciona inteiro sem internet.
   Fontes = `@fontsource/*` (embutidas em base64).
 - **O PNG do cliente é contrato**: `#printable-quote` com layout travado em 896px; nada de `zoom`
   em `body`/`main`; `zoom: .75` só por seção (`.ui-compacta`); prévia usa `transform: scale`,
@@ -216,14 +218,18 @@ grep -c '<script[^>]*src=' dist/index.html && grep -c '<link[^>]*rel="stylesheet
 - [ ] `tests/docs_padrao.test.ts` verde (CLAUDE.md, links, skills × tabela do §0).
 
 ## 6. Canal externo / ponte
-Só a **extensão do Átria** ([`extensao/`](extensao/LEIA-ME.md), roda no Chrome do usuário; nada passa por servidor). Sem ponte com a Muse; a "memória" entre sessões é o
+- **Extensão do Átria e do HSV** ([`extensao/`](extensao/LEIA-ME.md)): roda no Chrome do usuário; nada passa por servidor.
+- **Ponte com o chat do Claude** ([`ponte/`](ponte/LEIA-ME.md), v0.264): o app manda à VPS a foto dos históricos e lembretes e aplica os
+  pedidos do chat. Dado de cliente real fica só em `/var/lib/orcamento-ponte/`. Campo novo num registro que interesse ao chat = `montarFoto`.
+
+Sem ponte com a Muse; a "memória" entre sessões é o
 `git log` + `APRENDIZADOS.md` (+ a ficha do projeto na memória do Claude Code).
 
 ## 7. Estado atual (atualizar a cada versão — item do §5)
 _Só fatos conferidos._
 - **Data:** 2026-12-29.
 - **Versão:** v0.262.0 (`package.json` = `src/utils/versao.ts`; Release *latest* = v0.262.0 — conferir com `gh release list`).
-- **Testes:** 701 testes em 66 arquivos: 700 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-30.
+- **Testes:** 715 testes em 67 arquivos: 714 verdes e 1 pulado de propósito (o diagnóstico sob demanda) — `npm test` em 2026-12-31.
 - **Publicado:** v0.262.0 (29/12/2026) — WhatsApp com mensagem pronta no lembrete de Revisão; Átria sem o alarme falso da conta e sem o aviso da revisão; cópia da v0.261.0 em `/root/backups/Orcamento-v0.261.0.html`. Antes: v0.261.0 (29/12/2026) — orçamento direto do Átria pela extensão, Enviar no WhatsApp com a imagem copiada, larguras do Tire Flyer e de Orçamentos; cópia da v0.260.0 em `/root/backups/Orcamento-v0.260.0.html`. Antes: v0.260.0 (23/12/2026) — menu na lateral, só Duna e Noite, botões com nome, Copiar imagem no Tire Flyer, flyer só com a Vitrine da loja; cópia da v0.259.1 em `/root/backups/Orcamento-v0.259.1.html`. Antes: v0.259.1 (21/12/2026) — Duna claro: veículo da lista de previsões e aviso de chassi repetido (HSV) em âmbar escuro legível; cópia da v0.259.0 em `/root/backups/Orcamento-v0.259.0.html`. Antes: v0.259.0 (15/12/2026) — temas **Latte e Verde WhatsApp removidos** (salvos → Azul). Antes: v0.258.0 (14/12/2026) — aba Dados: células sem negrito também em Cobre, Dark e Verde WhatsApp. Antes: v0.257.0 (12/12/2026) — Revisões: a data ao lado da lupa vira só anotação (não filtra) e a busca acha em toda a aba. Antes: v0.256.0 (11/12/2026) — temas **Papel e Grafite removidos** (salvos → Azul). Antes: v0.255.0 (11/12/2026) — Duna claro: nome do cliente, faixa APROVADO, "+" do CLAUDE, botões do topo e Calendário (setas, "Hoje", dias) em azul-marinho; **tema Creme removido** (salvo → Papel). Antes: v0.254.0 (10/12/2026) — ajustes do Colheita (tabelas de Dados sem negrito; setas e "Hoje" do
   Calendário, os 4 botões do topo e os 5 do cabeçalho do CLAUDE no preto do tema; campos do CLAUDE no negrito original) e
   o **COPIAR PNEUS recolhível** (seta; todos os temas). Antes: v0.253.0 (tema Colheita). Cópia da v0.253.0 em

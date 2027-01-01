@@ -23,6 +23,7 @@ import {
 } from './utils/lembretes';
 import { RotulosProvider, useRotulos } from './components/RotulosContext';
 import { aplicarTema, lerTemaSalvo, TEMA_KEY, type Tema } from './utils/tema';
+import { iniciarPonte } from './utils/ponte';
 import { VERSAO } from './utils/versao';
 import logoToyota from './assets/logo_toyota.png';
 
@@ -70,6 +71,9 @@ const AppInterno: React.FC = () => {
       window.removeEventListener('storage', recarregar);
     };
   }, []);
+
+  // Ponte com o chat do Claude: parada até o usuário colar o código em Configurações.
+  useEffect(iniciarPonte, []);
 
   const chaveLembrete = (l: LembreteVencido): string => `${l.origem}:${l.id}:${l.quando}`;
   const lembretesVisiveis = lembretes.filter((l) => !dispensados.includes(chaveLembrete(l)));
