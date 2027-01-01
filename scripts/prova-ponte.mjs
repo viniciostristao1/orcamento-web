@@ -34,6 +34,18 @@ try {
     previsao(2, 'CLIENTE DOIS', { chamado: true }),
     previsao(3, 'CLIENTE TRES', { lembreteEm: '2026-01-10T09:00' }),
   ]);
+  await p.evaluate(() => {
+    localStorage.setItem('orcamentos_historico_v1', JSON.stringify([{
+      id: 'orc-1', criadoEm: '02/01/2026 10:00:00', descReparo: '1. Troca de óleo\n2. Pastilhas', orcamentoRaw: '1. 100,00\n2. 200,00', ajustesManuais: '',
+      revAprovadaInput: '', revPecasInput: '', desconto: 0, parcelas: 1, nome: 'ORCAMENTO TESTE', placa: 'TST1A23', numeroOrcamento: '999',
+      previa: { itens: [{ id: 1, descricao: 'Troca de óleo', valor: 100, excluido: false }, { id: 2, descricao: 'Pastilhas', valor: 200, excluido: false }], revisaoAprovada: 0, original: null },
+      totalPecasGeral: 0, totalServicosGeral: 300, valorDescontoTotal: 0, valorLiquidoFinal: 300, totalGeral: 300,
+    }]));
+    localStorage.setItem('notas_gerais_v1', JSON.stringify([{ id: 'n1', texto: 'senha do portal: segredo1', atualizadoEm: '01/01/2026' }]));
+    localStorage.setItem('dados_tabelas_v1', JSON.stringify({ abas: [{ id: 'pecas', rotulo: 'PEÇAS', notas: [], ordem: ['t1'], tabelas: [{
+      id: 't1', criadoEm: '', colunas: 2, titulos: ['Peça', 'Código'], linhas: [['Filtro', 'F-1'], ['Pastilha', 'P-2']], larguras: [170, 170], comCaixas: true, marcados: [false, false],
+    }] }] }));
+  });
   await p.reload();
   const colar = async (pg, codigo) => {
     await pg.getByRole('button', { name: 'Configurações' }).click();
@@ -43,6 +55,7 @@ try {
   };
   const codigo = orc('codigo').trim();
   await colar(p, codigo);
+  p.setDefaultTimeout(8000);
   await p.getByText(/Última troca às/).waitFor({ timeout: 10000 });
   await p.screenshot({ path: join(tmp, 'ponte.png') });
   const contatados = orc('contatados');
@@ -63,6 +76,45 @@ try {
   conferir('agendado sai de "contatados sem agendar"', /sem agendar: 0/.test(semAgendar), semAgendar);
   const lembretes = orc('lembretes');
   conferir('lembretes novos na foto', /chamar de novo/.test(lembretes) && /Lembrete avulso/.test(lembretes) && /CLIENTE UM.*VENCIDO/.test(lembretes), lembretes);
+
+  // Pedidos da v0.265: aprovação, cor, data, cliente novo, notas, Dados e excluir com volta.
+  const aplicar = async (quantos) => {
+    for (let i = 0; i < 2 && orc('fila').trim() !== '[]'; i++) {
+      await p.getByRole('button', { name: 'Atualizar agora' }).click();
+      for (let j = 0; j < 20 && orc('fila').trim() !== '[]'; j++) await dormir(250);
+    }
+    await dormir(700);
+    const ultimos = orc('resultados').trim().split('\n').slice(-quantos);
+    conferir(`${quantos} pedido(s) feitos`, ultimos.length === quantos && ultimos.every((l) => l.includes('FEITO')), ultimos.join('\n'));
+  };
+  const o = orc('busca', 'ORCAMENTO').match(/o-\w+/)[0];
+  const t = orc('dados').match(/t-\w+/)[0];
+  orc('aprovacao', o, 'parcial', 'fora=2');
+  orc('cor', o, 'verde');
+  orc('prevista', ref('CLIENTE TRES'), '2099-02-10');
+  orc('cliente-novo', 'nome=Cliente Quatro', 'data=2099-03-01', 'telefone=51999990004', 'veiculo=Yaris');
+  orc('pesquisa', '2026-12-30');
+  orc('nota-nova', 'Pedir filtro');
+  orc('linha', t, '2', 'codigo=P-9', 'marcar');
+  orc('linha-nova', t, 'Peça=Vela', '2=V-3');
+  await aplicar(8);
+  const ver = orc('ver', o) + orc('dados') + orc('notas') + orc('info') + orc('proximas');
+  conferir('tudo aparece na foto', /PARCIAL \(itens feitos: R\$ 100,00 de R\$ 300,00\) \| VERDE/.test(ver) && /2\. \[x\] Peça: Pastilha \| Código: P-9/.test(ver) && /3\. \[ \] Peça: Vela/.test(ver)
+    && ver.includes('Pedir filtro') && ver.includes('última pesquisa: 30/12/2026') && /CLIENTE QUATRO.*01\/03\/2099/.test(ver) && /CLIENTE TRES.*10\/02\/2099/.test(ver), ver);
+  conferir('nota com senha não sai do navegador', !ver.includes('segredo1') && ver.includes('[oculto'), ver);
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'Ir para sub-aba PEÇAS' }).click();
+  conferir('a aba Dados já mostra a mudança', await p.locator('input[value="P-9"]').first().isVisible());
+  await p.screenshot({ path: join(tmp, 'dados.png') });
+  await p.getByRole('button', { name: 'Configurações' }).click();
+  await p.getByRole('button', { name: 'Mostrar ponte com o Claude' }).click();
+  orc('excluir', o, '--confirmado');
+  await aplicar(1);
+  const pedido = orc('excluidos').match(/^(\w{12}) \|/m)?.[1] ?? '';
+  conferir('excluído sai do histórico e fica em "excluidos"', /\(0 ao todo\)/.test(orc('historico')) && pedido !== '', orc('excluidos'));
+  orc('desfazer', pedido);
+  await aplicar(1);
+  conferir('desfazer devolve com a marcação', /ORCAMENTO TESTE.*PARCIAL/.test(orc('historico')), orc('historico'));
 
   // Mudança feita na tela chega sozinha à foto (sem clicar em nada).
   await p.keyboard.press('Escape');

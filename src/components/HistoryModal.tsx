@@ -23,6 +23,7 @@ import {
   temNaoRealizados,
   temParcial,
 } from '../utils/historico';
+import { MUDOU_POR_FORA_EVENTO } from '../utils/pontePedidos';
 import { dataDoRegistro, formatarLembrete } from '../utils/lembretes';
 import { filtrarPorCor, type CorCliente, type FiltroCor } from '../utils/corCliente';
 import { MarcadorCor, SeloCor, classeBordaCor } from './CorCliente';
@@ -80,6 +81,18 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ aberto, onFechar, onAbrir, 
       setNomeEditando(null);
       setNomeTexto('');
     }
+  }, [aberto]);
+
+  // Pedido do chat (ponte) com a janela aberta: mostra o que mudou, inclusive em "Ver itens".
+  useEffect(() => {
+    if (!aberto) return;
+    const reler = () => {
+      const atual = listarHistorico();
+      setLista(atual);
+      setItensDe((r) => (r ? atual.find((x) => x.id === r.id) ?? null : null));
+    };
+    window.addEventListener(MUDOU_POR_FORA_EVENTO, reler);
+    return () => window.removeEventListener(MUDOU_POR_FORA_EVENTO, reler);
   }, [aberto]);
 
   // Destaque vindo do aviso: recarrega (o clique conclui e muda o salvo),

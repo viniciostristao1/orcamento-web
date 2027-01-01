@@ -26,7 +26,10 @@ export function mensagemRevisao(
   const feminino = FEMININOS.includes(modelo);
   const ultima = parseDataPtBr(r.ultimaAbertura ?? '');
   const passouDeUmAno = ultima !== null && agora.getTime() > somarMeses(ultima, 13).getTime();
-  const motivo = r.motivoPrevisao === 'limite'
+  // Posto à mão pelo chat: sem passagem, não há km nem tempo para citar.
+  const motivo = !ultima && !r.motivoPrevisao
+    ? 'está chegando a hora da próxima revisão. '
+    : r.motivoPrevisao === 'limite'
     ? passouDeUmAno
       ? 'já faz mais de 1 ano da última revisão. '
       : `${feminino ? 'ela' : 'ele'} está completando 1 ano da última revisão. `

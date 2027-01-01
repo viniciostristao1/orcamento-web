@@ -8,6 +8,7 @@
 ## Produto
 - Lógica **pura e determinística** — sem IA, sem servidor, sem login, sem nuvem (v0.1). **Exceção pedida pelo dono em 31/12/2026 (v0.264):** a ponte com o chat do Claude, para perguntar por contatados, lembretes e histórico com valores e pedir mudanças; desligada até ele colar o código.
 - **Contatado não é agendado** (31/12/2026): quem foi contatado e não agendou ele quer chamar de novo. A lista de contatados sai no chat, a pedido.
+- **O que a ponte faz e o que fica só no app** (31/12/2026, v0.265): pelo chat, tudo o que ele marca ou anota, e excluir um por vez, com nome confirmado e cópia para desfazer. Só no app: gerar orçamento e flyer, preço e desconto, enviar WhatsApp, tema, senha, backup e "limpar tudo".
 - Uso **local**: um `.html` único aberto no Chrome do PC, funcionando offline (v0.1).
 - Saída para o cliente = **PNG** (é o que vai no WhatsApp); PDF/Excel não são necessários (v0.2).
 - **Layout de saída do AI Studio é contrato** — tabela/resumo não mudam sem pedido (v0.2).

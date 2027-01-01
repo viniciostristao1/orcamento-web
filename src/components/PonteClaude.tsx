@@ -73,8 +73,9 @@ const PonteClaude: React.FC = () => {
           )}
           {aviso && <p role="status" className={`text-xs font-bold ${aviso.ok ? 'text-green-400' : 'text-red-400'}`}>{aviso.msg}</p>}
           <p className="text-[10px] leading-relaxed text-slate-500">
-            Ligada, envia ao seu servidor os históricos, a lista de previsões e os lembretes (com nome e telefone), para você
-            perguntar e pedir mudanças no chat. Desconectar apaga essa cópia.
+            Ligada, envia ao seu servidor os históricos, a lista de previsões, os lembretes (com nome e telefone), as Notas e a
+            aba Dados, para você perguntar e pedir mudanças no chat. O que falar de senha não é enviado. Desconectar apaga essa
+            cópia.
           </p>
         </div>
       )}

@@ -7,10 +7,8 @@ import { adicionarAoFlyerHistorico, listarFlyerHistorico } from '../src/tire/uti
 import { adicionarAhistoricoRevisoes, listarHistoricoRevisoes } from '../src/revisoes/utils/historicoRevisoes';
 import { criarRapido, listarRapidos } from '../src/utils/lembretesRapidos';
 import { montarBackup } from '../src/utils/backup';
-import {
-  PONTE_KEY, aplicarComando, conectarPonte, desconectarPonte, estadoPonte, iniciarPonte, montarFoto, refDe, sincronizar,
-  type Comando,
-} from '../src/utils/ponte';
+import { PONTE_KEY, conectarPonte, desconectarPonte, estadoPonte, iniciarPonte, sincronizar } from '../src/utils/ponte';
+import { aplicarComando, montarFoto, refDe, type Comando } from '../src/utils/pontePedidos';
 
 const CODIGO = 'https://servidor.exemplo/orc|chave-de-teste-0123456789';
 

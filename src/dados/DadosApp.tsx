@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { MUDOU_POR_FORA_EVENTO } from '../utils/pontePedidos';
 import {
   ArrowUpDown,
   Check,
@@ -129,6 +130,13 @@ const DadosApp: React.FC<{
     // Avisa os atalhos de sub-abas (na aba Orçamentos) para se atualizarem.
     window.dispatchEvent(new Event(DADOS_EVENTO));
   }, [dados]);
+
+  // Pedido do chat (ponte) gravado por fora: relê, senão a próxima edição daqui gravaria por cima.
+  useEffect(() => {
+    const reler = () => setDados(lerDados());
+    window.addEventListener(MUDOU_POR_FORA_EVENTO, reler);
+    return () => window.removeEventListener(MUDOU_POR_FORA_EVENTO, reler);
+  }, []);
 
   // Limpa o timer do "Desfazer" ao desmontar.
   useEffect(() => () => { if (desfazerTimer.current) window.clearTimeout(desfazerTimer.current); }, []);

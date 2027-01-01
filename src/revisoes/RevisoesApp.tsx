@@ -844,10 +844,10 @@ const RevisoesApp: React.FC<{ destaqueId?: string | null; destaqueVez?: number }
                         {item.revisaoProxima !== null
                           ? `Rev. ${String(item.revisaoProxima).padStart(2, '0')} · `
                           : ''}
-                        {formatarKmPtBr(item.kmAlvo)} km
+                        {item.kmAlvo > 0 ? `${formatarKmPtBr(item.kmAlvo)} km` : ''}
                       </div>
                       <div className="text-[11px] text-slate-500 font-bold">
-                        Últ. {item.ultimaAbertura} ({formatarKmPtBr(item.ultimoKm)} km)
+                        {item.ultimaAbertura ? `Últ. ${item.ultimaAbertura} (${formatarKmPtBr(item.ultimoKm)} km)` : 'Posto à mão, sem passagens'}
                       </div>
                       <div className="text-[11px] text-slate-500 font-bold">
                         {item.ritmoKmPorDia != null ? `${formatarKmPorDia(item.ritmoKmPorDia)} km/dia` : ''}

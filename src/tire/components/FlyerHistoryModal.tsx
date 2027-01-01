@@ -12,6 +12,7 @@ import {
   removerDoFlyerHistorico,
 } from '../utils/historicoFlyer';
 import { filtrarPorCor, type CorCliente, type FiltroCor } from '../../utils/corCliente';
+import { MUDOU_POR_FORA_EVENTO } from '../../utils/pontePedidos';
 import { dataDoRegistro, formatarLembrete } from '../../utils/lembretes';
 import { MarcadorCor, SeloCor, classeBordaCor } from '../../components/CorCliente';
 import { BotaoRelogio, EditorLembrete } from '../../components/LembreteRelogio';
@@ -51,6 +52,14 @@ const FlyerHistoryModal: React.FC<FlyerHistoryModalProps> = ({ aberto, onFechar,
       setLembreteDe(null);
       setDetalhesDe(null);
     }
+  }, [aberto]);
+
+  // Pedido do chat (ponte) com a janela aberta: mostra o que mudou.
+  useEffect(() => {
+    if (!aberto) return;
+    const reler = () => setLista(listarFlyerHistorico());
+    window.addEventListener(MUDOU_POR_FORA_EVENTO, reler);
+    return () => window.removeEventListener(MUDOU_POR_FORA_EVENTO, reler);
   }, [aberto]);
 
   // Destaque vindo do aviso: recarrega (o clique conclui e muda o salvo),

@@ -115,6 +115,7 @@ Cópias locais (para voltar sem internet, em `/root/backups/`):
 - `Orcamento-v0.256.0.html` (baixada da Release v0.256.0 em 12/12/2026).
 - `Orcamento-v0.257.0.html` (baixada da Release v0.257.0 em 14/12/2026).
 - `Orcamento-v0.258.0.html` (baixada da Release v0.258.0 em 15/12/2026).
+- `Orcamento-v0.264.0.html` (baixada da Release v0.264.0 em 31/12/2026).
 - `Orcamento-v0.262.0.html` (baixada da Release v0.262.0 em 31/12/2026).
 - `Orcamento-v0.261.0.html` (baixada da Release v0.261.0 em 29/12/2026).
 - `Orcamento-v0.260.0.html` (baixada da Release v0.260.0 em 29/12/2026).

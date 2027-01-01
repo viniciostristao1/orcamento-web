@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Eraser, Plus, StickyNote, Trash2, X } from 'lucide-react';
+import { MUDOU_POR_FORA_EVENTO } from '../utils/pontePedidos';
 import {
   criarNotaGeral,
   excluirNotaGeral,
@@ -16,6 +17,12 @@ const NotaGeralItem: React.FC<{
   const [rascunho, setRascunho] = useState(nota.texto);
   const [copiado, setCopiado] = useState(false);
   const suja = rascunho !== nota.texto;
+  // Texto mudado pelo chat: aparece aqui, a não ser que haja algo digitado e ainda não salvo.
+  const [salvo, setSalvo] = useState(nota.texto);
+  if (salvo !== nota.texto) {
+    setSalvo(nota.texto);
+    if (rascunho === salvo) setRascunho(nota.texto);
+  }
 
   const salvar = () => onMudou(salvarNotaGeral(nota.id, rascunho));
 
@@ -112,7 +119,11 @@ const NotasGerais: React.FC = () => {
   useEffect(() => {
     recarregar();
     window.addEventListener('storage', recarregar);
-    return () => window.removeEventListener('storage', recarregar);
+    window.addEventListener(MUDOU_POR_FORA_EVENTO, recarregar);
+    return () => {
+      window.removeEventListener('storage', recarregar);
+      window.removeEventListener(MUDOU_POR_FORA_EVENTO, recarregar);
+    };
   }, []);
 
   useEffect(() => {

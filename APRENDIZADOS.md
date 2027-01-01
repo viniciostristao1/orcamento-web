@@ -26,6 +26,7 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 
 ## Índice de versões (recentes)
 
+- [v0.265.0](#v26500) — 2026-12-31 — A ponte alcança o que ele faz à mão (v0.265.0)
 - [v0.264.0](#v26400) — 2026-12-31 — Ponte com o chat do Claude (v0.264.0)
 - [v0.263.1](#v26301) — 2026-12-30 — Contatado conclui o lembrete de Revisão (v0.263.1)
 - [v0.263.0](#v26300) — 2026-12-29 — Prospectar no HSV em um clique (extensão 0.2.0) (v0.263.0)
@@ -50,6 +51,17 @@ arquivo da faixa em [`docs/aprendizados/`](docs/aprendizados/) — topo do arqui
 - [v0.246.0](#v24600) — 2026-12-03 — Adição mais recente certa, chassi repetido avisa, Copiar como texto, estado V/P/X bem visível (v0.246.0)
 - [v0.245.0](#v24500) — 2026-12-03 — Botão Voltar ao último orçamento; Revisões: Adicionar à lista não "some" mais (v0.245.0)
 <!-- INDICE-VERSOES-FIM -->
+
+<a id="v26500"></a>
+## 2026-12-31 — A ponte alcança o que ele faz à mão (v0.265.0)
+
+**Pedido:** conferir o que ele ainda faz à mão e pôr na ponte (lista aprovada inteira, com o excluir).
+**Feito:** `src/utils/pontePedidos.ts` (foto e pedidos saíram do `ponte.ts`): aprovação por item, nome, chassi, cor, data prevista, cliente
+novo, última pesquisa, Notas, Dados e excluir com cópia (`ponte_lixeira_v1`). O que fala de senha vai oculto na foto.
+**Validação:** `tests/ponte_pedidos.test.tsx`; `scripts/prova-ponte.mjs` (18 provas no Chrome).
+**Gotchas:** Dados, Notas e as janelas de histórico guardavam cópia na memória, e a edição seguinte apagaria o pedido do chat →
+`MUDOU_POR_FORA_EVENTO`. Linha de tabela se acha pelo conteúdo lido, não pelo número (a tela reordena). Cliente posto à mão não tem
+passagens: a mensagem do WhatsApp falava em "0 km".
 
 <a id="v26400"></a>
 ## 2026-12-31 — Ponte com o chat do Claude (v0.264.0)
