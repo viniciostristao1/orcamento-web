@@ -11,7 +11,8 @@
 - **Link fixo do usuário** (sempre a Release marcada como *latest*):
   `https://github.com/viniciostristao1/orcamento-web/releases/latest/download/Orcamento.html`
 - Não há CI: o build é feito à mão (`npm run build`).
-- Os dados do usuário moram **só no Chrome dele** (localStorage do arquivo). Nada no servidor.
+- Os dados do usuário moram **só no Chrome dele** (localStorage do arquivo). No servidor, só a cópia da ponte com o
+  chat, se ele a ligar ([`ponte/`](ponte/LEIA-ME.md)).
   O usuário precisa **substituir o arquivo na mesma pasta** para manter os dados.
 
 ---
@@ -114,6 +115,7 @@ Cópias locais (para voltar sem internet, em `/root/backups/`):
 - `Orcamento-v0.256.0.html` (baixada da Release v0.256.0 em 12/12/2026).
 - `Orcamento-v0.257.0.html` (baixada da Release v0.257.0 em 14/12/2026).
 - `Orcamento-v0.258.0.html` (baixada da Release v0.258.0 em 15/12/2026).
+- `Orcamento-v0.262.0.html` (baixada da Release v0.262.0 em 31/12/2026).
 - `Orcamento-v0.261.0.html` (baixada da Release v0.261.0 em 29/12/2026).
 - `Orcamento-v0.260.0.html` (baixada da Release v0.260.0 em 29/12/2026).
 - `Orcamento-v0.259.1.html` (baixada da Release v0.259.1 em 23/12/2026).
